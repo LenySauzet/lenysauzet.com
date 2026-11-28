@@ -106,7 +106,6 @@
     "placeholder": "Ask me anything…",
     "thinking": "Thinking…",
     "steps": {
-      "resume": "Reading my resume…",
       "projects": "Reading my projects…",
       "posts": "Reading my articles…"
     },

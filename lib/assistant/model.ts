@@ -10,5 +10,5 @@ export const MAX_STEPS = 2;
 export const modelOf = (override?: string) => override ?? ASK_MODEL;
 
 export const providerOptions = {
-  gateway: { models: FALLBACK_MODELS, tags: ['ask'] } satisfies GatewayProviderOptions,
+  gateway: { models: FALLBACK_MODELS, tags: ['ask'], caching: 'auto' } satisfies GatewayProviderOptions,
 };

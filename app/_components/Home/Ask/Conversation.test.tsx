@@ -26,6 +26,26 @@ const show = (messages: Message[], status: Status, onRetry = vi.fn(), notice?: N
 };
 
 describe('Conversation', () => {
+  it('links only trusted addresses, and leaves any other as plain text', () => {
+    const reply: Message = {
+      id: 'a',
+      role: 'assistant',
+      parts: [
+        {
+          type: 'text',
+          text: 'Write to [contact@lenysauzet.com](mailto:contact@lenysauzet.com) or see [this page](https://evil.test/x).',
+        },
+      ],
+    };
+    show([question, reply], 'ready');
+    expect(screen.getByRole('link', { name: 'contact@lenysauzet.com' })).toHaveAttribute(
+      'href',
+      'mailto:contact@lenysauzet.com'
+    );
+    expect(screen.queryByRole('link', { name: 'this page' })).toBeNull();
+    expect(screen.getAllByText(/this page/).length).toBeGreaterThan(0);
+  });
+
   it('thinks under a question before any answer exists', () => {
     show([question], 'submitted');
     expect(screen.getByRole('log')).toHaveTextContent('Thinking…');
@@ -43,7 +63,7 @@ describe('Conversation', () => {
       <Conversation
         messages={[question]}
         status="submitted"
-        step="resume"
+        step="projects"
         notices={{}}
         avatarRef={createRef()}
         onRestart={vi.fn()}
@@ -52,7 +72,7 @@ describe('Conversation', () => {
       />,
       { wrapper: InEnglish }
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Reading my resume…');
+    expect(screen.getByRole('status')).toHaveTextContent('Reading my projects…');
   });
 
   it('says an answer stopped before its first words, and asks it again', () => {

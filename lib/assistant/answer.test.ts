@@ -28,7 +28,10 @@ const toolCall = (toolCallId: string, toolName: string, input: object) => ({
 });
 
 const steps = [
-  [toolCall('1', 'read', { ids: ['profile'] }), toolCall('2', 'offer', { action: 'book' }), finish('tool-calls')],
+  [
+    toolCall('1', 'plan', { gist: 'available now', read: ['project:gitglow'], button: 'book' }),
+    finish('tool-calls'),
+  ],
   [
     { type: 'text-start' as const, id: 't' },
     { type: 'text-delta' as const, id: 't', delta: 'Yes, I am available ' },
@@ -79,17 +82,20 @@ describe('answer', () => {
     const response = answer({ request: request.data, corpus: sampleCorpus(), model, today: '2026-11-28', log });
 
     const chunks = await chunksOf(response);
-    expect(chunks).toContainEqual({ type: 'data-status', data: 'resume', transient: true });
+    expect(chunks).toContainEqual({ type: 'data-status', data: 'projects', transient: true });
     const message = await messageOf(chunks.filter((chunk) => !('transient' in chunk && chunk.transient)));
     expect(textOf(message)).toBe('Yes, I am available right away.');
-    expect(sourcesOf(message)).toEqual([{ type: 'source-url', sourceId: 'profile', url: '/fr/resume', title: 'CV' }]);
+    expect(sourcesOf(message)).toEqual([
+      { type: 'source-url', sourceId: 'project:gitglow', url: 'https://gitglow.lenysauzet.com', title: 'GitGlow' },
+    ]);
     expect(actionOf(message)).toBe('book');
 
     const prompt = model.doStreamCalls[0]!.prompt;
     expect(JSON.stringify(prompt[0])).toContain('You are the AI version of Lény Sauzet');
     expect(JSON.stringify(prompt[0])).toContain('reading the portfolio in French');
     expect(model.doStreamCalls[0]!.maxOutputTokens).toBe(600);
-    expect(model.doStreamCalls.map((call) => call.toolChoice?.type)).toEqual(['required', 'none']);
+    expect(model.doStreamCalls.map((call) => call.toolChoice?.type)).toEqual(['tool', 'none']);
+    expect(model.doStreamCalls[0]!.toolChoice).toEqual({ type: 'tool', toolName: 'plan' });
   });
 
   it('logs the turn without a word of the conversation', async () => {
@@ -99,7 +105,7 @@ describe('answer', () => {
 
     expect(log).toHaveBeenCalledOnce();
     const entry = log.mock.calls[0]![0];
-    expect(entry).toMatchObject({ event: 'ask', locale: 'fr', steps: 2, tools: ['read', 'offer'], inputTokens: 1800 });
+    expect(entry).toMatchObject({ event: 'ask', locale: 'fr', steps: 2, read: ['project:gitglow'], button: 'book', inputTokens: 1800 });
     expect(JSON.stringify(entry)).not.toMatch(/available/i);
   });
 

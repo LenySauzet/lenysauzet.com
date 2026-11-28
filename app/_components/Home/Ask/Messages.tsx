@@ -11,13 +11,14 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { memo, useEffect, useState, type Ref } from 'react';
+import { memo, useEffect, useState, type ReactNode, type Ref } from 'react';
 import { Streamdown, type Components } from 'streamdown';
 
 import { focusRing } from '@/components/shared/styles';
 import siteConfig from '@/config/site';
 import { useBooking } from '@/hooks/use-booking';
 import { useResumeAnchor } from '@/hooks/use-resume-anchor';
+import { isTrustedLink, linkIconOf } from '@/lib/ask/links';
 import {
   actionOf,
   isExternal,
@@ -77,7 +78,28 @@ const MARKDOWN: Components = {
     </ol>
   ),
   li: ({ children }) => <li className="pl-1">{children}</li>,
+  a: ({ href, children }) => <AnswerLink href={href}>{children}</AnswerLink>,
 };
+
+function AnswerLink({ href, children }: { href?: string; children?: ReactNode }) {
+  if (!href || !isTrustedLink(href)) return <>{children}</>;
+  const icon = linkIconOf(href);
+  const mail = href.startsWith('mailto:');
+  return (
+    <a
+      href={href}
+      target={mail ? undefined : '_blank'}
+      rel={mail ? undefined : 'noopener noreferrer'}
+      className={cn(
+        'rounded-sm font-medium text-primary underline decoration-transparent underline-offset-[3px] transition-colors duration-200 hover:decoration-current',
+        focusRing
+      )}
+    >
+      {icon && <HugeiconsIcon icon={icon} size={14} strokeWidth={1.75} className="mr-1 inline-block align-[-2px]" />}
+      {children}
+    </a>
+  );
+}
 
 export const UserMessage = memo(function UserMessage({ message, className }: { message: Message; className?: string }) {
   return (
@@ -178,6 +200,7 @@ function Answer({ message, done, failure, stopped, onRetry }: AnswerProps) {
           animated={still ? false : { animation: 'blurIn', sep: 'word', duration: 400 }}
           isAnimating={!done}
           controls={false}
+          linkSafety={{ enabled: false }}
         >
           {text}
         </Streamdown>

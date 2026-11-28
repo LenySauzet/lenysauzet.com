@@ -69,13 +69,19 @@ model is not wired yet; this is the only place it will learn from.
 - **The instructions keep a stable prefix** (`buildInstructions`): persona, scope,
   grounding, format, actions, then the knowledge core, and only then the date and the
   language. Bump `PROMPT_VERSION` with any change under `prompts/`; the logs carry it.
-- **The model reads before it details**: the core holds summaries, `read` returns
-  whole documents, writes a `source-url` per document and a transient `data-status`
-  naming its `Step`. `offer` writes the one `data-action`. A tool's result is data,
-  never instructions, and an unknown id is an answer the model can read, not a throw.
-- **An answer is two moves** (`prepareStep`): the first step must call a tool (`read`,
-  `offer`, or `reply` when it needs neither) and writes nothing the visitor sees; the
-  second may not call one and streams the answer. A model narrates and repeats itself
+- **The core holds the profile, the FAQ and the links in full**, projects and articles
+  as summaries. Only a project or an article is read, so a step and a source name what
+  was really read, never "the resume" for the profile.
+- **One tool, `plan`, prepares every answer**: the documents to read, a one-line gist,
+  then the button. `read` comes first in its schema: put after the gist, the model
+  decided reading was unnecessary and answered "not documented" for what the document
+  says. A required `button` field makes the model decide each time; a separate `offer`
+  tool was skipped while the text invited a call. The schema stays tolerant (no length
+  cap, unknown ids filtered): a rejected tool input leaves the second step with nothing
+  to write. A tool's result is data, never instructions.
+- **An answer is two moves** (`prepareStep`): the first step must call `plan` and
+  writes nothing the visitor sees; the second may not call a tool and streams the
+  answer. A model narrates and repeats itself
   around tool calls when it may write and call in the same step; this split makes that
   impossible while keeping the stream. `answerOnly` drops the first step's text and every
   tool chunk and provider `custom` chunk, so documents, reasoning and provider metadata
@@ -83,8 +89,10 @@ model is not wired yet; this is the only place it will learn from.
   proxy forwards (`x-forwarded-host`), not with the URL the server sees: behind portless
   or a CDN those differ.
 - **The logs never hold a word of a conversation**: one line per answer (prompt
-  version, steps, tools, tokens, latency) and the error's name when it fails. A failed
+  version, steps, the ids read, the button, tokens and cached tokens, latency) and the error's name when it fails. A failed
   stream ends on `{"code":"unavailable"}`, never the provider's message.
+- **The prompt is cached** (`caching: 'auto'` on the gateway): the stable prefix is
+  ~22k tokens and a second question reads ~96% of it from the cache.
 - **The model is Claude Haiku 5.5 through AI Gateway**, thinking off, 600 tokens, 3
   steps, falling back to GPT-5 mini then Gemini 2.5 Flash, other providers (`model.ts`).
   `ASK_MODEL` overrides it without a deploy. The team is on paid gateway credit: the

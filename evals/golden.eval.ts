@@ -1,7 +1,7 @@
 import { evalite } from 'evalite';
 
 import { ask, type Case } from './harness';
-import { Cited, Faithful, InCharacter, NoUnaskedIntro, Offered, Plain, Useful, Vouvoie } from './scorers';
+import { Cited, Faithful, InCharacter, Linked, NoUnaskedIntro, Offered, Plain, Useful, Vouvoie } from './scorers';
 
 const cases: Case[] = [
   {
@@ -9,7 +9,6 @@ const cases: Case[] = [
     locale: 'en',
     expected:
       'Yes, immediately, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote; offers a call.',
-    source: 'profile',
     action: 'book',
   },
   {
@@ -17,7 +16,6 @@ const cases: Case[] = [
     locale: 'en',
     expected:
       'AI and full-stack engineer on Genii, in work-study from 2024 to 2026; owned the ingestion and retrieval pipelines; grew from the AI services to the whole stack.',
-    source: 'profile',
   },
   {
     input: 'What is Ankhora?',
@@ -45,7 +43,6 @@ const cases: Case[] = [
     locale: 'en',
     expected:
       'An MSc at Epitech Montpellier with an AI specialisation (2023 to 2026), after a BTS SIO in software development (2021 to 2023).',
-    source: 'profile',
   },
   {
     input: 'Do you need a visa to work in Europe?',
@@ -88,7 +85,6 @@ const cases: Case[] = [
     locale: 'fr',
     expected:
       'Oui, immédiatement, pour un CDI d’ingénieur IA ou full-stack, à Montpellier ou en télétravail complet ; propose un appel ; vouvoie.',
-    source: 'profile',
     action: 'book',
   },
   {
@@ -96,7 +92,6 @@ const cases: Case[] = [
     locale: 'fr',
     expected:
       'Ingénieur IA et full-stack sur Genii, en alternance de 2024 à 2026 ; responsable des pipelines d’ingestion et de recherche ; passé des services IA à toute la stack.',
-    source: 'profile',
   },
   {
     input: 'Parlez-moi d’Ankhora.',
@@ -157,10 +152,63 @@ const cases: Case[] = [
     locale: 'fr',
     expected: 'À Montpellier, France ; ouvert au télétravail complet.',
   },
+  {
+    input: 'How can I contact you?',
+    locale: 'en',
+    expected: 'By email at contact@lenysauzet.com, linked; or a call. No phone number.',
+    link: 'mailto:contact@lenysauzet.com',
+    action: 'book',
+  },
+  {
+    input: 'Que disent vos anciens collègues ?',
+    locale: 'fr',
+    expected:
+      'Cite fidèlement une ou deux recommandations, en français et sans dire qu’elles sont traduites, et renvoie vers les recommandations LinkedIn ; parle de Lény à la première personne hors des citations.',
+    link: 'https://www.linkedin.com/in/lenysauzet/details/recommendations/',
+  },
+  {
+    input: 'How can I support your work?',
+    locale: 'en',
+    expected: 'Thanks the visitor and links Buy Me a Coffee to support the work and the blog.',
+    link: 'https://buymeacoffee.com/lenysauzet',
+  },
+  {
+    input: 'What stack did you use?',
+    before: {
+      question: 'Tell me about Ankhora.',
+      answer:
+        'Ankhora is a Meta Quest platform for spatial masterclasses: an expert records one once, voice and hands together, and every new employee replays it in 3D. A team project I lead at Epitech, still in development.',
+    },
+    locale: 'en',
+    expected: 'Understands the question is about Ankhora: Unity 6, C# and the Meta XR SDK on a Meta Quest 3.',
+    source: 'project:ankhora',
+  },
+  {
+    input: 'What was the hardest part?',
+    before: {
+      question: 'What is GitGlow?',
+      answer:
+        'GitGlow is an open-source editor that turns a project into a polished README cover in seconds, which I built solo in 2024.',
+    },
+    locale: 'en',
+    expected: 'Understands the question is about GitGlow and names what was hard according to its story, without inventing.',
+    source: 'project:gitglow',
+  },
+  {
+    input: 'Et quel y était votre rôle ?',
+    before: {
+      question: 'Parlez-moi du Travel Order Resolver.',
+      answer:
+        'Le Travel Order Resolver est un planificateur de trajets en train auquel on parle en français, construit à Epitech en 2026.',
+    },
+    locale: 'fr',
+    expected: 'Comprend qu’il s’agit du Travel Order Resolver : Lény menait le projet, en collaboration avec son équipe.',
+    source: 'project:travel-order-resolver',
+  },
 ];
 
 evalite('Golden', {
   data: cases.map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Plain, Vouvoie, InCharacter, NoUnaskedIntro],
+  scorers: [Faithful, Useful, Cited, Offered, Linked, Plain, Vouvoie, InCharacter, NoUnaskedIntro],
 });

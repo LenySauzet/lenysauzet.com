@@ -23,8 +23,8 @@ describe('useConversation', () => {
 
     act(() => result.current.send('Are you available?'));
     await waitFor(() => expect(result.current.status).toBe('submitted'));
-    await act(async () => line().push({ type: 'start' }, { type: 'data-status', data: 'resume', transient: true }));
-    await waitFor(() => expect(result.current.step).toBe('resume'));
+    await act(async () => line().push({ type: 'start' }, { type: 'data-status', data: 'projects', transient: true }));
+    await waitFor(() => expect(result.current.step).toBe('projects'));
     expect(roles(result.current.messages)).toEqual(['user']);
 
     await act(async () => line().push({ type: 'text-start', id: 't' }, { type: 'text-delta', id: 't', delta: 'Yes.' }));

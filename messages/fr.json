@@ -106,7 +106,6 @@
     "placeholder": "Demandez-moi ce que vous voulez…",
     "thinking": "Réflexion…",
     "steps": {
-      "resume": "Je lis mon CV…",
       "projects": "Je lis mes projets…",
       "posts": "Je lis mes articles…"
     },

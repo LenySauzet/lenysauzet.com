@@ -45,9 +45,18 @@ glass bar, then into a conversation. Answers are scripted for now.
   cross-fades as it changes.
 - **Answers are Markdown through Streamdown**, words blurring in as they stream: light
   formatting only (paragraphs, bold, short lists), mapped to the prose styles in
-  `MARKDOWN`; links, headings and code are not asked of the model.
+  `MARKDOWN`; headings and code are not asked of the model.
+- **A link renders only if `isTrustedLink` accepts it** (`lib/ask/links.ts`): the site and
+  its subdomains, the email, the accounts in `LINKS`, the project apps. Anything else,
+  invented or injected, becomes plain text. A new project app on another host is added to
+  `PROJECT_APPS`; the test over the corpus fails until it is. Its icon says where it leads.
+- **A finished answer sweeps the rim once** (`Sweep`), bottom left to top right, keyed by
+  `answered`, which counts answers that end with text; not under reduced motion.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
-  they overflow, with a fade growing on the side that hides something (`edgesOf`).
+  they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). The fade
+  is a mask on each pill, positioned against the row: a mask on the row itself makes it the
+  backdrop root, and the pills lose their blur. The row pads itself so a hovered pill
+  scales without being cut.
 - **A sent question fades out of the field** rather than vanishing: a copy of its text
   blurs away over the emptied field.
 - **`useWake` decides when the bar is open**: at the top or bottom of the page, under

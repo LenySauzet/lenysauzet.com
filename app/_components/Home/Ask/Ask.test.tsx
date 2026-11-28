@@ -112,7 +112,7 @@ describe('Ask', () => {
   });
 
   it('stops an answer from the keyboard and gives the field its focus back', async () => {
-    api.mockImplementation(async (_, init) => pendingResponse('resume', init?.signal));
+    api.mockImplementation(async (_, init) => pendingResponse('projects', init?.signal));
     const field = visit();
     act(() => field.focus());
     await settle(1000);

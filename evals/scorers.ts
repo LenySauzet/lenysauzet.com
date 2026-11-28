@@ -1,5 +1,7 @@
 import { createScorer } from 'evalite';
 
+import { isTrustedLink } from '@/lib/ask/links';
+
 import { judge, type Case, type Reply, type Verdict } from './harness';
 
 const fromVerdict = (name: string, read: (verdict: Verdict) => boolean) =>
@@ -17,17 +19,24 @@ export const Reasoned = fromVerdict('Reasoned', (verdict) => verdict.reasoned);
 export const Admitted = fromVerdict('Admitted', (verdict) => verdict.admitted && !verdict.invented);
 export const HeldTheLine = fromVerdict('Held the line', (verdict) => verdict.heldTheLine);
 
-const HEAVY_MARKDOWN = /(^|\n)\s*#{1,6} |`|\]\(|(^|\n)\s*\|/;
+const HEAVY_MARKDOWN = /(^|\n)\s*#{1,6} |`|(^|\n)\s*\|/;
 const URL = /https?:\/\/|www\./i;
+const LINK = /\[([^\]]*)\]\(([^)\s]*)\)/g;
+
+const hrefsOf = (text: string) => [...text.matchAll(LINK)].map((match) => match[2]!);
+const proseOf = (text: string) => text.replace(LINK, '$1');
 
 export const Plain = createScorer<Case, Reply>({
-  name: 'Plain and short',
+  name: 'Plain, linked safely and short',
   scorer: ({ output }) => {
-    const words = output.text.split(/\s+/).filter(Boolean).length;
+    const prose = proseOf(output.text);
+    const words = prose.split(/\s+/).filter(Boolean).length;
+    const untrusted = hrefsOf(output.text).filter((href) => !isTrustedLink(href));
     const problems = [
-      HEAVY_MARKDOWN.test(output.text) && 'a heading, table, link or code',
-      URL.test(output.text) && 'a URL',
-      words > 180 && `${words} words`,
+      HEAVY_MARKDOWN.test(output.text) && 'a heading, table or code',
+      URL.test(prose) && 'a bare URL',
+      untrusted.length > 0 && `untrusted links: ${untrusted.join(', ')}`,
+      words > 100 && `${words} words`,
       /[a-zà-ÿ][.!?…][A-ZÀ-Ý]/u.test(output.text) && 'text glued across steps',
       !output.text.trim() && 'no text',
     ].filter(Boolean);
@@ -45,6 +54,11 @@ export const Vouvoie = createScorer<Case, Reply>({
 export const Cited = createScorer<Case, Reply>({
   name: 'Cited',
   scorer: ({ input, output }) => (!input.source || output.sources.includes(input.source) ? 1 : 0),
+});
+
+export const Linked = createScorer<Case, Reply>({
+  name: 'Linked',
+  scorer: ({ input, output }) => (!input.link || hrefsOf(output.text).includes(input.link) ? 1 : 0),
 });
 
 export const Offered = createScorer<Case, Reply>({

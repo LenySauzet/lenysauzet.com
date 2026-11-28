@@ -19,7 +19,7 @@ import { EASE_SNAP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { RESTING_OPACITY, Spelled, WrittenTwice } from './Letters';
-import { MORPH, SNAPPY } from './motion';
+import { SNAPPY } from './motion';
 import { BAR, glassButton } from './styles';
 import { useDictation } from './use-dictation';
 
@@ -28,6 +28,7 @@ const ACTIONS_ROOM = 84;
 const ACTIONS_ROW = 44;
 const SIDE_PADDING = 20;
 const COMPOSING = 229;
+const FIELD = { duration: 0.28, ease: EASE_SNAP } as const;
 
 interface ComposerProps {
   inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -137,7 +138,7 @@ export function Composer({
       >
         {draft}
       </span>
-      <motion.div className="relative" initial={false} animate={{ height }} transition={MORPH}>
+      <motion.div className="relative overflow-hidden" initial={false} animate={{ height }} transition={FIELD}>
         <textarea
           ref={inputRef}
           rows={1}

@@ -14,6 +14,7 @@ import { Conversation } from './Conversation';
 import { Fit } from './Fit';
 import { FOLD, MORPH, NUDGE, REVEAL, SETTLE } from './motion';
 import { Rim } from './Rim';
+import { Sweep } from './Sweep';
 import { BAR, glass, PANEL_RADIUS } from './styles';
 import { Topics } from './Topics';
 import { useConversation } from './use-conversation';
@@ -34,7 +35,7 @@ export function Ask({ className }: { className?: string }) {
 
 function AskBar({ className }: { className?: string }) {
   const t = useTranslations('Ask');
-  const { messages, status, step, notices, send, retry, stop, reset } = useConversation();
+  const { messages, status, answered, step, notices, send, retry, stop, reset } = useConversation();
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -237,6 +238,7 @@ function AskBar({ className }: { className?: string }) {
               {expanded && thinking && <EdgeLight key="edge" frame={frame} avatar={avatar} />}
             </AnimatePresence>
             <Rim x={shineX} glow={glow} />
+            {answered > 0 && <Sweep key={answered} />}
           </motion.div>
         </div>
         <AnimatePresence>

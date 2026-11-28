@@ -2,7 +2,7 @@ import type { SourceUrlUIPart, UIMessage } from 'ai';
 
 export type Action = 'book' | 'resume';
 
-export type Step = 'resume' | 'projects' | 'posts';
+export type Step = 'projects' | 'posts';
 
 export type AskData = { action: Action; status: Step };
 

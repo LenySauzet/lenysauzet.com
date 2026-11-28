@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Message } from '@/lib/ask/conversation';
 import { sampleCorpus } from '@/test/ask';
 
-import { offerTool } from './offer';
-import { libraryOf, readTool } from './read';
+import { planTool } from './plan';
+import { libraryOf } from './read';
 
 const recorder = () => {
   const write = vi.fn();
@@ -15,13 +15,19 @@ const recorder = () => {
 const run = <I, O>(tool: { execute?: (input: I, options: never) => O }, input: I) =>
   tool.execute!(input, { toolCallId: 'call', messages: [] } as never);
 
-const library = libraryOf(sampleCorpus(), { title: 'Resume', url: '/resume' });
+const library = libraryOf(sampleCorpus());
 
-describe('read', () => {
+const plan = (writer: UIMessageStreamWriter<Message>) => {
+  const tool = planTool(library, writer);
+  return (input: { read?: string[]; button?: 'book' | 'resume' | 'none' }) =>
+    run(tool, { gist: 'an answer', read: [], button: 'none', ...input }) as Promise<string>;
+};
+
+describe('plan', () => {
   it('returns each document tagged, names its step and cites each one once', async () => {
     const { write, writer } = recorder();
-    const read = readTool(library, writer);
-    const result = await run(read, { ids: ['project:gitglow', 'post:shaders'] });
+    const read = plan(writer);
+    const result = await read({ read: ['project:gitglow', 'post:shaders'] });
 
     expect(result).toContain('<document id="project:gitglow" title="GitGlow" url="https://gitglow.lenysauzet.com">');
     expect(result).toContain('A README is judged by its cover.');
@@ -38,33 +44,35 @@ describe('read', () => {
     ]);
 
     write.mockClear();
-    await run(read, { ids: ['project:gitglow'] });
+    await read({ read: ['project:gitglow'] });
     expect(write.mock.calls.filter(([part]) => part.type === 'source-url')).toEqual([]);
   });
 
-  it('cites the resume for the profile, and no source for a FAQ answer', async () => {
+  it('reads only projects and articles, at most three, and ignores anything else it is handed', async () => {
     const { write, writer } = recorder();
-    await run(readTool(library, writer), { ids: ['profile', 'faq:looking-for'] });
-    expect(write.mock.calls.map(([part]) => part)).toEqual([
-      { type: 'data-status', data: 'resume', transient: true },
-      { type: 'source-url', sourceId: 'profile', url: '/resume', title: 'Resume' },
-    ]);
+    const result = await plan(writer)({ read: ['none', 'profile', 'faq:looking-for'] });
+    expect(result).toMatch(/^Write your answer now/);
+    expect(write).not.toHaveBeenCalled();
+    const four = await plan(writer)({ read: ['post:shaders', 'project:a', 'project:b', 'project:gitglow'] });
+    expect(four).not.toContain('project:gitglow');
   });
 
   it('tells the model an id does not exist, without throwing or citing it', async () => {
     const { write, writer } = recorder();
-    const result = await run(readTool(library, writer), { ids: ['project:nope'] });
-    expect(result).toBe('<missing id="project:nope">No document has this id.</missing>');
+    const result = await plan(writer)({ read: ['project:nope'] });
+    expect(result).toContain('<missing id="project:nope">No document has this id.</missing>');
     expect(write).not.toHaveBeenCalled();
   });
 });
 
-describe('offer', () => {
-  it('writes the action part once per answer', async () => {
+describe('the button', () => {
+  it('writes the action part once per answer, and none for "none"', async () => {
     const { write, writer } = recorder();
-    const offer = offerTool(writer);
-    await run(offer, { action: 'book' });
-    await run(offer, { action: 'resume' });
+    const choose = plan(writer);
+    await choose({ button: 'none' });
+    await choose({ button: 'book' });
+    await choose({ button: 'resume' });
     expect(write.mock.calls.map(([part]) => part)).toEqual([{ type: 'data-action', data: 'book' }]);
   });
+
 });

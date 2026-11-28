@@ -139,18 +139,6 @@
   initial-value: 0px;
 }
 
-@property --fade-start {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --fade-end {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
 @property --sweep {
   syntax: '<percentage>';
   inherits: true;

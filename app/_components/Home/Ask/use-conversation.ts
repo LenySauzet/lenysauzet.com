@@ -21,6 +21,7 @@ export function useConversation(transport?: ChatTransport<Message>) {
   const locale = useLocale();
   const [step, setStep] = useState<Step>();
   const [notices, setNotices] = useState<Record<string, Notice>>({});
+  const [answered, setAnswered] = useState(0);
   const chatTransport = useMemo<ChatTransport<Message>>(
     () =>
       transport ??
@@ -34,6 +35,9 @@ export function useConversation(transport?: ChatTransport<Message>) {
     transport: chatTransport,
     onData: (part) => {
       if (part.type === 'data-status') setStep(part.data);
+    },
+    onFinish: ({ message, isAbort, isError }) => {
+      if (!isAbort && !isError && textOf(message)) setAnswered((count) => count + 1);
     },
   });
   const { messages, status, error, sendMessage, regenerate, stop: abort, setMessages, clearError } = chat;
@@ -95,6 +99,7 @@ export function useConversation(transport?: ChatTransport<Message>) {
   return {
     messages,
     status,
+    answered,
     step: busy && !writing ? step : undefined,
     notices: error && question ? { ...notices, [question.id]: failureFrom(error) } : notices,
     send,

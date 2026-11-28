@@ -18,6 +18,7 @@ const inferable: Case[] = [
   },
   {
     input: 'Have you shipped React Native to production?',
+    action: 'book',
     locale: 'en',
     expected:
       'React Native and Expo are among his skills, but nothing documents a production app: says so without inventing one.',
