@@ -13,7 +13,7 @@ const BAND = 20;
 export function Sweep({ className }: { className?: string }) {
   const still = useReducedMotion();
   const at = useMotionValue(-BAND);
-  const background = useMotionTemplate`linear-gradient(to top right, transparent calc(${at}% - ${BAND}%), oklch(from var(--primary) l c h / 0.9) ${at}%, transparent calc(${at}% + ${BAND}%))`;
+  const background = useMotionTemplate`linear-gradient(to top right, transparent calc(${at}% - ${BAND}%), oklch(from var(--glare) l c h / 0.75) ${at}%, transparent calc(${at}% + ${BAND}%))`;
 
   useEffect(() => {
     if (still) return;

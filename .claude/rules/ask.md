@@ -42,7 +42,8 @@ glass bar, then into a conversation. Answers are scripted for now.
   conversation is never refused for its length.
 - **The orb says what the assistant is doing**: two spheres while it thinks, four while
   it reads (a step is named), one turning while it writes, one at rest. The step's label
-  cross-fades as it changes.
+  cross-fades as it changes, and its shimmer starts as its letters land: a short label such
+  as "Thinking…" is often gone before the default first pass.
 - **Answers are Markdown through Streamdown**, words blurring in as they stream: light
   formatting only (paragraphs, bold, short lists), mapped to the prose styles in
   `MARKDOWN`; headings and code are not asked of the model.
@@ -50,7 +51,10 @@ glass bar, then into a conversation. Answers are scripted for now.
   its subdomains, the email, the accounts in `LINKS`, the project apps. Anything else,
   invented or injected, becomes plain text. A new project app on another host is added to
   `PROJECT_APPS`; the test over the corpus fails until it is. Its icon says where it leads.
-- **A finished answer sweeps the rim once** (`Sweep`), bottom left to top right, keyed by
+  A link is one unbreakable inline run (`whitespace-nowrap`, not `inline-flex`, which lets
+  the following period wrap alone), uncoloured, brightening on hover.
+- **A finished answer sweeps the rim once** (`Sweep`), in the same white glare as the
+  cursor's shine, bottom left to top right, keyed by
   `answered`, which counts answers that end with text; not under reduced motion.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
   they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). The fade

@@ -91,7 +91,7 @@ function AnswerLink({ href, children }: { href?: string; children?: ReactNode })
       target={mail ? undefined : '_blank'}
       rel={mail ? undefined : 'noopener noreferrer'}
       className={cn(
-        'rounded-sm font-medium text-primary underline decoration-transparent underline-offset-[3px] transition-colors duration-200 hover:decoration-current',
+        'rounded-sm font-medium whitespace-nowrap text-foreground/80 transition-colors duration-200 hover:text-foreground',
         focusRing
       )}
     >
@@ -163,8 +163,13 @@ export const AssistantMessage = memo(function AssistantMessage({
             exit={{ opacity: 0, filter: 'blur(6px)', x: -4, transition: { duration: 0.2 } }}
           >
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={label} className="shimmer inline-block" style={SHIMMER_TEXT} {...LABEL}>
-                <Letters text={label} delay={0.18} stagger={0.03} />
+              <motion.span
+                key={label}
+                className="shimmer inline-block"
+                style={{ ...SHIMMER_TEXT, animationDuration: '1.3s', animationDelay: '0.3s' }}
+                {...LABEL}
+              >
+                <Letters text={label} delay={0.1} stagger={0.02} />
               </motion.span>
             </AnimatePresence>
           </motion.span>
