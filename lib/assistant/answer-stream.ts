@@ -5,7 +5,7 @@ export function answerOnly<Chunk extends { type: string }>(): TransformStream<Ch
   return new TransformStream({
     transform(chunk, controller) {
       if (chunk.type === 'finish-step') finishedSteps += 1;
-      if (chunk.type.startsWith('tool-')) return;
+      if (chunk.type.startsWith('tool-') || chunk.type === 'custom') return;
       if (TEXT.has(chunk.type) && finishedSteps === 0) return;
       controller.enqueue(chunk);
     },

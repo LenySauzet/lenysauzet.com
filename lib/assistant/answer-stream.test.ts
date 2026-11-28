@@ -27,6 +27,7 @@ describe('answerOnly', () => {
   it('streams the answer step as it comes, never the choosing step’s words or its tool calls', async () => {
     const out = await through([
       { type: 'start-step' },
+      { type: 'custom', kind: 'anthropic.message_start', providerMetadata: { anthropic: { id: 'msg_1' } } },
       ...text('0', 'Let me read that.'),
       { type: 'tool-input-start', toolCallId: 'c', toolName: 'read' },
       { type: 'tool-output-available', toolCallId: 'c', output: '<document>the whole story</document>' },
@@ -50,5 +51,6 @@ describe('answerOnly', () => {
       'finish',
     ]);
     expect(JSON.stringify(out)).not.toContain('the whole story');
+    expect(JSON.stringify(out)).not.toContain('msg_1');
   });
 });

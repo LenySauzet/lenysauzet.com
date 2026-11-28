@@ -46,7 +46,8 @@ export interface Guards {
 
 export const sameOrigin = (request: Request) => {
   const origin = request.headers.get('origin');
-  return origin !== null && origin === new URL(request.url).origin;
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? new URL(request.url).host;
+  return origin !== null && URL.parse(origin)?.host === host;
 };
 
 export async function failureOf(request: Request, { env, isBot, limiter }: Guards): Promise<Failure | undefined> {

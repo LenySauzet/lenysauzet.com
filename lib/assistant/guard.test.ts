@@ -35,6 +35,16 @@ describe('failureOf', () => {
     expect(limiter).not.toHaveBeenCalled();
   });
 
+  it('compares the origin with the host a proxy forwards, not with its own address', async () => {
+    const proxied = (origin: string) =>
+      new Request('http://localhost:3000/api/ask', {
+        method: 'POST',
+        headers: { origin, 'x-forwarded-host': 'lenysauzet.localhost', 'x-forwarded-for': '203.0.113.7' },
+      });
+    expect(await failureOf(proxied('https://lenysauzet.localhost'), guards())).toBeUndefined();
+    expect(await failureOf(proxied('https://evil.test'), guards())).toBe('invalid');
+  });
+
   it('limits each visitor by their first forwarded address', async () => {
     const limiter = vi.fn(async (visitor: string) => visitor !== '203.0.113.7');
     expect(await failureOf(request(), guards({ limiter }))).toBe('rate-limited');

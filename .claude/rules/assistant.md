@@ -78,7 +78,10 @@ model is not wired yet; this is the only place it will learn from.
   second may not call one and streams the answer. A model narrates and repeats itself
   around tool calls when it may write and call in the same step; this split makes that
   impossible while keeping the stream. `answerOnly` drops the first step's text and every
-  tool chunk, so documents and reasoning never reach the browser.
+  tool chunk and provider `custom` chunk, so documents, reasoning and provider metadata
+  never reach the browser. The same-origin check compares the `Origin` with the host a
+  proxy forwards (`x-forwarded-host`), not with the URL the server sees: behind portless
+  or a CDN those differ.
 - **The logs never hold a word of a conversation**: one line per answer (prompt
   version, steps, tools, tokens, latency) and the error's name when it fails. A failed
   stream ends on `{"code":"unavailable"}`, never the provider's message.
