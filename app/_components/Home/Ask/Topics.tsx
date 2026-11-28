@@ -12,7 +12,6 @@ import { cn } from '@/lib/utils';
 
 import { Letters } from './Letters';
 import { MORPH } from './motion';
-import { glass } from './styles';
 
 const TOPICS = [
   { key: 'role', icon: Briefcase01Icon },
@@ -21,14 +20,26 @@ const TOPICS = [
 ] as const;
 
 const STAGGER = 0.05;
-const FADE = 40;
+const FADE = 28;
+const EDGE = 4;
 
-const PILL_MASK: CSSProperties = {
-  maskImage:
-    'linear-gradient(to right, transparent, black var(--fade-start, 0px), black calc(100% - var(--fade-end, 0px)), transparent)',
+const ramp = (side: 'start' | 'end', from: string) => {
+  const edge = `var(--edge-${side}, 0px)`;
+  const fade = `var(--fade-${side}, 0px)`;
+  const at = (share: number) => (from === 'left' ? `calc(${edge} + ${fade} * ${share})` : `calc(100% - ${edge} - ${fade} * ${share})`);
+  return [`transparent ${at(0)}`, `rgb(0 0 0 / 0.12) ${at(0.4)}`, `rgb(0 0 0 / 0.5) ${at(0.7)}`, `black ${at(1)}`];
+};
+
+const FACE_MASK: CSSProperties = {
+  maskImage: `linear-gradient(to right, ${[...ramp('start', 'left'), ...ramp('end', 'right').reverse()].join(', ')})`,
   maskSize: 'var(--row-width, 100%) 100%',
   maskPosition: 'var(--mask-x, 0px) 0',
   maskRepeat: 'no-repeat',
+};
+
+const BACKDROP: CSSProperties = {
+  backdropFilter: 'blur(var(--glass-blur)) saturate(150%)',
+  WebkitBackdropFilter: 'blur(var(--glass-blur)) saturate(150%)',
 };
 
 export function Topics({ onPick, className }: { onPick: (question: string) => void; className?: string }) {
@@ -42,6 +53,8 @@ export function Topics({ onPick, className }: { onPick: (question: string) => vo
       const { start, end } = edgesOf(element, FADE);
       element.style.setProperty('--fade-start', `${start}px`);
       element.style.setProperty('--fade-end', `${end}px`);
+      element.style.setProperty('--edge-start', `${Math.min(EDGE, start)}px`);
+      element.style.setProperty('--edge-end', `${Math.min(EDGE, end)}px`);
       element.style.setProperty('--row-width', `${element.clientWidth}px`);
       for (const pill of element.children) {
         if (pill instanceof HTMLElement) pill.style.setProperty('--mask-x', `${element.scrollLeft - pill.offsetLeft}px`);
@@ -79,21 +92,27 @@ export function Topics({ onPick, className }: { onPick: (question: string) => vo
             animate={{ opacity: 1, scale: 1, '--glass-blur': '16px' }}
             exit={{ opacity: 0, scale: 0.85, '--glass-blur': '0px', transition: { duration: 0.18 } }}
             transition={{ ...MORPH, delay, opacity: { duration: 0.25, delay } }}
-            style={{ ...glass('16px'), ...PILL_MASK }}
+            style={{ '--glass-blur': '16px' } as CSSProperties}
             className={cn(
-              'relative flex h-7 shrink-0 cursor-pointer items-center overflow-hidden rounded-full border border-foreground/12 bg-card/85 px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-[color,scale] duration-200 hover:scale-[1.02] hover:text-foreground active:scale-[0.98] motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
+              'relative h-7 shrink-0 cursor-pointer rounded-full text-xs whitespace-nowrap text-muted-foreground transition-[color,scale] duration-200 hover:scale-[1.02] hover:text-foreground active:scale-[0.98] motion-reduce:hover:scale-100 motion-reduce:active:scale-100',
               focusRing
             )}
           >
-            <motion.span
-              className="flex items-center gap-1.5"
-              initial={{ x: 28 }}
-              animate={{ x: 0 }}
-              transition={{ ...MORPH, delay }}
+            <span aria-hidden className="absolute inset-0 rounded-[inherit]" style={BACKDROP} />
+            <span
+              className="relative flex h-full items-center overflow-hidden rounded-[inherit] border border-foreground/12 bg-card/85 px-2.5"
+              style={FACE_MASK}
             >
-              <HugeiconsIcon icon={icon} size={13} strokeWidth={2} />
-              <Letters text={label} delay={delay + 0.05} stagger={0.018} />
-            </motion.span>
+              <motion.span
+                className="flex items-center gap-1.5"
+                initial={{ x: 28 }}
+                animate={{ x: 0 }}
+                transition={{ ...MORPH, delay }}
+              >
+                <HugeiconsIcon icon={icon} size={13} strokeWidth={2} />
+                <Letters text={label} delay={delay + 0.05} stagger={0.018} />
+              </motion.span>
+            </span>
           </motion.button>
         );
       })}

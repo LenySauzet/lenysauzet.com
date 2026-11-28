@@ -13,7 +13,7 @@ const BAND = 20;
 export function Sweep({ className }: { className?: string }) {
   const still = useReducedMotion();
   const at = useMotionValue(-BAND);
-  const background = useMotionTemplate`linear-gradient(to top right, transparent calc(${at}% - ${BAND}%), oklch(from var(--glare) l c h / 0.75) ${at}%, transparent calc(${at}% + ${BAND}%))`;
+  const background = useMotionTemplate`linear-gradient(to top right, transparent calc(${at}% - ${BAND}%), oklch(from var(--glare) l c h / 0.4) ${at}%, transparent calc(${at}% + ${BAND}%))`;
 
   useEffect(() => {
     if (still) return;
@@ -25,7 +25,7 @@ export function Sweep({ className }: { className?: string }) {
   return (
     <motion.span
       aria-hidden
-      className={cn('pointer-events-none absolute inset-0 rounded-[inherit] p-[1.5px]', className)}
+      className={cn('pointer-events-none absolute inset-0 rounded-[inherit] p-px', className)}
       style={{ ...RING, background }}
     />
   );

@@ -18,7 +18,7 @@ import { focusRing } from '@/components/shared/styles';
 import siteConfig from '@/config/site';
 import { useBooking } from '@/hooks/use-booking';
 import { useResumeAnchor } from '@/hooks/use-resume-anchor';
-import { isTrustedLink, linkIconOf } from '@/lib/ask/links';
+import { isTrustedLink } from '@/lib/ask/links';
 import {
   actionOf,
   isExternal,
@@ -83,7 +83,6 @@ const MARKDOWN: Components = {
 
 function AnswerLink({ href, children }: { href?: string; children?: ReactNode }) {
   if (!href || !isTrustedLink(href)) return <>{children}</>;
-  const icon = linkIconOf(href);
   const mail = href.startsWith('mailto:');
   return (
     <a
@@ -95,7 +94,6 @@ function AnswerLink({ href, children }: { href?: string; children?: ReactNode })
         focusRing
       )}
     >
-      {icon && <HugeiconsIcon icon={icon} size={14} strokeWidth={1.75} className="mr-1 inline-block align-[-2px]" />}
       {children}
     </a>
   );

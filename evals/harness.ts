@@ -20,7 +20,8 @@ export interface Case {
   action?: Action;
   human?: boolean;
   link?: string;
-  before?: { question: string; answer: string };
+  before?: { question: string; answer: string; button?: Action };
+  smallTalk?: boolean;
 }
 
 export interface Reply {
@@ -39,7 +40,14 @@ export async function ask({ input, locale, before }: Case): Promise<Reply> {
   const earlier = before
     ? [
         { id: 'q0', role: 'user', parts: [{ type: 'text', text: before.question }] },
-        { id: 'a0', role: 'assistant', parts: [{ type: 'text', text: before.answer }] },
+        {
+          id: 'a0',
+          role: 'assistant',
+          parts: [
+            { type: 'text', text: before.answer },
+            ...(before.button ? [{ type: 'data-action', data: before.button }] : []),
+          ],
+        },
       ]
     : [];
   const parsed = parseAskRequest({

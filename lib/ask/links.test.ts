@@ -3,9 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { currentCorpus } from '@/lib/assistant/corpus';
 import { urlOf } from '@/lib/assistant/tools/read';
 
-import { Github01Icon, LinkSquare01Icon, Mail01Icon } from '@hugeicons/core-free-icons';
-
-import { isTrustedLink, linkIconOf, LINKS } from './links';
+import { isTrustedLink, LINKS } from './links';
 
 describe('isTrustedLink', () => {
   it('trusts every link the assistant is given', async () => {
@@ -40,11 +38,3 @@ describe('isTrustedLink', () => {
   });
 });
 
-describe('linkIconOf', () => {
-  it('marks where a link leads, and nothing for the site itself', () => {
-    expect(linkIconOf('mailto:contact@lenysauzet.com')).toBe(Mail01Icon);
-    expect(linkIconOf('https://github.com/LenySauzet/gitglow')).toBe(Github01Icon);
-    expect(linkIconOf('https://my-quest-eight.vercel.app')).toBe(LinkSquare01Icon);
-    expect(linkIconOf('https://blog.lenysauzet.com/posts/shaders')).toBeUndefined();
-  });
-});

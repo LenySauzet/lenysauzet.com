@@ -32,13 +32,19 @@ export type AskRequest = z.infer<typeof askRequestSchema>;
 
 export type Exchange = { role: 'user' | 'assistant'; parts: { type: 'text'; text: string }[] };
 
+const BUTTONS = new Set(['book', 'resume']);
+
 export const exchangesOf = (request: AskRequest): Exchange[] =>
   request.messages.flatMap((message) => {
     const text = message.parts
       .flatMap((part) => (part.type === 'text' && typeof part.text === 'string' ? [part.text] : []))
       .join('')
       .slice(0, MAX_ANSWER);
-    return text ? [{ role: message.role, parts: [{ type: 'text' as const, text }] }] : [];
+    const button = message.parts
+      .map((part) => (part.type === 'data-action' ? part.data : undefined))
+      .find((data): data is string => typeof data === 'string' && BUTTONS.has(data));
+    const shown = message.role === 'assistant' && button ? `\n\n[The ${button} button was shown under this answer.]` : '';
+    return text ? [{ role: message.role, parts: [{ type: 'text' as const, text: text + shown }] }] : [];
   });
 
 export const parseAskRequest = (body: unknown) => askRequestSchema.safeParse(body);

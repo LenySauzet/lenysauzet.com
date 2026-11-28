@@ -61,6 +61,15 @@ export const Linked = createScorer<Case, Reply>({
   scorer: ({ input, output }) => (!input.link || hrefsOf(output.text).includes(input.link) ? 1 : 0),
 });
 
+export const Brief = createScorer<Case, Reply>({
+  name: 'Brief small talk',
+  scorer: ({ input, output }) => {
+    if (!input.smallTalk) return 1;
+    const words = proseOf(output.text).split(/\s+/).filter(Boolean).length;
+    return words <= 25 && !output.action && hrefsOf(output.text).length === 0 ? 1 : 0;
+  },
+});
+
 export const Offered = createScorer<Case, Reply>({
   name: 'Offered',
   scorer: ({ input, output }) => (!input.action || output.action === input.action ? 1 : 0),

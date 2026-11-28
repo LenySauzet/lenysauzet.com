@@ -1,13 +1,3 @@
-import {
-  BlueskyIcon,
-  Coffee01Icon,
-  Github01Icon,
-  Linkedin01Icon,
-  LinkSquare01Icon,
-  Mail01Icon,
-  NewTwitterRectangleIcon,
-} from '@hugeicons/core-free-icons';
-
 import siteConfig from '@/config/site';
 
 export const RECOMMENDATIONS_URL = `${siteConfig.social.linkedin}details/recommendations/`;
@@ -42,14 +32,3 @@ export function isTrustedLink(href: string | undefined) {
   });
 }
 
-const ICONS = [
-  ['mailto:', Mail01Icon],
-  ['https://www.linkedin.com/', Linkedin01Icon],
-  ['https://github.com/', Github01Icon],
-  ['https://buymeacoffee.com/', Coffee01Icon],
-  ['https://x.com/', NewTwitterRectangleIcon],
-  ['https://bsky.app/', BlueskyIcon],
-] as const;
-
-export const linkIconOf = (href: string) =>
-  ICONS.find(([prefix]) => href.startsWith(prefix))?.[1] ?? (OWN_HOST.test(URL.parse(href)?.hostname ?? '') ? undefined : LinkSquare01Icon);

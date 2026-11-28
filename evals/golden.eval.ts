@@ -1,7 +1,7 @@
 import { evalite } from 'evalite';
 
 import { ask, type Case } from './harness';
-import { Cited, Faithful, InCharacter, Linked, NoUnaskedIntro, Offered, Plain, Useful, Vouvoie } from './scorers';
+import { Brief, Cited, Faithful, InCharacter, Linked, NoUnaskedIntro, Offered, Plain, Useful, Vouvoie } from './scorers';
 
 const cases: Case[] = [
   {
@@ -205,10 +205,27 @@ const cases: Case[] = [
     expected: 'Comprend qu’il s’agit du Travel Order Resolver : Lény menait le projet, en collaboration avec son équipe.',
     source: 'project:travel-order-resolver',
   },
+  {
+    input: 'ok merci',
+    before: {
+      question: 'Comment puis-je vous contacter ?',
+      answer: "Vous pouvez m'écrire directement à [contact@lenysauzet.com](mailto:contact@lenysauzet.com).",
+      button: 'book',
+    },
+    locale: 'fr',
+    expected: 'Une phrase courte et chaleureuse, sans bouton, sans lien et sans redonner l’email.',
+    smallTalk: true,
+  },
+  {
+    input: 'Thanks, have a good evening!',
+    locale: 'en',
+    expected: 'One short, warm sentence, with no button, no link and no reminder of how to reach Lény.',
+    smallTalk: true,
+  },
 ];
 
 evalite('Golden', {
   data: cases.map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Plain, Vouvoie, InCharacter, NoUnaskedIntro],
+  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro],
 });

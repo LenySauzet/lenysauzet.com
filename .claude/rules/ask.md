@@ -50,17 +50,19 @@ glass bar, then into a conversation. Answers are scripted for now.
 - **A link renders only if `isTrustedLink` accepts it** (`lib/ask/links.ts`): the site and
   its subdomains, the email, the accounts in `LINKS`, the project apps. Anything else,
   invented or injected, becomes plain text. A new project app on another host is added to
-  `PROJECT_APPS`; the test over the corpus fails until it is. Its icon says where it leads.
+  `PROJECT_APPS`; the test over the corpus fails until it is. No icon: the words carry it.
   A link is one unbreakable inline run (`whitespace-nowrap`, not `inline-flex`, which lets
   the following period wrap alone), uncoloured, brightening on hover.
 - **A finished answer sweeps the rim once** (`Sweep`), in the same white glare as the
   cursor's shine, bottom left to top right, keyed by
   `answered`, which counts answers that end with text; not under reduced motion.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
-  they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). The fade
-  is a mask on each pill, positioned against the row: a mask on the row itself makes it the
-  backdrop root, and the pills lose their blur. The row pads itself so a hovered pill
-  scales without being cut.
+  they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). A pill is two
+  layers: its blur, never masked (Safari drops a backdrop filter under a mask, and a faded
+  blur shows the sharp page through), and its face (tint, border, text), masked on an eased
+  ramp positioned against the row, so the text is gone before the edge. A mask on the row
+  itself would make it the backdrop root and kill every blur. The row pads itself so a
+  hovered pill scales without being cut.
 - **A sent question fades out of the field** rather than vanishing: a copy of its text
   blurs away over the emptied field.
 - **`useWake` decides when the bar is open**: at the top or bottom of the page, under

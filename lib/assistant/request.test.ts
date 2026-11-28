@@ -38,7 +38,10 @@ describe('parseAskRequest', () => {
     const parsed = parseAskRequest(body([question('Hi'), reply('Hello.'), question('More?')]));
     expect(parsed.success && exchangesOf(parsed.data)).toEqual([
       { role: 'user', parts: [{ type: 'text', text: 'Hi' }] },
-      { role: 'assistant', parts: [{ type: 'text', text: 'Hello.' }] },
+      {
+        role: 'assistant',
+        parts: [{ type: 'text', text: 'Hello.\n\n[The book button was shown under this answer.]' }],
+      },
       { role: 'user', parts: [{ type: 'text', text: 'More?' }] },
     ]);
   });
