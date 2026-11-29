@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 const LABEL = 'text-xs leading-5 text-subtle-foreground';
 
 const STAGGER = 0.05;
+const EASE_OUT_CUBIC = [0.33, 1, 0.68, 1] as const;
 
 const LIST: Variants = {
   open: {
@@ -23,8 +24,8 @@ const LIST: Variants = {
   closed: {
     height: 0,
     transition: {
-      height: { duration: 0.35, ease: EASE_SNAP, delay: 0.1 },
-      staggerChildren: STAGGER,
+      height: { duration: 0.35, ease: EASE_OUT_CUBIC },
+      staggerChildren: STAGGER / 2,
       staggerDirection: -1,
     },
   },
