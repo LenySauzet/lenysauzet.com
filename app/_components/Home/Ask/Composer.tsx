@@ -40,7 +40,6 @@ interface ComposerProps {
   lit: boolean;
   written: boolean;
   framed: boolean;
-  width: number;
   writeDelay: number;
   onFocus: FocusEventHandler<HTMLTextAreaElement>;
   onPointerDown: PointerEventHandler<HTMLTextAreaElement>;
@@ -57,7 +56,6 @@ export function Composer({
   lit,
   written,
   framed,
-  width,
   writeDelay,
   onFocus,
   onPointerDown,
@@ -67,6 +65,7 @@ export function Composer({
   const mirror = useRef<HTMLSpanElement>(null);
   const [stacked, setStacked] = useState(false);
   const [height, setHeight] = useState(BAR);
+  const [room, setRoom] = useState(0);
   const spokenAfter = useRef('');
   const dictation = useDictation((spoken) => onDraft(spokenAfter.current + spoken));
   const typed = draft.trim().length > 0;
@@ -76,16 +75,24 @@ export function Composer({
 
   useLayoutEffect(() => {
     const textarea = inputRef.current;
+    if (!textarea) return;
+    const resized = new ResizeObserver(() => setRoom(textarea.clientWidth));
+    resized.observe(textarea);
+    return () => resized.disconnect();
+  }, [inputRef]);
+
+  useLayoutEffect(() => {
+    const textarea = inputRef.current;
     const line = mirror.current;
     if (!textarea || !line) return;
-    const overflows = draft.includes('\n') || line.offsetWidth > width - SIDE_PADDING - ACTIONS_ROOM;
+    const overflows = draft.includes('\n') || (room > 0 && line.offsetWidth > room - SIDE_PADDING - ACTIONS_ROOM);
     setStacked(overflows);
     if (overflows !== stacked) return;
     textarea.style.height = 'auto';
     const content = textarea.scrollHeight;
     textarea.style.height = '';
     setHeight(overflows ? Math.min(content, FIELD_MAX) : BAR);
-  }, [draft, width, stacked, inputRef]);
+  }, [draft, room, stacked, inputRef]);
 
   const [sent, setSent] = useState<{ key: number; text: string; stacked: boolean }>();
 

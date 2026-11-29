@@ -23,6 +23,7 @@ export interface Case {
   before?: { question: string; answer: string; button?: Action };
   smallTalk?: boolean;
   overview?: boolean;
+  listed?: boolean;
 }
 
 export interface Reply {

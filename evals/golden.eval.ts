@@ -9,6 +9,7 @@ import {
   FollowedUp,
   InCharacter,
   Linked,
+  Listed,
   NoUnaskedIntro,
   Offered,
   Overview,
@@ -18,6 +19,19 @@ import {
 } from './scorers';
 
 const cases: Case[] = [
+  {
+    input: 'What projects have you built?',
+    locale: 'en',
+    expected:
+      'Three or four projects as a bulleted list, one line each with the name in bold (for example GitGlow, Travel Order Resolver, the blog, Ankhora as still in development), after one introducing sentence; no invitation to pick one.',
+    listed: true,
+  },
+  {
+    input: 'Quels sont vos projets ?',
+    locale: 'fr',
+    expected: 'Trois ou quatre projets en liste à puces, une ligne chacun avec le nom en gras, après une phrase d’introduction.',
+    listed: true,
+  },
   {
     input: 'What have you built?',
     locale: 'en',
@@ -262,5 +276,5 @@ const cases: Case[] = [
 evalite('Golden', {
   data: cases.map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview],
+  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview, Listed],
 });

@@ -35,6 +35,7 @@ export const Plain = createScorer<Case, Reply>({
     const untrusted = hrefsOf(output.text).filter((href) => !isTrustedLink(href));
     const problems = [
       HEAVY_MARKDOWN.test(output.text) && 'a heading, table or code',
+      /<[a-z]+\s*\/?>/i.test(output.text) && 'raw HTML',
       URL.test(prose) && 'a bare URL',
       untrusted.length > 0 && `untrusted links: ${untrusted.join(', ')}`,
       words > 100 && `${words} words`,
@@ -93,6 +94,13 @@ export const FollowedUp = createScorer<Case, Reply>({
 export const Overview = createScorer<Case, Reply>({
   name: 'Overview without reading',
   scorer: ({ input, output }) => (!input.overview || output.read.length === 0 ? 1 : 0),
+});
+
+const BULLETED = /(^|\n)\s*[-*] \*\*/;
+
+export const Listed = createScorer<Case, Reply>({
+  name: 'Listed and cited',
+  scorer: ({ input, output }) => (!input.listed || (BULLETED.test(output.text) && output.sources.length > 0) ? 1 : 0),
 });
 
 export const Offered = createScorer<Case, Reply>({

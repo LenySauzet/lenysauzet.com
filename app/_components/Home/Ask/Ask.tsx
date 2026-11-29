@@ -231,7 +231,6 @@ function AskBar({ className }: { className?: string }) {
                 lit={lit}
                 written={written}
                 framed={expanded}
-                width={width}
                 writeDelay={writeDelay}
                 onFocus={(event) => {
                   if (messages.length > 0 && !root.current?.contains(event.relatedTarget)) setOpen(true);

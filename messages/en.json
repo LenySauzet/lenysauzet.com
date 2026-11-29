@@ -119,7 +119,7 @@
     "copied": "Copied",
     "followUps": "Suggested questions",
     "thought": "Thought for {seconds} s",
-    "read": "Read {count, plural, one {# source} other {# sources}} in {seconds} s",
+    "sources": "Thought for {seconds} s · {count, plural, one {# source} other {# sources}}",
     "regenerate": "Regenerate the answer",
     "latest": "Jump to latest",
     "conversation": "Conversation with Lény",

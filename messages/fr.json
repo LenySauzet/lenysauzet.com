@@ -119,7 +119,7 @@
     "copied": "Copiée",
     "followUps": "Questions suggérées",
     "thought": "Réfléchi pendant {seconds} s",
-    "read": "{count, plural, one {# source lue} other {# sources lues}} en {seconds} s",
+    "sources": "Réfléchi pendant {seconds} s · {count, plural, one {# source} other {# sources}}",
     "regenerate": "Régénérer la réponse",
     "latest": "Aller en bas",
     "conversation": "Conversation avec Lény",

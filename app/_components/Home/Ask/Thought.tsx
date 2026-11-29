@@ -8,7 +8,7 @@ import { useState } from 'react';
 
 import { focusRing } from '@/components/shared/styles';
 import { isExternal, labelOf, sourcesOf, type Message } from '@/lib/ask/conversation';
-import { EASE_SNAP } from '@/lib/motion';
+import { blurred, EASE_SNAP, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const LABEL = 'text-xs leading-5 text-subtle-foreground';
@@ -35,7 +35,7 @@ export function Thought({ message, className }: { message: Message; className?: 
           focusRing
         )}
       >
-        {t('read', { count: sources.length, seconds })}
+        {t('sources', { count: sources.length, seconds })}
         <HugeiconsIcon
           icon={ArrowRight01Icon}
           size={12}
@@ -52,8 +52,14 @@ export function Thought({ message, className }: { message: Message; className?: 
             transition={{ duration: 0.25, ease: EASE_SNAP }}
             className="flex flex-col items-start overflow-hidden"
           >
-            {sources.map((source) => (
-              <li key={source.sourceId} className="pt-1">
+            {sources.map((source, index) => (
+              <motion.li
+                key={source.sourceId}
+                initial={{ ...blurred(4), y: -4 }}
+                animate={{ ...sharp, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.04 + index * 0.05, ease: EASE_SNAP }}
+                className="pt-1"
+              >
                 <a
                   href={source.url}
                   {...(isExternal(source) && { target: '_blank', rel: 'noopener noreferrer' })}
@@ -66,7 +72,7 @@ export function Thought({ message, className }: { message: Message; className?: 
                   <HugeiconsIcon icon={File01Icon} size={12} strokeWidth={2} />
                   {labelOf(source)}
                 </a>
-              </li>
+              </motion.li>
             ))}
           </motion.ul>
         )}

@@ -59,9 +59,12 @@ glass bar, then into a conversation. Answers are scripted for now.
 - **An answer is done when its text is** (`isWritten`, the text part's `done` state), not
   when the stream closes. The follow-ups list under the latest answer only, quiet text
   behind an arrow, and leave with it when the next question is sent.
-- **The thinking label becomes the answer's header** (`Thought`): "Read 2 sources in 2 s",
-  folding the sources open, or "Thought for 1 s" when nothing was read. The row under
-  the answer holds actions only (copy, regenerate), so more can join it.
+- **The thinking label becomes the answer's header** (`Thought`): "Thought for 2 s · 2 sources",
+  the time until writing starts, folding the sources open, each blurring in after the last;
+  just "Thought for 1 s" when nothing was read. The row under the answer holds actions
+  only (copy, regenerate), so more can join it.
+- **The field measures itself** to decide when to stack: the bar's width is not the
+  textarea's once the frame's margins apply, and the text then wrapped before the field grew.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
   they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). A pill is two
   layers: its blur, never masked (Safari drops a backdrop filter under a mask, and a faded

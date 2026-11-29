@@ -143,7 +143,7 @@ describe('Conversation', () => {
       ],
       'ready'
     );
-    const header = screen.getByRole('button', { name: 'Read 1 source in 2 s' });
+    const header = screen.getByRole('button', { name: 'Thought for 2 s · 1 source' });
     expect(header).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link', { name: 'tolk.ai' })).toBeNull();
     fireEvent.click(header);
