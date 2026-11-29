@@ -65,6 +65,9 @@ glass bar, then into a conversation. Answers are scripted for now.
   the same order. Opening it releases the log from the bottom, or the log would carry it away;
   just "Thought for 1 s" when nothing was read. The row under the answer holds actions
   only (copy, regenerate), so more can join it.
+- **A stacked field scrolls above its buttons**: its bottom padding is the buttons' row, and a
+  mask fades the text into that gap and into the top padding, so a long text scrolls under
+  soft edges instead of under the buttons. Text that fits never reaches either fade.
 - **The framed field's radius is a number** (half the bar, then 20px stacked): `rounded-full`
   is an infinite radius, which a transition holds as a capsule then snaps at the end.
 - **The field measures itself** to decide when to stack, in fractional pixels and without trailing spaces (which hang past the edge without wrapping): the bar's width is not the

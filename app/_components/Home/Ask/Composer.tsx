@@ -29,8 +29,15 @@ const ACTIONS_ROW = 44;
 const SIDE_PADDING = 20;
 const EDGE = 0.5;
 const STACKED_RADIUS = 20;
+const FIELD_TOP = 12;
+const FADE = 8;
 const COMPOSING = 229;
 const FIELD = { duration: 0.28, ease: EASE_SNAP } as const;
+
+const STACKED_FIELD = {
+  paddingBottom: ACTIONS_ROW,
+  maskImage: `linear-gradient(to bottom, transparent, #000 ${FIELD_TOP}px, #000 calc(100% - ${ACTIONS_ROW}px), transparent calc(100% - ${ACTIONS_ROW - FADE}px))`,
+};
 
 interface ComposerProps {
   inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -174,7 +181,7 @@ export function Composer({
             draft ? 'text-foreground' : 'text-transparent',
             stacked ? 'overflow-y-auto pr-5' : 'overflow-hidden pb-3'
           )}
-          style={{ paddingRight: stacked ? undefined : ACTIONS_ROOM, paddingBottom: stacked ? ACTIONS_ROW : undefined }}
+          style={stacked ? STACKED_FIELD : { paddingRight: ACTIONS_ROOM }}
         />
         <AnimatePresence>
           {sent && !draft && (
