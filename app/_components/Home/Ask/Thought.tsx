@@ -13,17 +13,27 @@ import { cn } from '@/lib/utils';
 
 const LABEL = 'text-xs leading-5 text-subtle-foreground';
 
-const UNVEIL = { duration: 0.35, ease: EASE_SNAP, staggerChildren: 0.05, delayChildren: 0.03 };
-const SOFT_EDGE = 'linear-gradient(to bottom, #000 calc(100% - 20px), transparent)';
+const EASE_SNAP_REVERSED = [0.68, 0, 0.77, 0] as const;
+const STAGGER = 0.05;
 
 const LIST: Variants = {
-  open: { height: 'auto', maskImage: SOFT_EDGE, transition: UNVEIL, transitionEnd: { maskImage: 'none' } },
-  closed: { height: 0, maskImage: SOFT_EDGE, transition: { ...UNVEIL, height: { ...UNVEIL, delay: 0.1 } } },
+  open: {
+    height: 'auto',
+    transition: { duration: 0.35, ease: EASE_SNAP, staggerChildren: STAGGER, delayChildren: 0.03 },
+  },
+  closed: {
+    height: 0,
+    transition: {
+      height: { duration: 0.35, ease: EASE_SNAP_REVERSED, delay: 0.08 },
+      staggerChildren: STAGGER,
+      staggerDirection: -1,
+    },
+  },
 };
 
 const ITEM: Variants = {
-  open: { ...sharp, y: 0 },
-  closed: { ...blurred(4), y: 6 },
+  open: { ...sharp, y: 0, transition: { duration: 0.3, ease: EASE_SNAP } },
+  closed: { ...blurred(4), y: 6, transition: { duration: 0.3, ease: EASE_SNAP_REVERSED } },
 };
 
 export function Thought({ message, className }: { message: Message; className?: string }) {
@@ -69,7 +79,6 @@ export function Thought({ message, className }: { message: Message; className?: 
               <motion.li
                 key={source.sourceId}
                 variants={ITEM}
-                transition={{ duration: 0.3, ease: EASE_SNAP }}
                 className="pt-1"
               >
                 <a

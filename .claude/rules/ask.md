@@ -61,8 +61,9 @@ glass bar, then into a conversation. Answers are scripted for now.
   behind an arrow, and leave with it when the next question is sent.
 - **The thinking label becomes the answer's header** (`Thought`): "Thought for 2 s · 2 sources",
   the time until writing starts, folding the sources open: they rise in one after the
-  other under a soft bottom edge (a hard `overflow` edge cuts their blur) and sink out in
-  the same order. Opening it releases the log from the bottom, or the log would carry it away;
+  other, and closing is the exact reverse in time (the last one leaves first, eases
+  mirrored, the height folds last). Opening it releases the log from the bottom, or the
+  log would carry it away;
   just "Thought for 1 s" when nothing was read. The row under the answer holds actions
   only (copy, regenerate), so more can join it.
 - **A stacked field scrolls above its buttons**: its bottom padding is the buttons' row, and a
