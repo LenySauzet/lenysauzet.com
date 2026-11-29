@@ -7,7 +7,7 @@ import { readerOf, type Library } from './read';
 
 const DOCUMENT = /^(project|post):/;
 const MAX_READS = 3;
-const WRITE_NOW = 'Write your answer now.';
+export const WRITE_NOW = 'Write your answer now.';
 
 export const documentsOf = (ids: string[]) => ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
 
@@ -24,6 +24,8 @@ export const planInput = z.object({
       '"book" whenever your answer points to talking with Lény in any form, or the visitor wants to hire, contact or work with him; "resume" for an overview of his background; otherwise "none".'
     ),
 });
+
+export type PlanInput = z.infer<typeof planInput>;
 
 export function planTool(library: Library, writer: UIMessageStreamWriter<Message>) {
   const read = readerOf(library, writer);

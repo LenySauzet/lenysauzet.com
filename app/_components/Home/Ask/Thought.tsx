@@ -2,7 +2,7 @@
 
 import { ArrowRight01Icon, File01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -12,6 +12,26 @@ import { blurred, EASE_SNAP, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const LABEL = 'text-xs leading-5 text-subtle-foreground';
+
+const UNVEIL = { duration: 0.35, ease: EASE_SNAP };
+
+const LIST: Variants = {
+  open: {
+    height: 'auto',
+    maskImage: 'linear-gradient(to bottom, #000 100%, transparent 160%)',
+    transition: { ...UNVEIL, staggerChildren: 0.05, delayChildren: 0.03 },
+  },
+  closed: {
+    height: 0,
+    maskImage: 'linear-gradient(to bottom, #000 -60%, transparent 0%)',
+    transition: { ...UNVEIL, staggerChildren: 0.04, staggerDirection: -1 },
+  },
+};
+
+const ITEM: Variants = {
+  open: { ...sharp, y: 0 },
+  closed: { ...blurred(4), y: 6 },
+};
 
 export function Thought({ message, className }: { message: Message; className?: string }) {
   const t = useTranslations('Ask');
@@ -46,18 +66,17 @@ export function Thought({ message, className }: { message: Message; className?: 
       <AnimatePresence initial={false}>
         {open && (
           <motion.ul
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: EASE_SNAP }}
+            variants={LIST}
+            initial="closed"
+            animate="open"
+            exit="closed"
             className="flex flex-col items-start overflow-hidden"
           >
-            {sources.map((source, index) => (
+            {sources.map((source) => (
               <motion.li
                 key={source.sourceId}
-                initial={{ ...blurred(4), y: -4 }}
-                animate={{ ...sharp, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.04 + index * 0.05, ease: EASE_SNAP }}
+                variants={ITEM}
+                transition={{ duration: 0.3, ease: EASE_SNAP }}
                 className="pt-1"
               >
                 <a

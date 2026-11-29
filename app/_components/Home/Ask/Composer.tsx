@@ -27,6 +27,7 @@ const FIELD_MAX = 200;
 const ACTIONS_ROOM = 84;
 const ACTIONS_ROW = 44;
 const SIDE_PADDING = 20;
+const EDGE = 0.5;
 const COMPOSING = 229;
 const FIELD = { duration: 0.28, ease: EASE_SNAP } as const;
 
@@ -76,7 +77,7 @@ export function Composer({
   useLayoutEffect(() => {
     const textarea = inputRef.current;
     if (!textarea) return;
-    const resized = new ResizeObserver(() => setRoom(textarea.clientWidth));
+    const resized = new ResizeObserver(() => setRoom(textarea.getBoundingClientRect().width));
     resized.observe(textarea);
     return () => resized.disconnect();
   }, [inputRef]);
@@ -85,7 +86,9 @@ export function Composer({
     const textarea = inputRef.current;
     const line = mirror.current;
     if (!textarea || !line) return;
-    const overflows = draft.includes('\n') || (room > 0 && line.offsetWidth > room - SIDE_PADDING - ACTIONS_ROOM);
+    const single = room - SIDE_PADDING - ACTIONS_ROOM;
+    // Layout rounds to fractions of a pixel: stack half a pixel early rather than let the text wrap.
+    const overflows = draft.includes('\n') || (room > 0 && line.getBoundingClientRect().width > single - EDGE);
     setStacked(overflows);
     if (overflows !== stacked) return;
     textarea.style.height = 'auto';
@@ -143,7 +146,7 @@ export function Composer({
         aria-hidden
         className="pointer-events-none invisible absolute top-0 left-0 text-base whitespace-pre sm:text-sm"
       >
-        {draft}
+        {draft.trimEnd()}
       </span>
       <motion.div className="relative overflow-hidden" initial={false} animate={{ height }} transition={FIELD}>
         <textarea

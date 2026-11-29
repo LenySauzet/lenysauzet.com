@@ -255,6 +255,27 @@ const cases: Case[] = [
     source: 'project:travel-order-resolver',
   },
   {
+    input: 'Tell me more about your personal stack for the web.',
+    before: {
+      question: 'Are you available?',
+      answer: 'Yes, right away, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote.',
+      button: 'book',
+    },
+    locale: 'en',
+    expected: 'His web stack (TypeScript, React, Next.js, Tailwind, shadcn/ui, Motion); no call offered again.',
+  },
+  {
+    input: 'Can we talk about it?',
+    before: {
+      question: 'Are you available?',
+      answer: 'Yes, right away, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote.',
+      button: 'book',
+    },
+    locale: 'en',
+    expected: 'Yes; points to booking a call, and the button is shown again because the visitor asks for it.',
+    action: 'book',
+  },
+  {
     input: 'ok merci',
     before: {
       question: 'Comment puis-je vous contacter ?',

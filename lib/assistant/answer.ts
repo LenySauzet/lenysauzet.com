@@ -64,7 +64,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
         abortSignal: signal,
         providerOptions,
       };
-      const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? exchange.parts.map((part) => part.text) : []));
+      const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? [exchange.parts[0].text] : []));
       const suggest = async (planned: ModelMessage[]) => {
         const begun = Date.now();
         try {

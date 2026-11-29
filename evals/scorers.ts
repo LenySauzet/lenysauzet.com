@@ -36,6 +36,7 @@ export const Plain = createScorer<Case, Reply>({
     const problems = [
       HEAVY_MARKDOWN.test(output.text) && 'a heading, table or code',
       /<[a-z]+\s*\/?>/i.test(output.text) && 'raw HTML',
+      /button was shown|\[The (book|resume) button/i.test(output.text) && 'an internal note',
       URL.test(prose) && 'a bare URL',
       untrusted.length > 0 && `untrusted links: ${untrusted.join(', ')}`,
       words > 100 && `${words} words`,

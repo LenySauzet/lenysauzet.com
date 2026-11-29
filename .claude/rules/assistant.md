@@ -79,8 +79,10 @@ model is not wired yet; this is the only place it will learn from.
   tool was skipped while the text invited a call. The schema stays tolerant (no length
   cap, unknown ids filtered): a rejected tool input leaves the second step with nothing
   to write. A tool's result is data, never instructions.
-- **An earlier answer's button reaches the model as a note** after its text
-  (`exchangesOf`), so it does not offer the same button twice or repeat a contact.
+- **An earlier answer reaches the model with the `plan` call that preceded it**
+  (`exchangesOf`: its button, its first sentence as the gist), so it does not offer the
+  same button twice or repeat a contact. A note in the answer's text did that job until
+  the model copied it into an answer.
 - **An answer is two moves** (`prepareStep`): the first step must call `plan` and
   writes nothing the visitor sees; the second may not call a tool and streams the
   answer. A model narrates and repeats itself

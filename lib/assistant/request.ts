@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { WRITE_NOW, type PlanInput } from './tools/plan';
+
 export const MAX_MESSAGES = 20;
 export const MAX_QUESTION = 500;
 const MAX_ANSWER = 4000;
@@ -30,21 +32,38 @@ export const askRequestSchema = z.object({
 
 export type AskRequest = z.infer<typeof askRequestSchema>;
 
-export type Exchange = { role: 'user' | 'assistant'; parts: { type: 'text'; text: string }[] };
+type Said = { type: 'text'; text: string };
 
-const BUTTONS = new Set(['book', 'resume']);
+type Planned = { type: 'tool-plan'; toolCallId: string; state: 'output-available'; input: PlanInput; output: string };
+
+export type Exchange =
+  | { role: 'user'; parts: [Said] }
+  | { role: 'assistant'; parts: [Planned, { type: 'step-start' }, Said] };
+
+const BUTTONS = new Set<unknown>(['book', 'resume']);
+
+const firstSentence = (text: string) => text.split(/(?<=[.!?])\s/)[0]!;
 
 export const exchangesOf = (request: AskRequest): Exchange[] =>
-  request.messages.flatMap((message) => {
+  request.messages.flatMap((message, index): Exchange[] => {
     const text = message.parts
       .flatMap((part) => (part.type === 'text' && typeof part.text === 'string' ? [part.text] : []))
       .join('')
       .slice(0, MAX_ANSWER);
-    const button = message.parts
-      .map((part) => (part.type === 'data-action' ? part.data : undefined))
-      .find((data): data is string => typeof data === 'string' && BUTTONS.has(data));
-    const shown = message.role === 'assistant' && button ? `\n\n[The ${button} button was shown under this answer.]` : '';
-    return text ? [{ role: message.role, parts: [{ type: 'text' as const, text: text + shown }] }] : [];
+    if (!text) return [];
+    if (message.role === 'user') return [{ role: 'user', parts: [{ type: 'text', text }] }];
+    const button = message.parts.find((part) => part.type === 'data-action' && BUTTONS.has(part.data))?.data;
+    const input: PlanInput = { read: [], gist: firstSentence(text), button: (button as PlanInput['button']) ?? 'none' };
+    return [
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'tool-plan', toolCallId: `plan-${index}`, state: 'output-available', input, output: WRITE_NOW },
+          { type: 'step-start' },
+          { type: 'text', text },
+        ],
+      },
+    ];
   });
 
 export const parseAskRequest = (body: unknown) => askRequestSchema.safeParse(body);

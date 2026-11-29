@@ -63,7 +63,7 @@ glass bar, then into a conversation. Answers are scripted for now.
   the time until writing starts, folding the sources open, each blurring in after the last;
   just "Thought for 1 s" when nothing was read. The row under the answer holds actions
   only (copy, regenerate), so more can join it.
-- **The field measures itself** to decide when to stack: the bar's width is not the
+- **The field measures itself** to decide when to stack, in fractional pixels and without trailing spaces (which hang past the edge without wrapping): the bar's width is not the
   textarea's once the frame's margins apply, and the text then wrapped before the field grew.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
   they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). A pill is two

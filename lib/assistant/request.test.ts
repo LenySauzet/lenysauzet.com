@@ -1,3 +1,4 @@
+import { convertToModelMessages } from 'ai';
 import { describe, expect, it } from 'vitest';
 
 import { exchangesOf, MAX_MESSAGES, MAX_QUESTION, parseAskRequest } from './request';
@@ -34,15 +35,16 @@ describe('parseAskRequest', () => {
     expect(parseAskRequest(undefined).success).toBe(false);
   });
 
-  it('keeps only the text of each turn for the model', () => {
-    const parsed = parseAskRequest(body([question('Hi'), reply('Hello.'), question('More?')]));
-    expect(parsed.success && exchangesOf(parsed.data)).toEqual([
-      { role: 'user', parts: [{ type: 'text', text: 'Hi' }] },
-      {
-        role: 'assistant',
-        parts: [{ type: 'text', text: 'Hello.\n\n[The book button was shown under this answer.]' }],
-      },
-      { role: 'user', parts: [{ type: 'text', text: 'More?' }] },
+  it('gives the model each earlier answer as its own plan call, so the button it chose is never text to copy', async () => {
+    const parsed = parseAskRequest(body([question('Hi'), reply('Hello. How can I help?'), question('More?')]));
+    if (!parsed.success) throw new Error('the sample request is invalid');
+    const messages = await convertToModelMessages(exchangesOf(parsed.data));
+
+    expect(messages.map((message) => message.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'user']);
+    expect(messages[1]!.content).toEqual([
+      expect.objectContaining({ type: 'tool-call', toolName: 'plan', input: { read: [], gist: 'Hello.', button: 'book' } }),
     ]);
+    expect(messages[3]!.content).toEqual([expect.objectContaining({ type: 'text', text: 'Hello. How can I help?' })]);
+    expect(JSON.stringify(messages)).not.toMatch(/button was shown|profile/);
   });
 });
