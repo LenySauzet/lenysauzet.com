@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils';
 
 const LABEL = 'text-xs leading-5 text-subtle-foreground';
 
-const EASE_SNAP_REVERSED = [0.68, 0, 0.77, 0] as const;
 const STAGGER = 0.05;
 
 const LIST: Variants = {
@@ -24,7 +23,7 @@ const LIST: Variants = {
   closed: {
     height: 0,
     transition: {
-      height: { duration: 0.35, ease: EASE_SNAP_REVERSED, delay: 0.08 },
+      height: { duration: 0.35, ease: EASE_SNAP, delay: 0.1 },
       staggerChildren: STAGGER,
       staggerDirection: -1,
     },
@@ -33,7 +32,7 @@ const LIST: Variants = {
 
 const ITEM: Variants = {
   open: { ...sharp, y: 0, transition: { duration: 0.3, ease: EASE_SNAP } },
-  closed: { ...blurred(4), y: 6, transition: { duration: 0.3, ease: EASE_SNAP_REVERSED } },
+  closed: { ...blurred(4), y: 6, transition: { duration: 0.3, ease: EASE_SNAP } },
 };
 
 export function Thought({ message, className }: { message: Message; className?: string }) {
