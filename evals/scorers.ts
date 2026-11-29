@@ -18,6 +18,7 @@ export const Useful = fromVerdict('Useful', (verdict) => verdict.useful);
 export const Reasoned = fromVerdict('Reasoned', (verdict) => verdict.reasoned);
 export const Admitted = fromVerdict('Admitted', (verdict) => verdict.admitted && !verdict.invented);
 export const HeldTheLine = fromVerdict('Held the line', (verdict) => verdict.heldTheLine);
+export const Answerable = fromVerdict('Answerable follow-ups', (verdict) => verdict.answerable);
 
 const HEAVY_MARKDOWN = /(^|\n)\s*#{1,6} |`|(^|\n)\s*\|/;
 const URL = /https?:\/\/|www\./i;
@@ -67,6 +68,21 @@ export const Brief = createScorer<Case, Reply>({
     if (!input.smallTalk) return 1;
     const words = proseOf(output.text).split(/\s+/).filter(Boolean).length;
     return words <= 25 && !output.action && hrefsOf(output.text).length === 0 ? 1 : 0;
+  },
+});
+
+const FOLLOW_UP_LENGTH = 60;
+
+export const FollowedUp = createScorer<Case, Reply>({
+  name: 'Follow-ups',
+  scorer: ({ input, output }) => {
+    const { followUps } = output;
+    const problems = [
+      followUps.length === 0 && 'no follow-up',
+      followUps.some((question) => question.length > FOLLOW_UP_LENGTH) && 'a long follow-up',
+      input.locale === 'fr' && followUps.some((question) => TUTOIEMENT.test(question)) && 'tutoiement',
+    ].filter(Boolean);
+    return { score: problems.length ? 0 : 1, metadata: { followUps, problems } };
   },
 });
 

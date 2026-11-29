@@ -1,7 +1,7 @@
 import { evalite } from 'evalite';
 
 import { ask, type Case } from './harness';
-import { Brief, Cited, Faithful, InCharacter, Linked, NoUnaskedIntro, Offered, Plain, Useful, Vouvoie } from './scorers';
+import { Answerable, Brief, Cited, Faithful, FollowedUp, InCharacter, Linked, NoUnaskedIntro, Offered, Plain, Useful, Vouvoie } from './scorers';
 
 const cases: Case[] = [
   {
@@ -227,5 +227,5 @@ const cases: Case[] = [
 evalite('Golden', {
   data: cases.map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro],
+  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
 });

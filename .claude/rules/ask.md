@@ -56,6 +56,10 @@ glass bar, then into a conversation. Answers are scripted for now.
 - **A finished answer sweeps the rim once** (`Sweep`), in the same white glare as the
   cursor's shine, bottom left to top right, keyed by
   `answered`, which counts answers that end with text; not under reduced motion.
+- **An answer is done when its text is** (`isWritten`, the text part's `done` state), not
+  when the stream closes: copy and sources show while the follow-ups are still coming.
+  The follow-ups list under the latest answer only, quiet text behind an arrow, and leave
+  with it when the next question is sent.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
   they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). A pill is two
   layers: its blur, never masked (Safari drops a backdrop filter under a mask, and a faded

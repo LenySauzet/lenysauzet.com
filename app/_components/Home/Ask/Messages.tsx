@@ -21,6 +21,7 @@ import { useResumeAnchor } from '@/hooks/use-resume-anchor';
 import { isTrustedLink } from '@/lib/ask/links';
 import {
   actionOf,
+  followUpsOf,
   isExternal,
   labelOf,
   remediesOf,
@@ -33,6 +34,7 @@ import {
 import { blurred, EASE_SNAP, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
+import { FollowUps } from './FollowUps';
 import { Letters } from './Letters';
 import { MORPH, REVEAL } from './motion';
 import { Orb } from './Orb';
@@ -121,6 +123,7 @@ interface AssistantMessageProps {
   failure?: Failure;
   stopped?: boolean;
   onRetry?: () => void;
+  onAsk?: (question: string) => void;
   avatarRef?: Ref<HTMLSpanElement>;
   className?: string;
 }
@@ -133,6 +136,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   failure,
   stopped,
   onRetry,
+  onAsk,
   avatarRef,
   className,
 }: AssistantMessageProps) {
@@ -172,7 +176,15 @@ export const AssistantMessage = memo(function AssistantMessage({
             </AnimatePresence>
           </motion.span>
         ) : (
-          <Answer key="answer" message={message} done={done} failure={failure} stopped={stopped} onRetry={onRetry} />
+          <Answer
+            key="answer"
+            message={message}
+            done={done}
+            failure={failure}
+            stopped={stopped}
+            onRetry={onRetry}
+            onAsk={onAsk}
+          />
         )}
       </AnimatePresence>
     </div>
@@ -187,12 +199,14 @@ interface AnswerProps {
   failure?: Failure;
   stopped?: boolean;
   onRetry?: () => void;
+  onAsk?: (question: string) => void;
 }
 
-function Answer({ message, done, failure, stopped, onRetry }: AnswerProps) {
+function Answer({ message, done, failure, stopped, onRetry, onAsk }: AnswerProps) {
   const t = useTranslations('Ask');
   const still = useReducedMotion();
   const text = message ? textOf(message) : '';
+  const followUps = message ? followUpsOf(message) : [];
 
   return (
     <div className="flex min-w-0 flex-col pt-0.5">
@@ -248,6 +262,11 @@ function Answer({ message, done, failure, stopped, onRetry }: AnswerProps) {
                   </a>
                 ))}
               </div>
+              <AnimatePresence>
+                {onAsk && followUps.length > 0 && (
+                  <FollowUps key="follow-ups" questions={followUps} onAsk={onAsk} className="pt-1" />
+                )}
+              </AnimatePresence>
             </motion.div>
           )
         )}

@@ -21,6 +21,7 @@ import { useAnimatedIcon } from '@/hooks/use-animated-icon';
 import {
   isBusy,
   isThinking,
+  isWritten,
   textOf,
   turnsOf,
   type Message,
@@ -50,6 +51,7 @@ interface ConversationProps {
   avatarRef: RefObject<HTMLSpanElement | null>;
   onRestart: () => void;
   onRetry: () => void;
+  onAsk: (question: string) => void;
   onClose: (byKeyboard: boolean) => void;
   className?: string;
 }
@@ -62,6 +64,7 @@ export function Conversation({
   avatarRef,
   onRestart,
   onRetry,
+  onAsk,
   onClose,
   className,
 }: ConversationProps) {
@@ -76,13 +79,20 @@ export function Conversation({
   const thinking = isThinking(messages, status);
   const latest = turns.at(-1);
   const latestText = latest?.answer ? textOf(latest.answer) : '';
+  const latestWritten = !!latest?.answer && isWritten(latest.answer);
   const latestNotice = latest ? notices[latest.question.id] : undefined;
-  const activity: Activity = thinking ? (step ? 'reading' : 'thinking') : status === 'streaming' ? 'writing' : 'idle';
+  const activity: Activity = thinking
+    ? step
+      ? 'reading'
+      : 'thinking'
+    : status === 'streaming' && !latestWritten
+      ? 'writing'
+      : 'idle';
   const announcement = thinking
     ? t(step ? `steps.${step}` : 'thinking')
     : latestNotice
       ? t(latestNotice === 'stopped' ? 'stopped' : `errors.${latestNotice}`)
-      : status === 'ready' && latestText
+      : (status === 'ready' || latestWritten) && latestText
         ? latestText
         : '';
 
@@ -175,10 +185,11 @@ export function Conversation({
                         message={answer}
                         activity={last ? activity : 'idle'}
                         step={last ? step : undefined}
-                        done={!last || !isBusy(status)}
+                        done={!last || !isBusy(status) || (!!answer && isWritten(answer))}
                         failure={notice !== 'stopped' ? notice : undefined}
                         stopped={notice === 'stopped'}
                         onRetry={last ? onRetry : undefined}
+                        onAsk={last ? onAsk : undefined}
                         avatarRef={last ? avatarRef : undefined}
                       />
                     </Arrival>

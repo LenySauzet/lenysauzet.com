@@ -9,7 +9,7 @@ import { Conversation } from './Conversation';
 
 const question: Message = { id: 'q', role: 'user', parts: [{ type: 'text', text: 'Are you available?' }] };
 
-const show = (messages: Message[], status: Status, onRetry = vi.fn(), notice?: Notice) => {
+const show = (messages: Message[], status: Status, onRetry = vi.fn(), notice?: Notice, onAsk = vi.fn()) => {
   render(
     <Conversation
       messages={messages}
@@ -18,6 +18,7 @@ const show = (messages: Message[], status: Status, onRetry = vi.fn(), notice?: N
       avatarRef={createRef()}
       onRestart={vi.fn()}
       onRetry={onRetry}
+      onAsk={onAsk}
       onClose={vi.fn()}
     />,
     { wrapper: InEnglish }
@@ -46,6 +47,26 @@ describe('Conversation', () => {
     expect(screen.getAllByText(/this page/).length).toBeGreaterThan(0);
   });
 
+  it('suggests follow-ups under the latest answer only, as soon as its text is written, and asks the one chosen', () => {
+    const reply = (id: string, followUps: string[]): Message => ({
+      id,
+      role: 'assistant',
+      parts: [
+        { type: 'text', text: 'Yes, right away.', state: 'done' },
+        { type: 'data-followUps', data: followUps },
+      ],
+    });
+    const later: Message = { id: 'q2', role: 'user', parts: [{ type: 'text', text: 'Which stack?' }] };
+    const onAsk = vi.fn();
+    show([question, reply('a', ['Old one?']), later, reply('b', ['Which stack?', 'What was hard?'])], 'streaming', vi.fn(), undefined, onAsk);
+
+    const list = screen.getByRole('list', { name: 'Suggested questions' });
+    expect(screen.queryByRole('button', { name: 'Old one?' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'What was hard?' }));
+    expect(onAsk).toHaveBeenCalledWith('What was hard?');
+    expect(list.querySelectorAll('li')).toHaveLength(2);
+  });
+
   it('thinks under a question before any answer exists', () => {
     show([question], 'submitted');
     expect(screen.getByRole('log')).toHaveTextContent('Thinking…');
@@ -68,6 +89,7 @@ describe('Conversation', () => {
         avatarRef={createRef()}
         onRestart={vi.fn()}
         onRetry={vi.fn()}
+        onAsk={vi.fn()}
         onClose={vi.fn()}
       />,
       { wrapper: InEnglish }

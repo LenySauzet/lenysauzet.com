@@ -90,12 +90,22 @@ model is not wired yet; this is the only place it will learn from.
   never reach the browser. The same-origin check compares the `Origin` with the host a
   proxy forwards (`x-forwarded-host`), not with the URL the server sees: behind portless
   or a CDN those differ.
+- **Follow-ups are a second call once the answer is written** (`suggest`, forced): a step
+  without a tool call ends the loop, so they cannot be a third step. Both calls declare the
+  same tools and instructions, the cache prefix, so the second reads it at cache price.
+  It runs after the text is complete, and a failure there costs only the follow-ups,
+  never the answer. `followUpsFrom` drops repeats and questions already asked, keeps three.
+  Parallel tool calls are off: in the first step Haiku sometimes called `suggest` beside
+  `plan`, and a call with no `execute` ends the loop before the answer is written.
+  The suggest call ends on a user turn: Anthropic refuses a prompt ending on the
+  assistant, and the gateway then silently falls back to a slower model.
 - **The logs never hold a word of a conversation**: one line per answer (prompt
-  version, steps, the ids read, the button, tokens and cached tokens, latency) and the error's name when it fails. A failed
+  version, steps, the ids read, the button, tokens and cached tokens, latency), one for
+  its follow-ups (count, tokens, latency), and the error's name when it fails. A failed
   stream ends on `{"code":"unavailable"}`, never the provider's message.
 - **The prompt is cached** (`caching: 'auto'` on the gateway): the stable prefix is
   ~22k tokens and a second question reads ~96% of it from the cache.
-- **The model is Claude Haiku 5.5 through AI Gateway**, thinking off, 600 tokens, 3
+- **The model is Claude Haiku 5.5 through AI Gateway**, thinking off, 600 tokens, 2
   steps, falling back to GPT-5 mini then Gemini 2.5 Flash, other providers (`model.ts`).
   `ASK_MODEL` overrides it without a deploy. The team is on paid gateway credit: the
   free tier allows 5 requests a minute per model across the team, and an answer takes

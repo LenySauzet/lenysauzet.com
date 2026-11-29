@@ -43,12 +43,22 @@ const steps = [
 
 type StreamPart = (typeof steps)[number][number];
 
-const scripted = () => {
+const suggested = (questions: string[]) => async () => ({
+  content: [toolCall('2', 'suggest', { questions })],
+  finishReason: { unified: 'tool-calls' as const, raw: undefined },
+  usage,
+  warnings: [],
+});
+
+const scripted = (
+  doGenerate = suggested(['Which stack?', 'are you available?', 'Which stack?', 'What was hard?', 'Why Paris?'])
+) => {
   let call = 0;
   return new MockLanguageModelV4({
     doStream: async () => ({
       stream: simulateReadableStream<StreamPart>({ chunks: steps[call++]!, chunkDelayInMs: null }),
     }),
+    doGenerate,
   });
 };
 
@@ -98,15 +108,51 @@ describe('answer', () => {
     expect(model.doStreamCalls[0]!.toolChoice).toEqual({ type: 'tool', toolName: 'plan' });
   });
 
+  it('suggests up to three new follow-ups once the answer is written, with the same tools so the prompt cache holds', async () => {
+    const model = scripted();
+    const chunks = await chunksOf(answer({ request: request.data, corpus: sampleCorpus(), model, log: vi.fn() }));
+
+    const types = chunks.map((chunk) => chunk.type);
+    expect(types.indexOf('data-followUps')).toBeGreaterThan(types.lastIndexOf('text-end'));
+    expect(types.at(-1)).toBe('finish');
+    const message = await messageOf(chunks.filter((chunk) => !('transient' in chunk && chunk.transient)));
+    expect(message.parts.find((part) => part.type === 'data-followUps')?.data).toEqual([
+      'Which stack?',
+      'What was hard?',
+      'Why Paris?',
+    ]);
+
+    const [suggesting] = model.doGenerateCalls;
+    expect(suggesting!.toolChoice).toEqual({ type: 'tool', toolName: 'suggest' });
+    expect(model.doStreamCalls[0]!.providerOptions).toMatchObject({ anthropic: { disableParallelToolUse: true } });
+    expect(suggesting!.tools).toEqual(model.doStreamCalls[0]!.tools);
+    expect(suggesting!.prompt[0]).toEqual(model.doStreamCalls[0]!.prompt[0]);
+    expect(JSON.stringify(suggesting!.prompt.at(-2))).toContain('Yes, I am available right away.');
+    expect(suggesting!.prompt.at(-1)!.role).toBe('user');
+  });
+
+  it('keeps the answer whole when suggesting fails', async () => {
+    const model = scripted(async () => {
+      throw new Error('overloaded');
+    });
+    const log = vi.fn();
+    const chunks = await chunksOf(answer({ request: request.data, corpus: sampleCorpus(), model, log }));
+
+    expect(chunks.some((chunk) => chunk.type === 'error' || chunk.type === 'data-followUps')).toBe(false);
+    expect(textOf(await messageOf(chunks))).toBe('Yes, I am available right away.');
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ event: 'ask-follow-ups', error: 'Error' }));
+  });
+
   it('logs the turn without a word of the conversation', async () => {
     const model = scripted();
     const log = vi.fn();
     await (await answer({ request: request.data, corpus: sampleCorpus(), model, log })).text();
 
-    expect(log).toHaveBeenCalledOnce();
-    const entry = log.mock.calls[0]![0];
-    expect(entry).toMatchObject({ event: 'ask', locale: 'fr', steps: 2, read: ['project:gitglow'], button: 'book', inputTokens: 1800 });
-    expect(JSON.stringify(entry)).not.toMatch(/available/i);
+    expect(log.mock.calls.map(([entry]) => entry)).toMatchObject([
+      { event: 'ask', locale: 'fr', steps: 2, read: ['project:gitglow'], button: 'book', inputTokens: 1800 },
+      { event: 'ask-follow-ups', count: 3, inputTokens: 900 },
+    ]);
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/available|stack/i);
   });
 
   it('ends a failing model with the unavailable code, never its error', async () => {

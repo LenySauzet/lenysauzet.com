@@ -6,6 +6,7 @@ import { sampleCorpus } from '@/test/ask';
 
 import { planTool } from './plan';
 import { libraryOf } from './read';
+import { followUpsFrom } from './suggest';
 
 const recorder = () => {
   const write = vi.fn();
@@ -75,4 +76,12 @@ describe('the button', () => {
     expect(write.mock.calls.map(([part]) => part)).toEqual([{ type: 'data-action', data: 'book' }]);
   });
 
+});
+
+describe('followUpsFrom', () => {
+  it('keeps three new questions, and binds French punctuation to its last word', () => {
+    const questions = ['Quelle stack ?', 'quelle stack ?', 'Are you available?', ' ', 'Why?', 'How?', 'When?'];
+    expect(followUpsFrom({ questions }, ['Are you available?'])).toEqual(['Quelle stack\u202f?', 'Why?', 'How?']);
+    expect(followUpsFrom({ questions: 'none' }, [])).toEqual([]);
+  });
 });

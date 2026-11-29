@@ -2,6 +2,7 @@ import {
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
+  generateText,
   isStepCount,
   streamText,
   toUIMessageStream,
@@ -18,12 +19,14 @@ import { PROMPT_VERSION } from './prompts/version';
 import { exchangesOf, type AskRequest } from './request';
 import { planInput, planTool } from './tools/plan';
 import { libraryOf } from './tools/read';
-
+import { followUpsFrom, suggestTool } from './tools/suggest';
 
 const planOf = (input: unknown) => {
   const plan = planInput.safeParse(input);
   return plan.success ? { read: plan.data.read, button: plan.data.button } : { read: [], button: undefined };
 };
+
+const SUGGEST_NOW = 'Suggest what I could ask you next.';
 
 export const STREAM_FAILURE = JSON.stringify({ code: 'unavailable' });
 
@@ -49,20 +52,24 @@ export function answer({ request, corpus, model, signal, today, log = console.in
   const stream = createUIMessageStream<Message>({
     execute: async ({ writer }) => {
       writer.write({ type: 'start' });
-      const tools = { plan: planTool(library, writer) };
-      const result = streamText({
+      const exchanges = exchangesOf(request);
+      const messages = await convertToModelMessages(exchanges);
+      const call = {
         model,
         instructions: buildInstructions({ corpus, locale, today: today ?? new Date().toISOString().slice(0, 10) }),
-        messages: await convertToModelMessages(exchangesOf(request)),
-        tools,
-        stopWhen: isStepCount(MAX_STEPS),
-        prepareStep: ({ stepNumber }) => ({
-          toolChoice: stepNumber === 0 ? { type: 'tool', toolName: 'plan' } : 'none',
-        }),
+        tools: { plan: planTool(library, writer), suggest: suggestTool },
         maxOutputTokens: MAX_OUTPUT_TOKENS,
         reasoning: REASONING,
         abortSignal: signal,
         providerOptions,
+      };
+      const result = streamText({
+        ...call,
+        messages,
+        stopWhen: isStepCount(MAX_STEPS),
+        prepareStep: ({ stepNumber }) => ({
+          toolChoice: stepNumber === 0 ? { type: 'tool', toolName: 'plan' } : 'none',
+        }),
         onError: ({ error }) => failed(error),
         onFinish: ({ steps, totalUsage, finishReason }) =>
           log({
@@ -79,14 +86,41 @@ export function answer({ request, corpus, model, signal, today, log = console.in
             ms: Date.now() - started,
           }),
       });
-      writer.merge(
-        toUIMessageStream<typeof tools, Message>({
-          stream: result.stream,
-          sendStart: false,
-          sendReasoning: false,
-          onError: () => STREAM_FAILURE,
-        }).pipeThrough(answerOnly())
-      );
+      await toUIMessageStream<typeof call.tools, Message>({
+        stream: result.stream,
+        sendStart: false,
+        sendFinish: false,
+        sendReasoning: false,
+        onError: () => STREAM_FAILURE,
+      })
+        .pipeThrough(answerOnly())
+        .pipeTo(new WritableStream({ write: (chunk) => writer.write(chunk) }));
+
+      try {
+        if ((await result.finishReason) !== 'stop' || !(await result.text).trim()) return;
+        const suggesting = Date.now();
+        const suggested = await generateText({
+          ...call,
+          messages: [...messages, ...(await result.response).messages, { role: 'user', content: SUGGEST_NOW }],
+          toolChoice: { type: 'tool', toolName: 'suggest' },
+        });
+        const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? exchange.parts.map((part) => part.text) : []));
+        const followUps = followUpsFrom(suggested.toolCalls[0]?.input, asked);
+        if (followUps.length) writer.write({ type: 'data-followUps', data: followUps });
+        log({
+          event: 'ask-follow-ups',
+          prompt: PROMPT_VERSION,
+          count: followUps.length,
+          inputTokens: suggested.totalUsage.inputTokens,
+          cachedTokens: suggested.totalUsage.inputTokenDetails?.cacheReadTokens,
+          outputTokens: suggested.totalUsage.outputTokens,
+          ms: Date.now() - suggesting,
+        });
+      } catch (error) {
+        log({ event: 'ask-follow-ups', prompt: PROMPT_VERSION, error: error instanceof Error ? error.name : 'unknown' });
+      } finally {
+        writer.write({ type: 'finish' });
+      }
     },
     onError: failed,
   });

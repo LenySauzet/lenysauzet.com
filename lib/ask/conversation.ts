@@ -4,7 +4,7 @@ export type Action = 'book' | 'resume';
 
 export type Step = 'projects' | 'posts';
 
-export type AskData = { action: Action; status: Step };
+export type AskData = { action: Action; status: Step; followUps: string[] };
 
 export type Message = UIMessage<never, AskData>;
 
@@ -46,6 +46,13 @@ export const sourcesOf = (message: Message) =>
 
 export const actionOf = (message: Message) =>
   message.parts.find((part): part is Extract<Part, { type: 'data-action' }> => part.type === 'data-action')?.data;
+
+export const followUpsOf = (message: Message) =>
+  message.parts.find((part): part is Extract<Part, { type: 'data-followUps' }> => part.type === 'data-followUps')
+    ?.data ?? [];
+
+export const isWritten = (message: Message) =>
+  message.parts.some((part) => part.type === 'text' && part.state === 'done');
 
 export const isBusy = (status: Status) => status === 'submitted' || status === 'streaming';
 

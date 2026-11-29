@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { failureFrom, isBusy, isThinking, labelOf, remediesOf, turnsOf, wordsOf, type Message } from './conversation';
+import { failureFrom, followUpsOf, isBusy, isThinking, isWritten, labelOf, remediesOf, turnsOf, wordsOf, type Message } from './conversation';
 
 const user = (id: string, text = 'Hi'): Message => ({ id, role: 'user', parts: [{ type: 'text', text }] });
 const assistant = (id: string, text = ''): Message => ({
@@ -24,6 +24,24 @@ describe('remediesOf', () => {
     expect(remediesOf('disabled')).toEqual({ retry: false, contact: true });
     expect(remediesOf('rate-limited')).toEqual({ retry: false, contact: false });
     expect(remediesOf('invalid')).toEqual({ retry: false, contact: false });
+  });
+});
+
+describe('followUpsOf', () => {
+  it('reads the suggested questions, and none when there are none', () => {
+    const suggested: Message = { ...assistant('a', 'Yes.'), parts: [{ type: 'data-followUps', data: ['Which stack?'] }] };
+    expect(followUpsOf(suggested)).toEqual(['Which stack?']);
+    expect(followUpsOf(assistant('a', 'Yes.'))).toEqual([]);
+  });
+});
+
+describe('isWritten', () => {
+  it('holds once the text is complete, before the rest of the reply arrives', () => {
+    const writing: Message = { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Ye', state: 'streaming' }] };
+    const written: Message = { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Yes.', state: 'done' }] };
+    expect(isWritten(writing)).toBe(false);
+    expect(isWritten(written)).toBe(true);
+    expect(isWritten(assistant('a'))).toBe(false);
   });
 });
 

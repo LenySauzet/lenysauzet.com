@@ -211,6 +211,7 @@ function AskBar({ className }: { className?: string }) {
                         avatarRef={avatar}
                         onRestart={restart}
                         onRetry={retry}
+                        onAsk={ask}
                         onClose={close}
                       />
                     </motion.div>
