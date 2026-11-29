@@ -72,6 +72,9 @@ export const Brief = createScorer<Case, Reply>({
 });
 
 const FOLLOW_UP_LENGTH = 60;
+const FRENCH_WORDS =
+  /(?<!\p{L})(vous|votre|vos|tu|moi|quel|quelle|quels|quelles|comment|pourquoi|combien|est|sur|merci|bonjour|que|les|des|une|parlez|avez|pouvez)(?!\p{L})|[àçèêù]|é(?!ny)/iu;
+const isFrench = (text: string) => FRENCH_WORDS.test(text);
 
 export const FollowedUp = createScorer<Case, Reply>({
   name: 'Follow-ups',
@@ -80,10 +83,16 @@ export const FollowedUp = createScorer<Case, Reply>({
     const problems = [
       followUps.length === 0 && 'no follow-up',
       followUps.some((question) => question.length > FOLLOW_UP_LENGTH) && 'a long follow-up',
+      followUps.some((question) => isFrench(question) !== isFrench(input.input)) && 'another language',
       input.locale === 'fr' && followUps.some((question) => TUTOIEMENT.test(question)) && 'tutoiement',
     ].filter(Boolean);
     return { score: problems.length ? 0 : 1, metadata: { followUps, problems } };
   },
+});
+
+export const Overview = createScorer<Case, Reply>({
+  name: 'Overview without reading',
+  scorer: ({ input, output }) => (!input.overview || output.read.length === 0 ? 1 : 0),
 });
 
 export const Offered = createScorer<Case, Reply>({

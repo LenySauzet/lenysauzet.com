@@ -22,6 +22,7 @@ export interface Case {
   link?: string;
   before?: { question: string; answer: string; button?: Action };
   smallTalk?: boolean;
+  overview?: boolean;
 }
 
 export interface Reply {

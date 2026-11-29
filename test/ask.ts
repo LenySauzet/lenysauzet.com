@@ -8,10 +8,12 @@ export interface Reply {
   words?: string[];
   sources?: Omit<Source, 'type'>[];
   action?: Action;
+  thought?: number;
 }
 
-export const chunksOf = ({ step, words = [], sources = [], action }: Reply): UIMessageChunk[] => [
+export const chunksOf = ({ step, words = [], sources = [], action, thought }: Reply): UIMessageChunk[] => [
   { type: 'start' },
+  ...(thought === undefined ? [] : [{ type: 'message-metadata', messageMetadata: { thought } } as UIMessageChunk]),
   ...(step ? [{ type: 'data-status', data: step, transient: true } as UIMessageChunk] : []),
   ...(words.length
     ? [

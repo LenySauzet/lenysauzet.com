@@ -29,7 +29,7 @@ const toolCall = (toolCallId: string, toolName: string, input: object) => ({
 
 const steps = [
   [
-    toolCall('1', 'plan', { gist: 'available now', read: ['project:gitglow'], button: 'book' }),
+    toolCall('1', 'plan', { gist: 'available now', read: ['project:gitglow', 'faq:team'], button: 'book' }),
     finish('tool-calls'),
   ],
   [
@@ -108,7 +108,7 @@ describe('answer', () => {
     expect(model.doStreamCalls[0]!.toolChoice).toEqual({ type: 'tool', toolName: 'plan' });
   });
 
-  it('suggests up to three new follow-ups once the answer is written, with the same tools so the prompt cache holds', async () => {
+  it('suggests up to three new follow-ups from the plan while the answer is written, shown once it is, with the same tools so the prompt cache holds', async () => {
     const model = scripted();
     const chunks = await chunksOf(answer({ request: request.data, corpus: sampleCorpus(), model, log: vi.fn() }));
 
@@ -127,8 +127,10 @@ describe('answer', () => {
     expect(model.doStreamCalls[0]!.providerOptions).toMatchObject({ anthropic: { disableParallelToolUse: true } });
     expect(suggesting!.tools).toEqual(model.doStreamCalls[0]!.tools);
     expect(suggesting!.prompt[0]).toEqual(model.doStreamCalls[0]!.prompt[0]);
-    expect(JSON.stringify(suggesting!.prompt.at(-2))).toContain('Yes, I am available right away.');
+    expect(JSON.stringify(suggesting!.prompt)).toContain('available now');
+    expect(JSON.stringify(suggesting!.prompt)).not.toContain('Yes, I am available');
     expect(suggesting!.prompt.at(-1)!.role).toBe('user');
+    expect(message.metadata?.thought).toBeGreaterThanOrEqual(0);
   });
 
   it('keeps the answer whole when suggesting fails', async () => {
@@ -148,10 +150,12 @@ describe('answer', () => {
     const log = vi.fn();
     await (await answer({ request: request.data, corpus: sampleCorpus(), model, log })).text();
 
-    expect(log.mock.calls.map(([entry]) => entry)).toMatchObject([
-      { event: 'ask', locale: 'fr', steps: 2, read: ['project:gitglow'], button: 'book', inputTokens: 1800 },
-      { event: 'ask-follow-ups', count: 3, inputTokens: 900 },
-    ]);
+    const entries = log.mock.calls.map(([entry]) => entry);
+    expect(entries).toHaveLength(2);
+    expect(entries).toContainEqual(
+      expect.objectContaining({ event: 'ask', locale: 'fr', steps: 2, read: ['project:gitglow'], button: 'book', inputTokens: 1800 })
+    );
+    expect(entries).toContainEqual(expect.objectContaining({ event: 'ask-follow-ups', count: 3, inputTokens: 900 }));
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/available|stack/i);
   });
 

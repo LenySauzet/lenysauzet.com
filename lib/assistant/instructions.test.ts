@@ -30,7 +30,7 @@ describe('buildInstructions', () => {
     const french = build({ locale: 'fr', today: '2026-11-29' });
     const tail = english.lastIndexOf('Today is');
     expect(french.slice(0, tail)).toBe(english.slice(0, tail));
-    expect(english.slice(tail)).toBe('Today is 2026-11-28. The visitor is reading the portfolio in English.');
-    expect(french).toMatch(/in French\.$/);
+    expect(english.slice(tail)).toBe('Today is 2026-11-28. The visitor is reading the portfolio in English, but you answer in the language of their question.');
+    expect(french).toContain('reading the portfolio in French');
   });
 });

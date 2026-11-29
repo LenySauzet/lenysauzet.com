@@ -1,0 +1,76 @@
+'use client';
+
+import { ArrowRight01Icon, File01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+
+import { focusRing } from '@/components/shared/styles';
+import { isExternal, labelOf, sourcesOf, type Message } from '@/lib/ask/conversation';
+import { EASE_SNAP } from '@/lib/motion';
+import { cn } from '@/lib/utils';
+
+const LABEL = 'text-xs leading-5 text-subtle-foreground';
+
+export function Thought({ message, className }: { message: Message; className?: string }) {
+  const t = useTranslations('Ask');
+  const [open, setOpen] = useState(false);
+  const thought = message.metadata?.thought;
+  if (thought === undefined) return null;
+
+  const sources = sourcesOf(message);
+  const seconds = Math.max(1, Math.round(thought / 1000));
+  if (!sources.length) return <p className={cn(LABEL, className)}>{t('thought', { seconds })}</p>;
+
+  return (
+    <div className={cn('flex flex-col items-start', className)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className={cn(
+          LABEL,
+          '-ml-1 flex cursor-pointer items-center gap-1 rounded-sm px-1 transition-colors duration-200 hover:text-foreground',
+          focusRing
+        )}
+      >
+        {t('read', { count: sources.length, seconds })}
+        <HugeiconsIcon
+          icon={ArrowRight01Icon}
+          size={12}
+          strokeWidth={2}
+          className={cn('transition-transform duration-200', open && 'rotate-90')}
+        />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.ul
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: EASE_SNAP }}
+            className="flex flex-col items-start overflow-hidden"
+          >
+            {sources.map((source) => (
+              <li key={source.sourceId} className="pt-1">
+                <a
+                  href={source.url}
+                  {...(isExternal(source) && { target: '_blank', rel: 'noopener noreferrer' })}
+                  className={cn(
+                    LABEL,
+                    '-ml-1 inline-flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-200 hover:text-foreground',
+                    focusRing
+                  )}
+                >
+                  <HugeiconsIcon icon={File01Icon} size={12} strokeWidth={2} />
+                  {labelOf(source)}
+                </a>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

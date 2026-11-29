@@ -7,7 +7,7 @@ export const suggestInput = z.object({
   questions: z
     .array(z.string())
     .describe(
-      'Up to three questions the visitor could ask you next, short like "Quelle stack avez-vous utilisée ?": under eight words, as the visitor would ask them, in their language, and in French always with "vous", never "tu". Each one is answered by your knowledge and was not already asked or answered. Most go deeper into what was just discussed; one at most opens a neighbouring subject. After a refusal, they lead back to your work.'
+      'Up to three questions the visitor could ask you next, under eight words each, written as the visitor would ask them and in the language of their last question, even when the page is in another (in French, with "vous"). Each one is answered by your knowledge and asks for something the conversation has not given yet. After an overview, each opens a different subject from it; otherwise most go deeper into the subject at hand, and one at most opens a neighbouring one. After a refusal, they lead back to your work.'
     ),
 });
 

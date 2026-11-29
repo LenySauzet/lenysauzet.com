@@ -118,6 +118,9 @@
     "copy": "Copier la réponse",
     "copied": "Copiée",
     "followUps": "Questions suggérées",
+    "thought": "Réfléchi pendant {seconds} s",
+    "read": "{count, plural, one {# source lue} other {# sources lues}} en {seconds} s",
+    "regenerate": "Régénérer la réponse",
     "latest": "Aller en bas",
     "conversation": "Conversation avec Lény",
     "errors": {

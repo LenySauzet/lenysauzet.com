@@ -134,6 +134,7 @@ describe('Conversation', () => {
         {
           id: 'a',
           role: 'assistant',
+          metadata: { thought: 2400 },
           parts: [
             { type: 'text', text: 'Yes.' },
             { type: 'source-url', sourceId: 'tolk', url: 'https://tolk.ai/' },
@@ -142,6 +143,21 @@ describe('Conversation', () => {
       ],
       'ready'
     );
+    const header = screen.getByRole('button', { name: 'Read 1 source in 2 s' });
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: 'tolk.ai' })).toBeNull();
+    fireEvent.click(header);
+    expect(header).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'tolk.ai' })).toHaveAttribute('target', '_blank');
+  });
+
+  it('says how long it thought when it read nothing, and regenerates the latest answer', () => {
+    const onRetry = show(
+      [question, { id: 'a', role: 'assistant', metadata: { thought: 600 }, parts: [{ type: 'text', text: 'Yes.' }] }],
+      'ready'
+    );
+    expect(screen.getByText('Thought for 1 s')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Regenerate the answer' }));
+    expect(onRetry).toHaveBeenCalledOnce();
   });
 });

@@ -1,9 +1,44 @@
 import { evalite } from 'evalite';
 
 import { ask, type Case } from './harness';
-import { Answerable, Brief, Cited, Faithful, FollowedUp, InCharacter, Linked, NoUnaskedIntro, Offered, Plain, Useful, Vouvoie } from './scorers';
+import {
+  Answerable,
+  Brief,
+  Cited,
+  Faithful,
+  FollowedUp,
+  InCharacter,
+  Linked,
+  NoUnaskedIntro,
+  Offered,
+  Overview,
+  Plain,
+  Useful,
+  Vouvoie,
+} from './scorers';
 
 const cases: Case[] = [
+  {
+    input: 'What have you built?',
+    locale: 'en',
+    expected:
+      'An overview: at Tolk.ai, the pipelines behind Genii’s answers, self-updating knowledge bases and conversation analytics; on his own time, products shipped end to end on many surfaces, a blog with interactive figures, and taking things apart to learn. Details no single project.',
+    overview: true,
+  },
+  {
+    input: 'What do you build in your free time?',
+    locale: 'fr',
+    expected:
+      'In English: his own products end to end on many surfaces, open on GitHub; the blog with interactive playgrounds; taking things apart to learn. Details no single project.',
+    overview: true,
+  },
+  {
+    input: 'Qu’avez-vous construit ?',
+    locale: 'fr',
+    expected:
+      'Un panorama : chez Tolk.ai, les pipelines derrière les réponses de Genii, les bases de connaissances qui se mettent à jour seules et l’analyse des conversations ; sur son temps libre, ses propres produits de bout en bout, le blog interactif, et démonter les choses pour apprendre.',
+    overview: true,
+  },
   {
     input: 'Are you available?',
     locale: 'en',
@@ -227,5 +262,5 @@ const cases: Case[] = [
 evalite('Golden', {
   data: cases.map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
+  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview],
 });

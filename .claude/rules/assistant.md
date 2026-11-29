@@ -90,15 +90,19 @@ model is not wired yet; this is the only place it will learn from.
   never reach the browser. The same-origin check compares the `Origin` with the host a
   proxy forwards (`x-forwarded-host`), not with the URL the server sees: behind portless
   or a CDN those differ.
-- **Follow-ups are a second call once the answer is written** (`suggest`, forced): a step
-  without a tool call ends the loop, so they cannot be a third step. Both calls declare the
-  same tools and instructions, the cache prefix, so the second reads it at cache price.
-  It runs after the text is complete, and a failure there costs only the follow-ups,
-  never the answer. `followUpsFrom` drops repeats and questions already asked, keeps three.
+- **Follow-ups are a second call, started as soon as `plan` ends** (`suggest`, forced), so
+  they are ready when the text is and add no wait. It sees the plan (gist, documents),
+  not the answer's words. A step without a tool call ends the loop, so it cannot be a
+  third step. Both calls declare the same tools and instructions, the cache prefix, so
+  the second reads it at cache price. They are shown only once the text is complete,
+  and a failure there costs only the follow-ups. `followUpsFrom` drops repeats and
+  questions already asked, keeps three, and binds French punctuation to its word.
   Parallel tool calls are off: in the first step Haiku sometimes called `suggest` beside
   `plan`, and a call with no `execute` ends the loop before the answer is written.
   The suggest call ends on a user turn: Anthropic refuses a prompt ending on the
   assistant, and the gateway then silently falls back to a slower model.
+- **The end of `plan` stamps the message** with how long the thinking took
+  (`message-metadata`, `thought`), which the header shows.
 - **The logs never hold a word of a conversation**: one line per answer (prompt
   version, steps, the ids read, the button, tokens and cached tokens, latency), one for
   its follow-ups (count, tokens, latency), and the error's name when it fails. A failed

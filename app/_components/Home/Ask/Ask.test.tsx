@@ -40,6 +40,7 @@ describe('Ask', () => {
       askResponse({
         words: AVAILABLE.split(/(?<= )/),
         sources: [{ sourceId: 'profile', url: '/resume', title: 'Resume' }],
+        thought: 1200,
         action: 'book',
       })
     );
@@ -76,6 +77,7 @@ describe('Ask', () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({ surface: 'portfolio', locale: 'en' });
     expect(screen.getByRole('log')).toHaveTextContent(AVAILABLE);
     expect(screen.getByRole('status')).toHaveTextContent(AVAILABLE);
+    fireEvent.click(screen.getByRole('button', { name: 'Read 1 source in 1 s' }));
     expect(screen.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume');
     expect(screen.getByRole('button', { name: 'Book a call' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy answer' })).toBeInTheDocument();

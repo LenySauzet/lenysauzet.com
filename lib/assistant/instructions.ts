@@ -51,5 +51,5 @@ export const buildInstructions = ({ corpus, locale, today }: InstructionsInput) 
     FORMAT,
     ACTIONS,
     knowledgeOf(corpus),
-    `Today is ${today}. The visitor is reading the portfolio in ${LANGUAGES[locale]}.`,
+    `Today is ${today}. The visitor is reading the portfolio in ${LANGUAGES[locale]}, but you answer in the language of their question.`,
   ].join('\n\n');

@@ -6,7 +6,9 @@ export type Step = 'projects' | 'posts';
 
 export type AskData = { action: Action; status: Step; followUps: string[] };
 
-export type Message = UIMessage<never, AskData>;
+export type AskMetadata = { thought: number };
+
+export type Message = UIMessage<AskMetadata, AskData>;
 
 export type Part = Message['parts'][number];
 

@@ -4,7 +4,6 @@ import {
   Calendar03Icon,
   Copy01Icon,
   Download01Icon,
-  File01Icon,
   Mail01Icon,
   RefreshIcon,
 } from '@hugeicons/core-free-icons';
@@ -22,10 +21,7 @@ import { isTrustedLink } from '@/lib/ask/links';
 import {
   actionOf,
   followUpsOf,
-  isExternal,
-  labelOf,
   remediesOf,
-  sourcesOf,
   textOf,
   type Failure,
   type Message,
@@ -38,6 +34,7 @@ import { FollowUps } from './FollowUps';
 import { Letters } from './Letters';
 import { MORPH, REVEAL } from './motion';
 import { Orb } from './Orb';
+import { Thought } from './Thought';
 import { BUBBLE_RIM, glassButton, SHIMMER_TEXT } from './styles';
 
 const COPIED_FOR_MS = 1600;
@@ -210,6 +207,7 @@ function Answer({ message, done, failure, stopped, onRetry, onAsk }: AnswerProps
 
   return (
     <div className="flex min-w-0 flex-col pt-0.5">
+      {message && <Thought message={message} className="pb-2" />}
       {text && (
         <Streamdown
           mode={done ? 'static' : 'streaming'}
@@ -245,22 +243,19 @@ function Answer({ message, done, failure, stopped, onRetry, onAsk }: AnswerProps
               className="flex flex-col items-start gap-2.5 pt-3"
             >
               <Action message={message!} />
-              <div className="-ml-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="-ml-1.5 flex items-center gap-1">
                 <CopyButton text={text} />
-                {sourcesOf(message!).map((source) => (
-                  <a
-                    key={source.sourceId}
-                    href={source.url}
-                    {...(isExternal(source) && { target: '_blank', rel: 'noopener noreferrer' })}
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-sm text-xs text-subtle-foreground transition-colors hover:text-foreground',
-                      focusRing
-                    )}
+                {onRetry && (
+                  <button
+                    type="button"
+                    aria-label={t('regenerate')}
+                    title={t('regenerate')}
+                    onClick={onRetry}
+                    className={ICON_ACTION}
                   >
-                    <HugeiconsIcon icon={File01Icon} size={12} strokeWidth={2} />
-                    {labelOf(source)}
-                  </a>
-                ))}
+                    <HugeiconsIcon icon={RefreshIcon} size={15} strokeWidth={1.8} />
+                  </button>
+                )}
               </div>
               <AnimatePresence>
                 {onAsk && followUps.length > 0 && (
@@ -311,6 +306,11 @@ function Remedies({ retry, contact, onRetry, className }: RemediesProps) {
     </div>
   );
 }
+
+const ICON_ACTION = cn(
+  'grid size-7 cursor-pointer place-items-center rounded-full text-subtle-foreground transition-colors hover:text-foreground',
+  focusRing
+);
 
 const ACTION = cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium', glassButton);
 
@@ -379,11 +379,7 @@ function CopyButton({ text, className }: { text: string; className?: string }) {
       aria-label={t('copy')}
       title={copied ? t('copied') : t('copy')}
       onClick={copy}
-      className={cn(
-        'grid size-7 cursor-pointer place-items-center rounded-full text-subtle-foreground transition-colors hover:text-foreground',
-        focusRing,
-        className
-      )}
+      className={cn(ICON_ACTION, className)}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={copied ? 'copied' : 'copy'} className="grid place-items-center" {...SWAP}>

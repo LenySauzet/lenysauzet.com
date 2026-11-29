@@ -9,6 +9,8 @@ const DOCUMENT = /^(project|post):/;
 const MAX_READS = 3;
 const WRITE_NOW = 'Write your answer now.';
 
+export const documentsOf = (ids: string[]) => ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
+
 export const planInput = z.object({
   read: z
     .array(z.string())
@@ -34,7 +36,7 @@ export function planTool(library: Library, writer: UIMessageStreamWriter<Message
         shown = true;
         writer.write({ type: 'data-action', data: button });
       }
-      const documents = ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
+      const documents = documentsOf(ids);
       return documents.length ? `${read(documents)}\n\n${WRITE_NOW}` : WRITE_NOW;
     },
   });
