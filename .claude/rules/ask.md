@@ -60,9 +60,13 @@ glass bar, then into a conversation. Answers are scripted for now.
   when the stream closes. The follow-ups list under the latest answer only, quiet text
   behind an arrow, and leave with it when the next question is sent.
 - **The thinking label becomes the answer's header** (`Thought`): "Thought for 2 s · 2 sources",
-  the time until writing starts, folding the sources open, each blurring in after the last;
+  the time until writing starts, folding the sources open: they rise in one after the
+  other under a soft bottom edge (a hard `overflow` edge cuts their blur) and sink out in
+  the same order. Opening it releases the log from the bottom, or the log would carry it away;
   just "Thought for 1 s" when nothing was read. The row under the answer holds actions
   only (copy, regenerate), so more can join it.
+- **The framed field's radius is a number** (half the bar, then 20px stacked): `rounded-full`
+  is an infinite radius, which a transition holds as a capsule then snaps at the end.
 - **The field measures itself** to decide when to stack, in fractional pixels and without trailing spaces (which hang past the edge without wrapping): the bar's width is not the
   textarea's once the frame's margins apply, and the text then wrapped before the field grew.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when

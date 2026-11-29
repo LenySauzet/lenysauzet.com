@@ -13,19 +13,12 @@ import { cn } from '@/lib/utils';
 
 const LABEL = 'text-xs leading-5 text-subtle-foreground';
 
-const UNVEIL = { duration: 0.35, ease: EASE_SNAP };
+const UNVEIL = { duration: 0.35, ease: EASE_SNAP, staggerChildren: 0.05, delayChildren: 0.03 };
+const SOFT_EDGE = 'linear-gradient(to bottom, #000 calc(100% - 20px), transparent)';
 
 const LIST: Variants = {
-  open: {
-    height: 'auto',
-    maskImage: 'linear-gradient(to bottom, #000 100%, transparent 160%)',
-    transition: { ...UNVEIL, staggerChildren: 0.05, delayChildren: 0.03 },
-  },
-  closed: {
-    height: 0,
-    maskImage: 'linear-gradient(to bottom, #000 -60%, transparent 0%)',
-    transition: { ...UNVEIL, staggerChildren: 0.04, staggerDirection: -1 },
-  },
+  open: { height: 'auto', maskImage: SOFT_EDGE, transition: UNVEIL, transitionEnd: { maskImage: 'none' } },
+  closed: { height: 0, maskImage: SOFT_EDGE, transition: { ...UNVEIL, height: { ...UNVEIL, delay: 0.1 } } },
 };
 
 const ITEM: Variants = {
@@ -70,7 +63,7 @@ export function Thought({ message, className }: { message: Message; className?: 
             initial="closed"
             animate="open"
             exit="closed"
-            className="flex flex-col items-start overflow-hidden"
+            className="-mx-2 flex flex-col items-start overflow-hidden px-2"
           >
             {sources.map((source) => (
               <motion.li

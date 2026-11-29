@@ -28,6 +28,7 @@ const ACTIONS_ROOM = 84;
 const ACTIONS_ROW = 44;
 const SIDE_PADDING = 20;
 const EDGE = 0.5;
+const STACKED_RADIUS = 20;
 const COMPOSING = 229;
 const FIELD = { duration: 0.28, ease: EASE_SNAP } as const;
 
@@ -116,9 +117,9 @@ export function Composer({
       className={cn(
         'relative shrink-0 transition-[margin,background-color,box-shadow,border-radius] duration-300',
         framed && 'mx-1.5 mb-1.5 bg-foreground/[0.04] ring-1 ring-foreground/10 ring-inset',
-        framed && (stacked ? 'rounded-[20px]' : 'rounded-full'),
         className
       )}
+      style={framed ? { borderRadius: stacked ? STACKED_RADIUS : BAR / 2 } : undefined}
     >
       <AnimatePresence>
         {!draft && lit && (
