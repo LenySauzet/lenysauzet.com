@@ -4,6 +4,7 @@ title: DB Administration Software
 year: '2023'
 status: shipped
 role: solo
+context: bts
 stack: [C#, .NET, Windows Forms, MySQL, SQL]
 repo: https://github.com/LenySauzet/DB-Administration-Software
 summary: >-

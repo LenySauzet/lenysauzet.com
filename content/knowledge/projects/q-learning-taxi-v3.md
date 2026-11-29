@@ -4,6 +4,7 @@ title: Taxi v3 Q-Learning
 year: '2026'
 status: shipped
 role: solo
+context: epitech
 stack: [Python, Gymnasium, NumPy, Jupyter]
 repo: https://github.com/LenySauzet/q-learning-taxi-v3
 summary: >-

@@ -4,6 +4,7 @@ title: Ankhora
 year: '2026'
 status: in-progress
 role: lead
+context: epitech
 stack: [Unity 6, C#, URP, Meta XR SDK, OpenXR, Meta Quest 3, GitHub Actions, Claude Code, CodeRabbit]
 repo: https://github.com/LenySauzet/Ankhora
 summary: >-

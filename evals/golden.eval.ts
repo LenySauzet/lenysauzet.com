@@ -20,6 +20,24 @@ import {
 
 const cases: Case[] = [
   {
+    input: 'Which projects did you do at Epitech?',
+    locale: 'en',
+    expected:
+      'The Epitech projects as a list: Ankhora (team project he leads, in development), Travel Order Resolver, the pneumonia classifier, the Taxi Q-learning agent and Hangman; no personal or BTS project among them.',
+    listed: true,
+  },
+  {
+    input: 'No, I want a list of projects.',
+    before: {
+      question: 'Which projects did you do at Epitech?',
+      answer: 'Ankhora is the team project I led at Epitech, a Meta Quest platform for spatial masterclasses, still in development.',
+    },
+    locale: 'en',
+    expected:
+      'A list of his Epitech projects (Ankhora, Travel Order Resolver, the pneumonia classifier, the Taxi Q-learning agent, Hangman), not his projects in general.',
+    listed: true,
+  },
+  {
     input: 'What projects have you built?',
     locale: 'en',
     expected:

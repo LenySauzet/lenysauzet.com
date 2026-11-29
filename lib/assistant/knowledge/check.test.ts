@@ -20,6 +20,7 @@ const told = (fields: Partial<Story> = {}): Story => ({
   year: '2026',
   status: 'shipped',
   role: 'solo',
+  context: 'personal',
   stack: ['Next.js'],
   blogPosts: [],
   summary: 'A poster from a profile.',

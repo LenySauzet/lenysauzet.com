@@ -4,6 +4,7 @@ title: Travel Order Resolver
 year: '2026'
 status: shipped
 role: lead
+context: epitech
 stack: [Python, spaCy, Faster-Whisper, FastAPI, Streamlit, SQLAlchemy, TheFuzz, dateparser, Navitia API, Docker, uv, Jupyter, pytest]
 repo: https://github.com/LenySauzet/travel-order-resolver
 summary: >-

@@ -103,6 +103,7 @@ export const sampleCorpus = (): Corpus => ({
       year: '2024',
       status: 'shipped',
       role: 'solo',
+      context: 'personal',
       stack: ['Next.js'],
       app: 'https://gitglow.lenysauzet.com',
       blogPosts: [],

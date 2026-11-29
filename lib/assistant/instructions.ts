@@ -12,12 +12,14 @@ import { urlOf } from './tools/read';
 
 const LANGUAGES = { en: 'English', fr: 'French' } as const;
 
+const CONTEXTS = { epitech: 'Epitech', bts: 'BTS SIO, Lycée Marc Bloch', personal: 'personal' } as const;
+
 const attribute = (value: string) => value.replaceAll('"', '&quot;');
 
 export function knowledgeOf({ profile, stories, faq, blog }: Corpus) {
   const projects = stories.map(
     (story) =>
-      `<project id="${story.id}" title="${attribute(story.title)}" url="${urlOf(story)}" year="${story.year}" status="${story.status}" role="${story.role}" stack="${attribute(story.stack.join(', '))}">${story.summary}</project>`
+      `<project id="${story.id}" title="${attribute(story.title)}" url="${urlOf(story)}" year="${story.year}" status="${story.status}" role="${story.role}" context="${CONTEXTS[story.context]}" stack="${attribute(story.stack.join(', '))}">${story.summary}</project>`
   );
   const answers = faq.map(
     (entry) => `<answer id="${entry.id}" question="${attribute(entry.question)}">\n${entry.answer}\n</answer>`

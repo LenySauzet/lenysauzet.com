@@ -4,6 +4,7 @@ title: LMS Platform
 year: '2024'
 status: shipped
 role: solo
+context: personal
 stack: [Next.js, React, TypeScript, Prisma, MySQL, Clerk, Stripe, Mux, shadcn/ui, React Hook Form, Zod]
 repo: https://github.com/LenySauzet/lms-platform
 app: https://lms-platform-khaki-pi.vercel.app

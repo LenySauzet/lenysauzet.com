@@ -4,6 +4,7 @@ title: TriGrid
 year: '2023'
 status: shipped
 role: solo
+context: bts
 stack: [JavaScript, HTML, Canvas]
 repo: https://github.com/LenySauzet/TriGrid
 summary: >-

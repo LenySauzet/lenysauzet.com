@@ -4,6 +4,7 @@ title: GitGlow
 year: '2024'
 status: shipped
 role: solo
+context: personal
 stack: [Next.js, React, TypeScript, Tailwind, shadcn/ui, Zustand, Motion, dnd-kit, Google Fonts API]
 repo: https://github.com/LenySauzet/gitglow
 app: https://gitglow.lenysauzet.com
