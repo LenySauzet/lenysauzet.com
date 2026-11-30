@@ -4,6 +4,7 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { askClearance } from '@/lib/ask/clearance';
 import { isBusy, isThinking } from '@/lib/ask/conversation';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,7 @@ export function Ask({ className }: { className?: string }) {
 function AskBar({ className }: { className?: string }) {
   const t = useTranslations('Ask');
   const { messages, status, answered, step, notices, send, retry, stop, reset } = useConversation();
+  const dock = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -57,10 +59,10 @@ function AskBar({ className }: { className?: string }) {
 
   const publishClearance = useCallback(() => {
     const element = frame.current;
-    if (!element) return;
+    const bottom = dock.current?.getBoundingClientRect().bottom;
+    if (!element || bottom === undefined) return;
     const top = element.getBoundingClientRect().top - (offers.current ? TOPICS_ROOM : 0);
-    const clearance = Math.round(window.innerHeight - top);
-    document.documentElement.style.setProperty('--ask-clearance', `${clearance}px`);
+    askClearance.set(Math.round(bottom - top));
   }, []);
 
   useLayoutEffect(() => {
@@ -80,7 +82,7 @@ function AskBar({ className }: { className?: string }) {
     return () => {
       resized.disconnect();
       window.removeEventListener('resize', publishClearance);
-      document.documentElement.style.removeProperty('--ask-clearance');
+      askClearance.set(0);
     };
   }, [publishClearance]);
 
@@ -122,6 +124,7 @@ function AskBar({ className }: { className?: string }) {
 
   return (
     <div
+      ref={dock}
       className={cn(
         'pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 print:hidden',
         className

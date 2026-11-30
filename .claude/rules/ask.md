@@ -155,9 +155,14 @@ glass bar, then into a conversation.
 - **Hover and press change the bar's width by whole pixels**, never `scale`: a scaled
   1px rim lands between pixels and dims.
 - **The field is 16px below `sm`**: iOS zooms into a smaller one on focus.
-- **On phones the island sits above the bar**: the bar publishes `--ask-clearance`, its
-  top from the bottom of the viewport plus the hot topics when shown, on every frame of
-  its own animation and on every resize, and the island's `bottom` adds to it.
+- **On phones the island sits above the bar**: the bar sets `askClearance` (a shared
+  motion value, `lib/ask/clearance.ts`), its top plus the hot topics when shown, on every
+  frame of its own animation and on every resize, and the island turns it into a
+  `translate` of its own. It is measured from the bar's fixed dock, not from
+  `innerHeight`: as Safari's toolbar shows or hides at the ends of the page, the two
+  disagree for a few frames and the island jumped. A transform on the island alone keeps
+  each frame off layout and off a style recalculation of the whole page, which a
+  variable on the root cost.
 - **The capsule's hit area is 44px**, drawn by a pseudo-element only while it is tiny:
   over the open bar it would swallow taps meant for the field.
 - **Tests replace `AnimatePresence`**: Motion's exits never finish under fake timers.
