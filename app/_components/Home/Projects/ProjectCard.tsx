@@ -37,10 +37,6 @@ export function ProjectCard({ project, image, eager, className }: ProjectCardPro
         />
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-0 h-20 backdrop-blur-[3px] mask-[linear-gradient(to_top,black_30%,transparent)]"
-        />
-        <div
-          aria-hidden
           className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-scrim/95 via-scrim/50 to-transparent"
         />
         <div className="absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-4 px-4 pb-3.5 text-sm text-media-ink">
