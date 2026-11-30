@@ -162,7 +162,7 @@ export function Conversation({
           style={{ '--fade': away ? FADE : '0px' } as CSSProperties}
         >
           <div ref={content} className="flex flex-col">
-            <p className="pb-4 text-center text-xs leading-relaxed text-balance text-subtle-foreground">{t('intro')}</p>
+            <p className="pb-4 text-center text-[11px] leading-4 text-subtle-foreground">{t('intro')}</p>
             {turns.map(({ question, answer }, index) => {
               const last = index === turns.length - 1;
               const notice = notices[question.id];

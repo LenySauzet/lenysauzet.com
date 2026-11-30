@@ -102,7 +102,7 @@
   "Ask": {
     "title": "Demander à Lény",
     "subtitle": "Assistant IA · connaît mon parcours",
-    "intro": "Voici la version IA de Lény. Elle répond à partir de ce qu’il a écrit sur son travail et peut se tromper. Ce site ne conserve pas vos conversations.",
+    "intro": "Peut se tromper · Rien n’est conservé",
     "placeholder": "Demandez-moi ce que vous voulez…",
     "thinking": "Réflexion…",
     "steps": {

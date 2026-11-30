@@ -74,11 +74,10 @@ describe('Conversation', () => {
     expect(screen.getByRole('log')).toHaveTextContent('Thinking…');
   });
 
-  it('tells the visitor it is an AI that can be wrong, and that nothing is kept', () => {
+  it('tells the visitor it is an AI assistant that can be wrong, and that nothing is kept', () => {
     show([question], 'submitted');
     expect(screen.getByText('AI assistant · knows my work')).toBeInTheDocument();
-    expect(screen.getByText(/This is the AI version of Lény\..*it can be wrong/)).toBeInTheDocument();
-    expect(screen.getByText(/This site does not keep your conversations\./)).toBeInTheDocument();
+    expect(screen.getByText('Can be wrong · Nothing is kept')).toBeInTheDocument();
   });
 
   it('names the step it is on instead of thinking', () => {
