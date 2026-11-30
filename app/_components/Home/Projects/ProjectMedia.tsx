@@ -32,7 +32,12 @@ export function ProjectMedia({ image, meta, video, eager = false, className }: P
   const shown = seen && state === 'loaded';
 
   return (
-    <div ref={root} data-state={state} data-shown={shown} className={cn('absolute inset-0 overflow-hidden', className)}>
+    <div
+      ref={root}
+      data-state={state}
+      data-shown={shown}
+      className={cn('absolute inset-0 overflow-hidden', className)}
+    >
       {meta.placeholder && state !== 'failed' && (
         <div
           aria-hidden
@@ -62,7 +67,7 @@ export function ProjectMedia({ image, meta, video, eager = false, className }: P
           height={meta.height}
           sizes={SIZES}
           loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : 'auto'}
+          fetchPriority={eager ? 'high' : undefined}
           onLoad={() => setState('loaded')}
           onError={() => setState('failed')}
           className={cn('relative size-full object-cover', ARRIVAL, !shown && PENDING)}

@@ -67,7 +67,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   Every component accepts and forwards `className`. Hugeicons only, `motion/react`
   only, tokens only.
 - Tests sit beside their file, run in jsdom with reduced motion on unless a test asks
-  otherwise (`test/media.ts`), and every one was proved by breaking what it guards.
+  otherwise (`test/media.ts`) and an `IntersectionObserver` a test drives
+  (`test/in-view.ts`), and every one was proved by breaking what it guards.
 
 | Path | What it owns |
 |---|---|
@@ -133,8 +134,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   app or its code. The still is always probed and stays under the video, which plays
   muted only while a quarter of it is in view, never under reduced motion. The card is
   there from the first paint over its blurred placeholder (a 16px LQIP probed at build
-  time); each medium sharpens out of it once it is both loaded and a fifth in view, so
-  the reader sees it arrive, and next/image replays a load or error from before
+  time); each medium sharpens out of it once it is both loaded and a fifth in view, and
+  next/image replays a load or error from before
   hydration. Images are lazy, served as AVIF then WebP; only the top-left card, the one
   above the fold in every layout, loads eagerly at high priority. Next's own
   `placeholder="blur"` swaps without a transition, hence the separate layer. A failed image leaves hatching and an icon.

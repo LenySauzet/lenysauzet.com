@@ -45,7 +45,12 @@ export async function Projects({ className }: { className?: string }) {
               className="flex min-w-0 flex-1 flex-col gap-4 self-start"
             >
               {lane.map(({ project, image }, row) => (
-                <ProjectCard key={project.title} project={project} image={image} eager={index === 0 && row === 0} />
+                <ProjectCard
+                  key={project.title}
+                  project={project}
+                  image={image}
+                  eager={index === 0 && row === 0}
+                />
               ))}
             </div>
           ))}
