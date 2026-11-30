@@ -102,7 +102,7 @@
   "Ask": {
     "title": "Ask Lény",
     "subtitle": "AI assistant · knows my work",
-    "intro": "Can be wrong · Nothing is kept",
+    "intro": "Lény’s AI version, answering from what he has written about his work. It can be wrong, and this site keeps none of your conversations.",
     "placeholder": "Ask me anything…",
     "thinking": "Thinking…",
     "steps": {

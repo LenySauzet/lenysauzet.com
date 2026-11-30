@@ -80,6 +80,7 @@ describe('Ask', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thought for 1 s · 1 source' }));
     expect(screen.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume');
     expect(screen.getByRole('button', { name: 'Book a call' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', 'mailto:contact@lenysauzet.com');
     expect(screen.getByRole('button', { name: 'Copy answer' })).toBeInTheDocument();
   });
 

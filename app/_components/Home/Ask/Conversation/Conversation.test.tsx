@@ -77,7 +77,7 @@ describe('Conversation', () => {
   it('tells the visitor it is an AI assistant that can be wrong, and that nothing is kept', () => {
     show([question], 'submitted');
     expect(screen.getByText('AI assistant · knows my work')).toBeInTheDocument();
-    expect(screen.getByText('Can be wrong · Nothing is kept')).toBeInTheDocument();
+    expect(screen.getByText(/AI version.*It can be wrong, and this site keeps none of your conversations\./)).toBeInTheDocument();
   });
 
   it('names the step it is on instead of thinking', () => {
