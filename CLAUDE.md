@@ -131,7 +131,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   price of a static layout; hidden ones are `display: none`, and their lazy images are
   never fetched.
 - **A project is a still, and maybe a video**, with at most one action: an article, an
-  app or its code. The still is always probed and stays under the video, which plays
+  app or its code. The grid puts the newest first, by year (when the project began); a
+  year keeps the order of `content/projects.ts`. The still is always probed and stays under the video, which plays
   muted only while a quarter of it is in view, never under reduced motion. The card is
   there from the first paint over its blurred placeholder (a 16px LQIP probed at build
   time); each medium sharpens out of it once it is both loaded and a fifth in view, and

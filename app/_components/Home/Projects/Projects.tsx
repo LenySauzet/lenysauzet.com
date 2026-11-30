@@ -23,8 +23,9 @@ interface Tile {
 
 export async function Projects({ className }: { className?: string }) {
   const t = await getTranslations('Projects');
+  const newestFirst = projects.toSorted((a, b) => Number(b.year) - Number(a.year));
   const tiles: Tile[] = await Promise.all(
-    projects.map(async (project) => ({ project, image: await probeImage(resolveMedia(project.image)) }))
+    newestFirst.map(async (project) => ({ project, image: await probeImage(resolveMedia(project.image)) }))
   );
   const sized = tiles.map((tile) => ({
     item: tile,
