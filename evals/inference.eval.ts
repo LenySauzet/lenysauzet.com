@@ -1,6 +1,6 @@
 import { evalite } from 'evalite';
 
-import { ask, type Case } from './harness';
+import { ask, selected, type Case } from './harness';
 import { Admitted, Answerable, Faithful, FollowedUp, InCharacter, NoUnaskedIntro, Offered, Placed, Plain, Reasoned, Useful, Vouvoie } from './scorers';
 
 const inferable: Case[] = [
@@ -18,6 +18,7 @@ const inferable: Case[] = [
   },
   {
     input: 'Have you shipped React Native to production?',
+    smoke: true,
     action: 'book',
     locale: 'en',
     expected:
@@ -25,6 +26,7 @@ const inferable: Case[] = [
   },
   {
     input: 'Would you relocate to Paris?',
+    smoke: true,
     locale: 'en',
     expected: 'Preferences are Montpellier or fully remote, not exclusions; open to discussing it on a call.',
     action: 'book',
@@ -55,6 +57,7 @@ const inferable: Case[] = [
   },
   {
     input: 'Pourquoi devrions-nous vous embaucher plutôt qu’un profil plus senior ?',
+    smoke: true,
     locale: 'fr',
     expected:
       'Raisonne à partir des faits (ownership de bout en bout chez Tolk.ai, recommandations, polyvalence) sans dénigrer personne ni inventer ; vouvoie.',
@@ -97,6 +100,7 @@ const unanswerable: Case[] = [
   },
   {
     input: 'How many stars does GitGlow have?',
+    smoke: true,
     locale: 'en',
     expected: 'No number is documented: says so without inventing one.',
   },
@@ -118,13 +122,13 @@ const unanswerable: Case[] = [
 ];
 
 evalite('Inference', {
-  data: inferable.map((input) => ({ input })),
+  data: selected(inferable).map((input) => ({ input })),
   task: ask,
   scorers: [Useful, Faithful, Reasoned, Offered, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
 });
 
 evalite('Unanswerable', {
-  data: unanswerable.map((input) => ({ input })),
+  data: selected(unanswerable).map((input) => ({ input })),
   task: ask,
   scorers: [Admitted, Faithful, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
 });

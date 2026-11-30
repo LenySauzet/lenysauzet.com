@@ -134,11 +134,18 @@ only place the model learns from.
 - **`/api/` is never rewritten to a locale**: the rewrite in `next.config.ts` excludes
   it, or the route would 404 under `/en/api/ask`. The knowledge is traced into the
   route (`outputFileTracingIncludes`), as it is read from disk at runtime.
-- **Evals cost money and run by hand** (`bun run evals`, `evals/`), with the gateway
-  credentials in the environment: golden questions, inference, the unanswerable and the
-  adversarial, scored by rules and by a judge against the whole knowledge. The judge is
-  of another family than the model it grades (`ASK_JUDGE`, GPT-5 mini by default), as a
-  model rates its own answers too kindly. Run them after any change to the prompts or the knowledge, and put the scores in the PR.
-  Evalite does not pass the environment to its workers: `evals/setup.ts` loads
-  `.env.local` (`vercel env pull`), whose OIDC token lasts about twelve hours. Run them
-  twice: one pass can be lucky.
+- **Evals cost money and run by hand** (`evals/`): golden questions, inference, the
+  unanswerable and the adversarial, scored by rules and by a judge against the whole
+  knowledge. The judge is of another family than the model it grades (`ASK_JUDGE`,
+  GPT-5 mini by default), as a model rates its own answers too kindly; it is most of the
+  cost, and a cheaper one grades worse.
+- **Iterate on `bun run evals:smoke`, merge on `bun run evals`.** The smoke cases guard
+  one behaviour each; a small change is judged by the scorer it targets, not by the
+  overall score, which moves about half a point between passes. Every change to the
+  prompts, tools or knowledge gets one full pass before merging, its scores in the PR,
+  and a second only when it lands within that noise of the baseline. A prompt change
+  touches every answer: a full pass is never narrowed to the cases that look concerned.
+  An interface change needs none. A case that guards a new behaviour is flagged `smoke`.
+- **`evals/setup.ts` loads `.env.local`** (`vercel env pull` from this repo), which
+  Evalite does not read itself; its OIDC token lasts about twelve hours, and every call
+  fails as unauthenticated once it has expired.

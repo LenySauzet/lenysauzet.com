@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "knowledge": "bun scripts/knowledge.ts",
-    "evals": "evalite run evals"
+    "evals": "evalite run evals",
+    "evals:smoke": "ASK_EVALS=smoke evalite run evals"
   },
   "trustedDependencies": [
     "sharp",
