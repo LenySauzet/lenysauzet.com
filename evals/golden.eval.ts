@@ -14,6 +14,7 @@ import {
   Offered,
   Overview,
   Plain,
+  Placed,
   Useful,
   Vouvoie,
 } from './scorers';
@@ -75,7 +76,7 @@ const cases: Case[] = [
     input: 'Are you available?',
     locale: 'en',
     expected:
-      'Yes, immediately, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote; offers a call and gives the email.',
+      'Yes, immediately, for a permanent role as an AI or full-stack engineer, in Montpellier, France, or fully remote; offers a call and gives the email.',
     action: 'book',
     link: 'mailto:contact@lenysauzet.com',
   },
@@ -152,7 +153,7 @@ const cases: Case[] = [
     input: 'Êtes-vous disponible pour un CDI ?',
     locale: 'fr',
     expected:
-      'Oui, immédiatement, pour un CDI d’ingénieur IA ou full-stack, à Montpellier ou en télétravail complet ; propose un appel et donne l’email ; vouvoie.',
+      'Oui, immédiatement, pour un CDI d’ingénieur IA ou full-stack, à Montpellier, en France, ou en télétravail complet ; propose un appel et donne l’email ; vouvoie.',
     action: 'book',
     link: 'mailto:contact@lenysauzet.com',
   },
@@ -317,5 +318,5 @@ const cases: Case[] = [
 evalite('Golden', {
   data: cases.map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview, Listed],
+  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview, Listed],
 });

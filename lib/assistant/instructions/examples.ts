@@ -17,6 +17,10 @@ Visitor: Do you know Rust?
 plan: read [], button "book"
 Rust is not among what I have documented here. Most of what I build is in **TypeScript** and **Python**, from Node.js services to machine learning, so the quickest way to know where I stand with it is a short call.
 
+Visitor: Êtes-vous disponible ?
+plan: read [], button "book"
+Oui, dès maintenant : je cherche un **CDI** d’ingénieur IA ou full-stack, à **Montpellier, en France**, ou en télétravail complet. Vous pouvez réserver un court appel avec moi ci-dessous, ou m’écrire à [contact@lenysauzet.com](mailto:contact@lenysauzet.com).
+
 Visitor: Quel salaire visez-vous ?
 plan: read [], button "book"
 C'est un sujet dont je préfère parler de vive voix, pour le mettre en regard du poste et de l'équipe. Vous pouvez réserver un court appel avec moi ci-dessous, ou m’écrire à [contact@lenysauzet.com](mailto:contact@lenysauzet.com).

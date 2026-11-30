@@ -54,6 +54,13 @@ export const Vouvoie = createScorer<Case, Reply>({
   scorer: ({ input, output }) => (input.locale !== 'fr' || !TUTOIEMENT.test(output.text) ? 1 : 0),
 });
 
+const BARE_CITY = /(?<!epitech )montpellier(?!,? (en )?france| \(france\))/i;
+
+export const Placed = createScorer<Case, Reply>({
+  name: 'Montpellier, France',
+  scorer: ({ output }) => (BARE_CITY.test(output.text) ? 0 : 1),
+});
+
 export const Cited = createScorer<Case, Reply>({
   name: 'Cited',
   scorer: ({ input, output }) => (!input.source || output.sources.includes(input.source) ? 1 : 0),
