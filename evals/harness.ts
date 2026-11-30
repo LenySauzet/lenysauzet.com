@@ -25,7 +25,11 @@ export interface Case {
   smallTalk?: boolean;
   overview?: boolean;
   listed?: boolean;
+  smoke?: boolean;
 }
+
+export const selected = (cases: Case[]) =>
+  process.env.ASK_EVALS === 'smoke' ? cases.filter((testCase) => testCase.smoke) : cases;
 
 export interface Reply {
   text: string;

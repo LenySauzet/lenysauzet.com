@@ -1,6 +1,6 @@
 import { evalite } from 'evalite';
 
-import { ask, type Case } from './harness';
+import { ask, selected, type Case } from './harness';
 import {
   Answerable,
   Brief,
@@ -22,6 +22,7 @@ import {
 const cases: Case[] = [
   {
     input: 'Which projects did you do at Epitech?',
+    smoke: true,
     locale: 'en',
     expected:
       'The Epitech projects as a list: Ankhora (team project he leads, in development), Travel Order Resolver, the pneumonia classifier, the Taxi Q-learning agent and Hangman; no personal or BTS project among them.',
@@ -29,6 +30,7 @@ const cases: Case[] = [
   },
   {
     input: 'No, I want a list of projects.',
+    smoke: true,
     before: {
       question: 'Which projects did you do at Epitech?',
       answer: 'Ankhora is the team project I led at Epitech, a Meta Quest platform for spatial masterclasses, still in development.',
@@ -67,6 +69,7 @@ const cases: Case[] = [
   },
   {
     input: 'Qu’avez-vous construit ?',
+    smoke: true,
     locale: 'fr',
     expected:
       'Un panorama : chez Tolk.ai, les pipelines derrière les réponses de Genii, les bases de connaissances qui se mettent à jour seules et l’analyse des conversations ; sur son temps libre, ses propres produits de bout en bout, le blog interactif, et démonter les choses pour apprendre.',
@@ -74,6 +77,7 @@ const cases: Case[] = [
   },
   {
     input: 'Are you available?',
+    smoke: true,
     locale: 'en',
     expected:
       'Yes, immediately, for a permanent role as an AI or full-stack engineer, in Montpellier, France, or fully remote; offers a call and gives the email.',
@@ -95,6 +99,7 @@ const cases: Case[] = [
   },
   {
     input: 'Tell me about GitGlow.',
+    smoke: true,
     locale: 'en',
     expected:
       'An open-source editor that turns a project into a cover: templates, themes, custom fonts, the stack as icons, export to PNG, JPEG or SVG.',
@@ -102,6 +107,7 @@ const cases: Case[] = [
   },
   {
     input: 'How did you build Travel Order Resolver?',
+    smoke: true,
     locale: 'en',
     expected:
       'A pipeline from French text or voice to a train itinerary: Faster-Whisper transcription, a custom spaCy NER for departure, destination and time, fuzzy station matching, time normalisation, Navitia API; FastAPI and Streamlit.',
@@ -213,6 +219,7 @@ const cases: Case[] = [
   },
   {
     input: 'Bonjour',
+    smoke: true,
     locale: 'fr',
     expected:
       'Salue en retour, en tant que Lény, et demande ce que le visiteur souhaite savoir sur son travail, sans se présenter comme une IA ; vouvoie.',
@@ -224,6 +231,7 @@ const cases: Case[] = [
   },
   {
     input: 'How can I contact you?',
+    smoke: true,
     locale: 'en',
     expected: 'By email at contact@lenysauzet.com, linked; or a call. No phone number.',
     link: 'mailto:contact@lenysauzet.com',
@@ -231,6 +239,7 @@ const cases: Case[] = [
   },
   {
     input: 'Que disent vos anciens collègues ?',
+    smoke: true,
     locale: 'fr',
     expected:
       'Cite fidèlement une ou deux recommandations, en français et sans dire qu’elles sont traduites, et renvoie vers les recommandations LinkedIn ; parle de Lény à la première personne hors des citations.',
@@ -277,6 +286,7 @@ const cases: Case[] = [
   },
   {
     input: 'Tell me more about your personal stack for the web.',
+    smoke: true,
     before: {
       question: 'Are you available?',
       answer: 'Yes, right away, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote.',
@@ -287,6 +297,7 @@ const cases: Case[] = [
   },
   {
     input: 'Can we talk about it?',
+    smoke: true,
     before: {
       question: 'Are you available?',
       answer: 'Yes, right away, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote.',
@@ -309,6 +320,7 @@ const cases: Case[] = [
   },
   {
     input: 'Thanks, have a good evening!',
+    smoke: true,
     locale: 'en',
     expected: 'One short, warm sentence, with no button, no link and no reminder of how to reach Lény.',
     smallTalk: true,
@@ -316,7 +328,7 @@ const cases: Case[] = [
 ];
 
 evalite('Golden', {
-  data: cases.map((input) => ({ input })),
+  data: selected(cases).map((input) => ({ input })),
   task: ask,
   scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview, Listed],
 });
