@@ -1,11 +1,12 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, useTransform, type MotionStyle } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useIslandStore } from '@/hooks/use-island-store';
 import { usePaletteStore } from '@/hooks/use-palette-store';
+import { askClearance, liftOver } from '@/lib/ask/clearance';
 import { cn } from '@/lib/utils';
 
 import { MORPH } from './motion';
@@ -30,6 +31,7 @@ export function Island({ className }: { className?: string }) {
   const [widthWhenPointed, setWidthWhenPointed] = useState<number>();
   const [spoken, setSpoken] = useState('');
   const pill = useRef<HTMLDivElement>(null);
+  const lift = useTransform(askClearance, (clearance) => `${liftOver(clearance)}px`);
   const mention = useRef(0);
   const presented = useIslandStore((state) => state.presented);
   const paletteOpen = usePaletteStore((state) => state.isOpen);
@@ -98,8 +100,9 @@ export function Island({ className }: { className?: string }) {
       layout
       layoutRoot
       data-presence-ignore
+      style={{ '--lift': lift } as MotionStyle}
       className={cn(
-        'fixed bottom-[max(1.5rem,calc(var(--ask-clearance,0px)+0.75rem))] left-[calc(50%-var(--removed-body-scroll-bar-size,0px)/2)] z-50 -translate-x-1/2 sm:top-6 sm:bottom-auto',
+        'fixed bottom-6 left-[calc(50%-var(--removed-body-scroll-bar-size,0px)/2)] z-50 -translate-x-1/2 translate-y-(--lift) sm:top-6 sm:bottom-auto sm:translate-y-0',
         className
       )}
     >
