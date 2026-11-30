@@ -61,7 +61,8 @@ glass bar, then into a conversation.
   invented or injected, becomes plain text. A new project app on another host is added to
   `PROJECT_APPS`; the test over the corpus fails until it is. No icon: the words carry it.
   A link is one unbreakable inline run (`whitespace-nowrap`, not `inline-flex`, which lets
-  the following period wrap alone), uncoloured, brightening on hover.
+  the following period wrap alone), in the text's colour with a faint underline that
+  darkens on hover: without it, a link at rest read as plain text.
 - **A finished answer sweeps the rim once** (`Sweep`), in the same white glare as the
   cursor's shine, bottom left to top right, keyed by `answered`, which counts answers
   that end with text; not under reduced motion.
@@ -88,9 +89,11 @@ glass bar, then into a conversation.
   wrapping), and half a pixel early (`EDGE`), or the text wraps before the field grows.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
   they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). A pill is two
-  layers: its blur, never masked (Safari drops a backdrop filter under a mask, and a faded
-  blur shows the sharp page through), and its face (tint, border, text), masked on an eased
-  ramp positioned against the row, so the text is gone before the edge. A mask on the row
+  layers: its face (tint, border, text), masked on an eased ramp positioned against the row,
+  so the text is gone before the edge, and its blur, masked the same way only while the pill
+  reaches a fade (`reachesFade`): Safari drops a backdrop filter under any mask, so a pill
+  in full view keeps its blur unmasked, and one fading out loses it there, which its fade
+  hides. A mask on the row
   itself would make it the backdrop root and kill every blur. The row pads itself so a
   hovered pill scales without being cut.
 - **A sent question fades out of the field** rather than vanishing: a copy of its text

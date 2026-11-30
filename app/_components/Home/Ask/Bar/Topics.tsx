@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
 import { focusRing } from '@/components/shared/styles';
-import { edgesOf } from '@/lib/ask/edges';
+import { edgesOf, reachesFade } from '@/lib/ask/edges';
 import { cn } from '@/lib/utils';
 
 import { Letters } from '../Letters';
@@ -31,12 +31,7 @@ const ramp = (side: 'start' | 'end') => {
   return [`transparent ${at(0)}`, `rgb(0 0 0 / 0.12) ${at(0.4)}`, `rgb(0 0 0 / 0.5) ${at(0.7)}`, `black ${at(1)}`];
 };
 
-const FACE_MASK: CSSProperties = {
-  maskImage: `linear-gradient(to right, ${[...ramp('start'), ...ramp('end').reverse()].join(', ')})`,
-  maskSize: 'var(--row-width, 100%) 100%',
-  maskPosition: 'var(--mask-x, 0px) 0',
-  maskRepeat: 'no-repeat',
-};
+const MASK = `linear-gradient(to right, ${[...ramp('start'), ...ramp('end').reverse()].join(', ')}) var(--mask-x, 0px) 0 / var(--row-width, 100%) 100% no-repeat`;
 
 const BACKDROP: CSSProperties = {
   backdropFilter: 'blur(var(--glass-blur)) saturate(150%)',
@@ -51,14 +46,21 @@ export function Topics({ onPick, className }: { onPick: (question: string) => vo
     const element = row.current;
     if (!element) return;
     const measure = () => {
-      const { start, end } = edgesOf(element, FADE);
+      const edges = edgesOf(element, FADE);
+      const { start, end } = edges;
       element.style.setProperty('--fade-start', `${start}px`);
       element.style.setProperty('--fade-end', `${end}px`);
       element.style.setProperty('--edge-start', `${Math.min(EDGE, start)}px`);
       element.style.setProperty('--edge-end', `${Math.min(EDGE, end)}px`);
       element.style.setProperty('--row-width', `${element.clientWidth}px`);
       for (const pill of element.children) {
-        if (pill instanceof HTMLElement) pill.style.setProperty('--mask-x', `${element.scrollLeft - pill.offsetLeft}px`);
+        if (!(pill instanceof HTMLElement)) continue;
+        const left = pill.offsetLeft - element.scrollLeft;
+        pill.style.setProperty('--mask-x', `${-left}px`);
+        const blur = pill.firstElementChild;
+        if (!(blur instanceof HTMLElement)) continue;
+        const faded = reachesFade({ left, right: left + pill.offsetWidth }, element.clientWidth, edges, EDGE);
+        blur.style.mask = faded ? MASK : '';
       }
     };
     measure();
@@ -102,7 +104,7 @@ export function Topics({ onPick, className }: { onPick: (question: string) => vo
             <span aria-hidden className="absolute inset-0 rounded-[inherit]" style={BACKDROP} />
             <span
               className="relative flex h-full items-center overflow-hidden rounded-[inherit] border border-foreground/12 bg-card/85 px-2.5"
-              style={FACE_MASK}
+              style={{ mask: MASK }}
             >
               <motion.span
                 className="flex items-center gap-1.5"

@@ -16,7 +16,7 @@ function AnswerLink({ href, children }: { href?: string; children?: ReactNode })
       target={mail ? undefined : '_blank'}
       rel={mail ? undefined : 'noopener noreferrer'}
       className={cn(
-        'rounded-sm font-medium whitespace-nowrap text-foreground/80 transition-colors duration-200 hover:text-foreground',
+        'rounded-sm font-medium whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-[3px] transition-[text-decoration-color] duration-200 hover:decoration-foreground',
         focusRing
       )}
     >
