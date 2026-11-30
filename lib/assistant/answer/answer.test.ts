@@ -128,7 +128,10 @@ describe('answer', () => {
 
     const [suggesting] = model.doGenerateCalls;
     expect(suggesting!.toolChoice).toEqual({ type: 'tool', toolName: 'suggest' });
-    expect(model.doStreamCalls[0]!.providerOptions).toMatchObject({ anthropic: { disableParallelToolUse: true } });
+    expect(model.doStreamCalls[0]!.providerOptions).toMatchObject({
+      gateway: { zeroDataRetention: true },
+      anthropic: { disableParallelToolUse: true },
+    });
     expect(suggesting!.tools).toEqual(model.doStreamCalls[0]!.tools);
     expect(suggesting!.prompt[0]).toEqual(model.doStreamCalls[0]!.prompt[0]);
     expect(JSON.stringify(suggesting!.prompt)).toContain('available now');

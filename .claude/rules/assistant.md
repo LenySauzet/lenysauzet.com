@@ -118,6 +118,12 @@ only place the model learns from.
   version, steps, the ids read, the button, tokens and cached tokens, latency), one for
   its follow-ups (count, tokens, latency), and the error's name when it fails. A failed
   stream ends on `{"code":"unavailable"}`, never the provider's message.
+- **No provider keeps a conversation** (`zeroDataRetention` on the gateway): requests
+  route only to providers with a zero-retention agreement, fallbacks included (Anthropic,
+  OpenAI, Vertex for Gemini), and fail rather than reach another; the gateway itself keeps
+  only metadata (model, tokens, cost, duration). The intro's "this site keeps none of your
+  conversations" rests on it as much as on `/api/ask` storing nothing. Claude Fable models
+  are not covered: a new `ASK_MODEL` is checked for `enabledZeroDataRetention` first.
 - **The prompt is cached** (`caching: 'auto'` on the gateway): from the second call on,
   the stable prefix is read at cache price. `bun run knowledge` prints the core's size.
 - **The model is Claude Haiku 5.5 through AI Gateway**, thinking off, 600 tokens, 2
