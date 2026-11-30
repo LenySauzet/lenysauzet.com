@@ -131,16 +131,17 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   never fetched.
 - **A project is a still, and maybe a video**, with at most one action: an article, an
   app or its code. The still is always probed and stays under the video, which plays
-  muted only while a quarter of it is in view, never under reduced motion. Each medium
-  arrives out of blur over the placeholder once loaded or playing; next/image replays a
-  load or error from before hydration. A failed image leaves hatching and an icon.
+  muted only while a quarter of it is in view, never under reduced motion. The card is
+  there from the first paint over its blurred placeholder (a 16px LQIP probed at build
+  time); each medium sharpens out of it once it is both loaded and a fifth in view, so
+  the reader sees it arrive, and next/image replays a load or error from before
+  hydration. Images are lazy, served as AVIF then WebP; only the top-left card, the one
+  above the fold in every layout, loads eagerly at high priority. Next's own
+  `placeholder="blur"` swaps without a transition, hence the separate layer. A failed image leaves hatching and an icon.
   `video` and articles wait for content: no project uses them yet. A card's link is
   named after its project, and says when it opens a new tab.
-- **Entrances are the 404's**: `rise` staggered by `--rise-step` in the hero, `Reveal`
-  on each card as it enters the view. `Reveal` animates blur and opacity only, which
-  Motion runs on the compositor; a translate ran on the main thread and stuttered
-  through hydration. Its initial state never depends on the reader's preference, which
-  the server cannot know: reduced motion only makes the entrance instant.
+- **Entrances are the 404's**: `rise` staggered by `--rise-step` in the hero. The cards
+  never hide: only their media arrive.
 - **The CTA pills share `pillSurface`**: `rounded-xl`, never full, so they do not echo
   the island; `glass-rim` for the top-lit border, `--shadow-pill` per theme, no
   background change on hover. The three are centred on their resting widths, whatever

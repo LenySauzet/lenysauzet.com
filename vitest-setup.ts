@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
+import { IntersectionObserverStub } from '@/test/in-view';
 import { matchMedia, resetMedia } from '@/test/media';
 
 vi.mock('next/navigation', async (original) => ({
@@ -43,6 +44,10 @@ if (!window.ResizeObserver) {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof ResizeObserver;
+}
+
+if (!window.IntersectionObserver) {
+  window.IntersectionObserver = IntersectionObserverStub;
 }
 
 afterEach(() => {

@@ -7,7 +7,6 @@ import { probeImage, type ImageMeta } from '@/lib/media/probe';
 import { cn } from '@/lib/utils';
 
 import { ProjectCard } from './ProjectCard';
-import { Reveal } from './Reveal';
 
 const ACTION_ROW_RATIO = 0.14;
 
@@ -45,10 +44,8 @@ export async function Projects({ className }: { className?: string }) {
               data-lane={laneOf(index, lanes.length)}
               className="flex min-w-0 flex-1 flex-col gap-4 self-start"
             >
-              {lane.map(({ project, image }) => (
-                <Reveal key={project.title}>
-                  <ProjectCard project={project} image={image} />
-                </Reveal>
+              {lane.map(({ project, image }, row) => (
+                <ProjectCard key={project.title} project={project} image={image} eager={index === 0 && row === 0} />
               ))}
             </div>
           ))}
