@@ -79,6 +79,7 @@ export const storySchema = z.strictObject({
   year: z.string().regex(/^\d{4}$/),
   status: z.enum(['shipped', 'in-progress', 'archived']),
   role: z.enum(['solo', 'lead', 'contributor']),
+  context: z.enum(['epitech', 'bts', 'personal']),
   stack: z.array(text).min(1),
   repo: z.url().optional(),
   app: z.url().optional(),

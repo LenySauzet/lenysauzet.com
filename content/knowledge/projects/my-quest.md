@@ -4,6 +4,7 @@ title: Meta Quest Referral Hub
 year: '2025'
 status: shipped
 role: solo
+context: personal
 stack: [Next.js, React, TypeScript, Tailwind, shadcn/ui, Zustand, next-intl, React Hook Form, Zod, Crisp, Mailchimp]
 app: https://my-quest-eight.vercel.app
 summary: >-

@@ -8,16 +8,11 @@ import { isBusy, isThinking } from '@/lib/ask/conversation';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-import { Aura, EdgeLight } from './Aura';
-import { Composer } from './Composer';
-import { Conversation } from './Conversation';
+import { Aura, Composer, EdgeLight, Rim, Sweep, Topics, useWake } from './Bar';
+import { Conversation, useConversation } from './Conversation';
 import { Fit } from './Fit';
 import { FOLD, MORPH, NUDGE, REVEAL, SETTLE } from './motion';
-import { Rim } from './Rim';
 import { BAR, glass, PANEL_RADIUS } from './styles';
-import { Topics } from './Topics';
-import { useConversation } from './use-conversation';
-import { useWake } from './use-wake';
 
 const CAPSULE = { width: 52, height: 10, drop: 30 };
 const HOVER_GROWTH = 4;
@@ -34,7 +29,7 @@ export function Ask({ className }: { className?: string }) {
 
 function AskBar({ className }: { className?: string }) {
   const t = useTranslations('Ask');
-  const { messages, status, step, failure, send, retry, stop, reset } = useConversation();
+  const { messages, status, answered, step, notices, send, retry, stop, reset } = useConversation();
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -96,7 +91,10 @@ function AskBar({ className }: { className?: string }) {
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      if (root.current?.contains(event.target as Node)) return;
+      setOpen(false);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && root.current?.contains(focused)) focused.blur();
     };
     window.addEventListener('pointerdown', close);
     return () => window.removeEventListener('pointerdown', close);
@@ -119,6 +117,7 @@ function AskBar({ className }: { className?: string }) {
   const close = (byKeyboard: boolean) => {
     setOpen(false);
     if (byKeyboard) input.current?.focus();
+    else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   };
 
   return (
@@ -201,10 +200,11 @@ function AskBar({ className }: { className?: string }) {
                         messages={messages}
                         status={status}
                         step={step}
-                        failure={failure}
+                        notices={notices}
                         avatarRef={avatar}
                         onRestart={restart}
                         onRetry={retry}
+                        onAsk={ask}
                         onClose={close}
                       />
                     </motion.div>
@@ -224,7 +224,6 @@ function AskBar({ className }: { className?: string }) {
                 lit={lit}
                 written={written}
                 framed={expanded}
-                width={width}
                 writeDelay={writeDelay}
                 onFocus={(event) => {
                   if (messages.length > 0 && !root.current?.contains(event.relatedTarget)) setOpen(true);
@@ -236,12 +235,11 @@ function AskBar({ className }: { className?: string }) {
               {expanded && thinking && <EdgeLight key="edge" frame={frame} avatar={avatar} />}
             </AnimatePresence>
             <Rim x={shineX} glow={glow} />
+            {answered > 0 && <Sweep key={answered} />}
           </motion.div>
         </div>
         <AnimatePresence>
-          {offering && (
-            <Topics onPick={ask} className="absolute inset-x-0 bottom-full mb-2" />
-          )}
+          {offering && <Topics onPick={ask} className="absolute inset-x-0 bottom-full mb-2" />}
         </AnimatePresence>
       </div>
     </div>

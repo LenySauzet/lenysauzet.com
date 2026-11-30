@@ -4,6 +4,7 @@ title: Intelligent AI Chatbot
 year: '2025'
 status: shipped
 role: solo
+context: personal
 stack: [Python, TensorFlow, Keras, NLTK, NumPy]
 repo: https://github.com/LenySauzet/intelligent-ai-chatbot
 summary: >-

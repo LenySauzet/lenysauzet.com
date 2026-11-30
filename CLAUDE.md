@@ -14,6 +14,7 @@ bun lint
 bun run type-check
 bun run test          # Vitest; `bun test` is Bun's own runner and will not work
 bun run knowledge     # What the assistant knows: untold projects, the blog, the prompt core's size
+bun run evals         # The assistant against its evals; real model calls, so it costs (see assistant.md)
 ```
 
 In `workers/presence`, its own package and lockfile: `bun run dev` (wrangler on 8787,
@@ -72,7 +73,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
 | `config/site.ts` | Identity, handle, time zone, links, profiles, each language's resume, cal.com |
 | `i18n/`, `messages/` | The languages, their sentences, and the paths between them |
 | `content/projects.ts`, `content/clients.ts` | The work and the logos; a client may be the employer |
-| `content/knowledge/`, `lib/assistant/knowledge/` | What the assistant knows: the profile, a story per project, the FAQ, the blog read from its feed; see `.claude/rules/assistant.md` |
+| `content/knowledge/`, `lib/assistant/knowledge/` | What the assistant knows: the profile, a story per project, the FAQ, the blog read from its feed, and the library of documents it reads; see `.claude/rules/assistant.md` |
+| `app/api/ask/`, `lib/assistant/`, `evals/` | How it answers: the guards, `instructions/` (the prompt), `tools/` (`plan`, `suggest`), `answer/` (the stream and the follow-ups), and its evals; same rule |
 | `lib/masonry.ts` | Tiles into columns, shortest first, and the lane contract the footer reads |
 | `lib/media/probe.ts` | An image's size and a 16px blur placeholder, read with sharp at build time |
 | `lib/media/cdn.ts` | A bare media path to its URL under `portfolio/` on the CDN |
@@ -90,7 +92,7 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
 | `hooks/use-presence-store.ts` | Whether this visitor hides the others' cursors, kept in the browser |
 | `workers/presence/` | The worker: one Durable Object room, its budget, its address grouping |
 | `hooks/use-animated-icon.ts` | The animated icons' controls, and playing one from its control |
-| `lib/ask/`, `app/_components/Home/Ask/` | The assistant: its conversation model, its zones, and the bar; see `.claude/rules/ask.md` |
+| `lib/ask/`, `app/_components/Home/Ask/` | The assistant: the contract with its route (`protocol.ts`), its conversation model, its zones, and the bar; see `.claude/rules/ask.md` |
 | `lib/orb/` | The assistant's orb: one shared WebGL renderer, its spheres, and the thinking glow |
 
 ## What the code does not say

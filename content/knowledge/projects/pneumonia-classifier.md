@@ -4,6 +4,7 @@ title: Pneumonia Classifier
 year: '2025'
 status: shipped
 role: solo
+context: epitech
 stack: [Python, PyTorch, ResNet18, Streamlit, Pillow, Matplotlib, NumPy]
 repo: https://github.com/LenySauzet/pneumonia-classifier
 summary: >-

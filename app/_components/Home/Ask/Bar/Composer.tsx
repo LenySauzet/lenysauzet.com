@@ -15,18 +15,29 @@ import {
 } from 'react';
 
 import { focusRing } from '@/components/shared/styles';
+import { EASE_SNAP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-import { RESTING_OPACITY, Spelled, WrittenTwice } from './Letters';
-import { MORPH, SNAPPY } from './motion';
-import { BAR, glassButton } from './styles';
+import { RESTING_OPACITY, Spelled, WrittenTwice } from '../Letters';
+import { SNAPPY } from '../motion';
+import { BAR, glassButton } from '../styles';
 import { useDictation } from './use-dictation';
 
 const FIELD_MAX = 200;
 const ACTIONS_ROOM = 84;
 const ACTIONS_ROW = 44;
-const SIDE_PADDING = 20;
+const INSET = 20;
+const EDGE = 0.5;
+const STACKED_RADIUS = 20;
+const FIELD_TOP = 12;
+const FADE = 8;
 const COMPOSING = 229;
+const FIELD = { duration: 0.28, ease: EASE_SNAP } as const;
+
+const STACKED_FIELD = {
+  paddingBottom: ACTIONS_ROW,
+  maskImage: `linear-gradient(to bottom, transparent, #000 ${FIELD_TOP}px, #000 calc(100% - ${ACTIONS_ROW}px), transparent calc(100% - ${ACTIONS_ROW - FADE}px))`,
+};
 
 interface ComposerProps {
   inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -38,7 +49,6 @@ interface ComposerProps {
   lit: boolean;
   written: boolean;
   framed: boolean;
-  width: number;
   writeDelay: number;
   onFocus: FocusEventHandler<HTMLTextAreaElement>;
   onPointerDown: PointerEventHandler<HTMLTextAreaElement>;
@@ -55,7 +65,6 @@ export function Composer({
   lit,
   written,
   framed,
-  width,
   writeDelay,
   onFocus,
   onPointerDown,
@@ -65,6 +74,7 @@ export function Composer({
   const mirror = useRef<HTMLSpanElement>(null);
   const [stacked, setStacked] = useState(false);
   const [height, setHeight] = useState(BAR);
+  const [room, setRoom] = useState(0);
   const spokenAfter = useRef('');
   const dictation = useDictation((spoken) => onDraft(spokenAfter.current + spoken));
   const typed = draft.trim().length > 0;
@@ -74,19 +84,31 @@ export function Composer({
 
   useLayoutEffect(() => {
     const textarea = inputRef.current;
+    if (!textarea) return;
+    const resized = new ResizeObserver(() => setRoom(textarea.getBoundingClientRect().width));
+    resized.observe(textarea);
+    return () => resized.disconnect();
+  }, [inputRef]);
+
+  useLayoutEffect(() => {
+    const textarea = inputRef.current;
     const line = mirror.current;
     if (!textarea || !line) return;
-    const overflows = draft.includes('\n') || line.offsetWidth > width - SIDE_PADDING - ACTIONS_ROOM;
+    const single = room - INSET - ACTIONS_ROOM;
+    const overflows = draft.includes('\n') || (room > 0 && line.getBoundingClientRect().width > single - EDGE);
     setStacked(overflows);
     if (overflows !== stacked) return;
     textarea.style.height = 'auto';
     const content = textarea.scrollHeight;
     textarea.style.height = '';
     setHeight(overflows ? Math.min(content, FIELD_MAX) : BAR);
-  }, [draft, width, stacked, inputRef]);
+  }, [draft, room, stacked, inputRef]);
+
+  const [sent, setSent] = useState<{ key: number; text: string; stacked: boolean }>();
 
   const send = () => {
     dictation.cancel();
+    if (!busy && typed) setSent({ key: Date.now(), text: draft, stacked });
     onSend();
   };
 
@@ -101,9 +123,9 @@ export function Composer({
       className={cn(
         'relative shrink-0 transition-[margin,background-color,box-shadow,border-radius] duration-300',
         framed && 'mx-1.5 mb-1.5 bg-foreground/[0.04] ring-1 ring-foreground/10 ring-inset',
-        framed && (stacked ? 'rounded-[20px]' : 'rounded-full'),
         className
       )}
+      style={framed ? { borderRadius: stacked ? STACKED_RADIUS : BAR / 2 } : undefined}
     >
       <AnimatePresence>
         {!draft && lit && (
@@ -131,9 +153,9 @@ export function Composer({
         aria-hidden
         className="pointer-events-none invisible absolute top-0 left-0 text-base whitespace-pre sm:text-sm"
       >
-        {draft}
+        {draft.trimEnd()}
       </span>
-      <motion.div className="relative" initial={false} animate={{ height }} transition={MORPH}>
+      <motion.div className="relative overflow-hidden" initial={false} animate={{ height }} transition={FIELD}>
         <textarea
           ref={inputRef}
           rows={1}
@@ -158,8 +180,24 @@ export function Composer({
             draft ? 'text-foreground' : 'text-transparent',
             stacked ? 'overflow-y-auto pr-5' : 'overflow-hidden pb-3'
           )}
-          style={{ paddingRight: stacked ? undefined : ACTIONS_ROOM, paddingBottom: stacked ? ACTIONS_ROW : undefined }}
+          style={stacked ? STACKED_FIELD : { paddingRight: ACTIONS_ROOM }}
         />
+        <AnimatePresence>
+          {sent && !draft && (
+            <motion.span
+              key={sent.key}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 overflow-hidden pt-3 pl-5 text-base leading-5 break-words whitespace-pre-wrap text-foreground sm:text-sm"
+              style={{ paddingRight: sent.stacked ? INSET : ACTIONS_ROOM }}
+              initial={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+              animate={{ opacity: 0, filter: 'blur(6px)', y: -8 }}
+              transition={{ duration: 0.35, ease: EASE_SNAP }}
+              onAnimationComplete={() => setSent(undefined)}
+            >
+              {sent.text}
+            </motion.span>
+          )}
+        </AnimatePresence>
       </motion.div>
       <AnimatePresence>
         {lit && (

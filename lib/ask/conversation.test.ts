@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { isBusy, isThinking, labelOf, remediesOf, turnsOf, wordsOf, type Message } from './conversation';
+import { failureFrom, followUpsOf, isBusy, isThinking, isWritten, labelOf, remediesOf, turnsOf } from './conversation';
+import type { Message } from './protocol';
 
 const user = (id: string, text = 'Hi'): Message => ({ id, role: 'user', parts: [{ type: 'text', text }] });
 const assistant = (id: string, text = ''): Message => ({
   id,
   role: 'assistant',
   parts: text ? [{ type: 'text', text }] : [],
+});
+
+describe('failureFrom', () => {
+  it('reads the code the server answered with, and calls anything else unavailable', () => {
+    expect(failureFrom(new Error('{"code":"rate-limited"}'))).toBe('rate-limited');
+    expect(failureFrom(new Error('{"code":"teapot"}'))).toBe('unavailable');
+    expect(failureFrom(new Error('Failed to fetch'))).toBe('unavailable');
+    expect(failureFrom(undefined)).toBe('unavailable');
+  });
 });
 
 describe('remediesOf', () => {
@@ -18,9 +28,21 @@ describe('remediesOf', () => {
   });
 });
 
-describe('wordsOf', () => {
-  it('splits words with their spaces, so joining them gives the text back', () => {
-    expect(wordsOf('one two  three').join('')).toBe('one two  three');
+describe('followUpsOf', () => {
+  it('reads the suggested questions, and none when there are none', () => {
+    const suggested: Message = { ...assistant('a', 'Yes.'), parts: [{ type: 'data-followUps', data: ['Which stack?'] }] };
+    expect(followUpsOf(suggested)).toEqual(['Which stack?']);
+    expect(followUpsOf(assistant('a', 'Yes.'))).toEqual([]);
+  });
+});
+
+describe('isWritten', () => {
+  it('holds once the text is complete, before the rest of the reply arrives', () => {
+    const writing: Message = { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Ye', state: 'streaming' }] };
+    const written: Message = { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Yes.', state: 'done' }] };
+    expect(isWritten(writing)).toBe(false);
+    expect(isWritten(written)).toBe(true);
+    expect(isWritten(assistant('a'))).toBe(false);
   });
 });
 

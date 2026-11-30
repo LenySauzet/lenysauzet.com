@@ -4,12 +4,13 @@ title: Ankhora
 year: '2026'
 status: in-progress
 role: lead
+context: epitech
 stack: [Unity 6, C#, URP, Meta XR SDK, OpenXR, Meta Quest 3, GitHub Actions, Claude Code, CodeRabbit]
 repo: https://github.com/LenySauzet/Ankhora
 summary: >-
   A Meta Quest platform for spatial masterclasses: an expert's voice and hand gestures are
   captured once, around the object itself, and replayed in 3D for every new employee who needs
-  to learn the skill.
+  to learn the skill. A team project at Epitech that I lead, still in development.
 ---
 
 ## Context

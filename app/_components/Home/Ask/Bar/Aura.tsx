@@ -6,7 +6,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { paintGlow } from '@/lib/orb/glow';
 import { cn } from '@/lib/utils';
 
-import { RING } from './styles';
+import { RING } from '../styles';
 
 const RESOLUTION = 2;
 const SPHERE_SHARE = 0.47;

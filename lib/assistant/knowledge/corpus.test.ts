@@ -15,6 +15,7 @@ const facts = {
   year: '2026',
   status: 'shipped',
   role: 'solo',
+  context: 'personal',
   stack: ['Next.js'],
   summary: 'Turns a GitHub profile into a poster.',
 };

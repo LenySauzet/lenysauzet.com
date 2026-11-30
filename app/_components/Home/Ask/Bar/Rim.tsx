@@ -4,7 +4,7 @@ import { motion, useMotionTemplate, type MotionValue } from 'motion/react';
 
 import { cn } from '@/lib/utils';
 
-import { RING } from './styles';
+import { RING } from '../styles';
 
 interface RimProps {
   x: MotionValue<number>;

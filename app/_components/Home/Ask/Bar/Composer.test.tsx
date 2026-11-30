@@ -55,7 +55,6 @@ function Field({
       lit
       written
       framed={false}
-      width={480}
       writeDelay={0}
       onFocus={vi.fn()}
       onPointerDown={vi.fn()}

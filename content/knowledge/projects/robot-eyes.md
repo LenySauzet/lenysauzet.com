@@ -4,6 +4,7 @@ title: Animated Robot Eyes
 year: '2023'
 status: shipped
 role: solo
+context: personal
 stack: [JavaScript, HTML, CSS]
 repo: https://github.com/LenySauzet/OTO-BOT
 summary: >-

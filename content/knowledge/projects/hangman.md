@@ -4,6 +4,7 @@ title: Hangman
 year: '2023'
 status: shipped
 role: solo
+context: epitech
 stack: [Python, Pygame, NLTK, Google Translate API]
 repo: https://github.com/LenySauzet/Hangman
 summary: >-

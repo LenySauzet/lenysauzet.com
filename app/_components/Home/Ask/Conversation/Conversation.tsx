@@ -2,10 +2,12 @@
 
 import { ArrowDown02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import type { ChatStatus } from 'ai';
 import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import {
   Fragment,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -18,22 +20,15 @@ import {
 import { AnimatedCloseIcon } from '@/components/icons/AnimatedCloseIcon';
 import { AnimatedRefreshIcon } from '@/components/icons/AnimatedRefreshIcon';
 import { useAnimatedIcon } from '@/hooks/use-animated-icon';
-import {
-  isThinking,
-  textOf,
-  turnsOf,
-  type Failure,
-  type Message,
-  type Status,
-  type Step,
-} from '@/lib/ask/conversation';
+import { isBusy, isThinking, isWritten, textOf, turnsOf, type Notice } from '@/lib/ask/conversation';
+import type { Message, Step } from '@/lib/ask/protocol';
 import { EASE_SNAP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-import { Arrival } from './Fit';
-import { AssistantMessage, UserMessage } from './Messages';
-import { Orb } from './Orb';
-import { glass, glassButton, quietButton } from './styles';
+import { Arrival } from '../Fit';
+import { AssistantMessage, UserMessage, type Activity } from '../Message';
+import { Orb } from '../Orb';
+import { glass, glassButton, quietButton } from '../styles';
 
 const STICKS_WITHIN = 2;
 const AWAY_BEYOND = 48;
@@ -43,12 +38,13 @@ const byKeyboard = (event: MouseEvent) => event.detail === 0;
 
 interface ConversationProps {
   messages: Message[];
-  status: Status;
+  status: ChatStatus;
   step?: Step;
-  failure?: Failure;
+  notices: Record<string, Notice>;
   avatarRef: RefObject<HTMLSpanElement | null>;
   onRestart: () => void;
   onRetry: () => void;
+  onAsk: (question: string) => void;
   onClose: (byKeyboard: boolean) => void;
   className?: string;
 }
@@ -57,10 +53,11 @@ export function Conversation({
   messages,
   status,
   step,
-  failure,
+  notices,
   avatarRef,
   onRestart,
   onRetry,
+  onAsk,
   onClose,
   className,
 }: ConversationProps) {
@@ -73,19 +70,24 @@ export function Conversation({
   const still = useReducedMotion();
   const turns = useMemo(() => turnsOf(messages), [messages]);
   const thinking = isThinking(messages, status);
-  const failed = status === 'error';
-  const reason = failure ?? 'unavailable';
-  const latest = turns.at(-1)?.answer;
-  const stopped = status === 'ready' && turns.length > 0 && !latest;
+  const latest = turns.at(-1);
+  const latestText = latest?.answer ? textOf(latest.answer) : '';
+  const latestWritten = !!latest?.answer && isWritten(latest.answer);
+  const latestNotice = latest ? notices[latest.question.id] : undefined;
+  const activity: Activity = thinking
+    ? step
+      ? 'reading'
+      : 'thinking'
+    : status === 'streaming' && !latestWritten
+      ? 'writing'
+      : 'idle';
   const announcement = thinking
     ? t(step ? `steps.${step}` : 'thinking')
-    : failed
-      ? t(`errors.${reason}`)
-      : stopped
-        ? t('stopped')
-        : status === 'ready' && latest
-          ? textOf(latest)
-          : '';
+    : latestNotice
+      ? t(latestNotice === 'stopped' ? 'stopped' : `errors.${latestNotice}`)
+      : (status === 'ready' || latestWritten) && latestText
+        ? latestText
+        : '';
 
   useEffect(() => {
     stick.current = true;
@@ -104,10 +106,10 @@ export function Conversation({
     return () => resized.disconnect();
   }, []);
 
-  const leave = () => {
+  const leave = useCallback(() => {
     glide.current?.stop();
     stick.current = false;
-  };
+  }, []);
 
   const toLatest = (event: MouseEvent) => {
     const element = log.current;
@@ -163,22 +165,25 @@ export function Conversation({
             <p className="pb-4 text-center text-xs leading-relaxed text-balance text-subtle-foreground">{t('intro')}</p>
             {turns.map(({ question, answer }, index) => {
               const last = index === turns.length - 1;
-              const pending = last && (thinking || failed || stopped);
+              const notice = notices[question.id];
+              const answered = !!answer && textOf(answer) !== '';
               return (
                 <Fragment key={question.id}>
                   <Arrival className={cn('items-end', index > 0 && 'pt-2')}>
                     <UserMessage message={question} />
                   </Arrival>
-                  {(answer || pending) && (
+                  {(answered || notice || (last && thinking)) && (
                     <Arrival delay={0.12} className="pt-5 pb-3">
                       <AssistantMessage
                         message={answer}
-                        thinking={last && thinking}
+                        activity={last ? activity : 'idle'}
                         step={last ? step : undefined}
-                        done={!last || status === 'ready'}
-                        failure={last && failed ? reason : undefined}
-                        stopped={last && stopped}
-                        onRetry={onRetry}
+                        done={!last || !isBusy(status) || (!!answer && isWritten(answer))}
+                        failure={notice !== 'stopped' ? notice : undefined}
+                        stopped={notice === 'stopped'}
+                        onRetry={last ? onRetry : undefined}
+                        onAsk={last ? onAsk : undefined}
+                        onDisclose={leave}
                         avatarRef={last ? avatarRef : undefined}
                       />
                     </Arrival>

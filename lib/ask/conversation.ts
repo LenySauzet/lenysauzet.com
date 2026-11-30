@@ -1,20 +1,20 @@
-export type Action = 'book' | 'resume';
+import type { ChatStatus, SourceUrlUIPart } from 'ai';
 
-export type Source = { type: 'source-url'; sourceId: string; url: string; title?: string };
+import { FAILURES, type Failure, type Message } from './protocol';
 
-export type Part = { type: 'text'; text: string } | Source | { type: 'data-action'; data: Action };
+export type Part = Message['parts'][number];
 
-export interface Message {
-  id: string;
-  role: 'user' | 'assistant';
-  parts: Part[];
+export type Source = SourceUrlUIPart;
+
+export type Notice = Failure | 'stopped';
+
+export function failureFrom(error: unknown): Failure {
+  try {
+    const { code } = JSON.parse(error instanceof Error ? error.message : String(error)) as { code?: unknown };
+    if (FAILURES.includes(code as Failure)) return code as Failure;
+  } catch {}
+  return 'unavailable';
 }
-
-export type Status = 'ready' | 'submitted' | 'streaming' | 'error';
-
-export type Step = 'resume' | 'projects';
-
-export type Failure = 'disabled' | 'rate-limited' | 'unavailable' | 'invalid';
 
 export const remediesOf = (failure: Failure) => ({
   retry: failure === 'unavailable',
@@ -35,14 +35,19 @@ export const sourcesOf = (message: Message) =>
 export const actionOf = (message: Message) =>
   message.parts.find((part): part is Extract<Part, { type: 'data-action' }> => part.type === 'data-action')?.data;
 
-export const isBusy = (status: Status) => status === 'submitted' || status === 'streaming';
+export const followUpsOf = (message: Message) =>
+  message.parts.find((part): part is Extract<Part, { type: 'data-followUps' }> => part.type === 'data-followUps')
+    ?.data ?? [];
 
-export const isThinking = (messages: Message[], status: Status) => {
+export const isWritten = (message: Message) =>
+  message.parts.some((part) => part.type === 'text' && part.state === 'done');
+
+export const isBusy = (status: ChatStatus) => status === 'submitted' || status === 'streaming';
+
+export const isThinking = (messages: Message[], status: ChatStatus) => {
   const last = messages.at(-1);
   return isBusy(status) && (!last || last.role === 'user' || !textOf(last));
 };
-
-export const wordsOf = (text: string) => text.split(/(?<=\s)/);
 
 export const isExternal = (source: Source) => /^https?:\/\//.test(source.url);
 

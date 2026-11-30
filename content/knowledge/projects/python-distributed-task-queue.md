@@ -4,6 +4,7 @@ title: Distributed Task Queue
 year: '2026'
 status: shipped
 role: solo
+context: personal
 stack: [Python, Celery, RabbitMQ, Redis, Django, OpenAI API, Pydantic, Docker]
 repo: https://github.com/LenySauzet/python-distributed-task-queue
 summary: >-

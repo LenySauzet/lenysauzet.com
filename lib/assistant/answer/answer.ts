@@ -1,0 +1,116 @@
+import {
+  convertToModelMessages,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  isStepCount,
+  streamText,
+  toUIMessageStream,
+  type LanguageModel,
+} from 'ai';
+
+import type { Message } from '@/lib/ask/protocol';
+
+import { PROMPT_VERSION } from '../instructions/version';
+import { buildInstructions } from '../instructions/instructions';
+import type { Corpus } from '../knowledge/corpus';
+import { libraryOf } from '../knowledge/library';
+import { MAX_OUTPUT_TOKENS, MAX_STEPS, providerOptions, REASONING } from '../model';
+import { exchangesOf, type AskRequest } from '../request';
+import { documentsOf, planInput, planTool } from '../tools/plan';
+import { suggestTool } from '../tools/suggest';
+import { suggestFollowUps } from './follow-ups';
+import { errorName, usageOf, type Log } from './log';
+import { answerOnly } from './stream';
+
+const planOf = (input: unknown) => {
+  const plan = planInput.safeParse(input);
+  return plan.success ? { read: documentsOf(plan.data.read), button: plan.data.button } : { read: [], button: undefined };
+};
+
+export const STREAM_FAILURE = JSON.stringify({ code: 'unavailable' });
+
+interface AnswerInput {
+  request: AskRequest;
+  corpus: Corpus;
+  model: LanguageModel;
+  signal?: AbortSignal;
+  today?: string;
+  log?: Log;
+}
+
+export function answer({ request, corpus, model, signal, today, log = console.info }: AnswerInput) {
+  const { locale } = request;
+  const started = Date.now();
+  const library = libraryOf(corpus);
+
+  const failed = (error: unknown) => {
+    log({ event: 'ask-error', prompt: PROMPT_VERSION, error: errorName(error) });
+    return STREAM_FAILURE;
+  };
+
+  const stream = createUIMessageStream<Message>({
+    execute: async ({ writer }) => {
+      writer.write({ type: 'start' });
+      const exchanges = exchangesOf(request);
+      const messages = await convertToModelMessages(exchanges);
+      const call = {
+        model,
+        instructions: buildInstructions({ corpus, locale, today: today ?? new Date().toISOString().slice(0, 10) }),
+        tools: { plan: planTool(library, writer), suggest: suggestTool },
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
+        reasoning: REASONING,
+        abortSignal: signal,
+        providerOptions,
+      };
+      const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? [exchange.parts[0].text] : []));
+      let suggesting: ReturnType<typeof suggestFollowUps> | undefined;
+      const result = streamText({
+        ...call,
+        messages,
+        stopWhen: isStepCount(MAX_STEPS),
+        prepareStep: ({ stepNumber }) => ({
+          toolChoice: stepNumber === 0 ? { type: 'tool', toolName: 'plan' } : 'none',
+        }),
+        onStepEnd: ({ stepNumber, response }) => {
+          if (stepNumber !== 0) return;
+          writer.write({ type: 'message-metadata', messageMetadata: { thought: Date.now() - started } });
+          suggesting = suggestFollowUps({ call, messages, planned: response.messages, asked, log });
+        },
+        onError: ({ error }) => failed(error),
+        onEnd: ({ steps, totalUsage, finishReason }) =>
+          log({
+            event: 'ask',
+            prompt: PROMPT_VERSION,
+            locale,
+            turns: request.messages.length,
+            steps: steps.length,
+            ...planOf(steps[0]?.toolCalls[0]?.input),
+            ...usageOf(totalUsage),
+            finishReason,
+            ms: Date.now() - started,
+          }),
+      });
+      await toUIMessageStream<typeof call.tools, Message>({
+        stream: result.stream,
+        sendStart: false,
+        sendFinish: false,
+        sendReasoning: false,
+        onError: () => STREAM_FAILURE,
+      })
+        .pipeThrough(answerOnly())
+        .pipeTo(new WritableStream({ write: (chunk) => writer.write(chunk) }));
+
+      const written = await Promise.all([result.finishReason, result.text]).then(
+        ([reason, text]) => reason === 'stop' && text.trim() !== '',
+        () => false
+      );
+      if (!written) suggesting?.drop();
+      const followUps = written && suggesting ? await suggesting.take() : [];
+      if (followUps.length) writer.write({ type: 'data-followUps', data: followUps });
+      writer.write({ type: 'finish' });
+    },
+    onError: failed,
+  });
+
+  return createUIMessageStreamResponse({ stream, headers: { 'Cache-Control': 'no-store' } });
+}
