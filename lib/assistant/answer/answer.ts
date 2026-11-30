@@ -63,7 +63,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
         providerOptions,
       };
       const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? [exchange.parts[0].text] : []));
-      let suggesting: Promise<string[]> = Promise.resolve([]);
+      let suggesting: ReturnType<typeof suggestFollowUps> | undefined;
       const result = streamText({
         ...call,
         messages,
@@ -104,7 +104,8 @@ export function answer({ request, corpus, model, signal, today, log = console.in
         ([reason, text]) => reason === 'stop' && text.trim() !== '',
         () => false
       );
-      const followUps = written ? await suggesting : [];
+      if (!written) suggesting?.drop();
+      const followUps = written && suggesting ? await suggesting.take() : [];
       if (followUps.length) writer.write({ type: 'data-followUps', data: followUps });
       writer.write({ type: 'finish' });
     },

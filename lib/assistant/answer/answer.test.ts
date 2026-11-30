@@ -6,8 +6,9 @@ import { actionOf, sourcesOf, textOf } from '@/lib/ask/conversation';
 import type { Message } from '@/lib/ask/protocol';
 import { sampleCorpus } from '@/test/ask';
 
-import { answer, STREAM_FAILURE } from './answer';
 import { parseAskRequest } from '../request';
+import { answer, STREAM_FAILURE } from './answer';
+import { FOLLOW_UPS_GRACE_MS } from './follow-ups';
 
 const usage = {
   inputTokens: { total: 900, noCache: 900, cacheRead: undefined, cacheWrite: undefined },
@@ -51,8 +52,10 @@ const suggested = (questions: string[]) => async () => ({
   warnings: [],
 });
 
+type Generate = NonNullable<ConstructorParameters<typeof MockLanguageModelV4>[0]>['doGenerate'];
+
 const scripted = (
-  doGenerate = suggested(['Which stack?', 'are you available?', 'Which stack?', 'What was hard?', 'Why Paris?'])
+  doGenerate: Generate = suggested(['Which stack?', 'are you available?', 'Which stack?', 'What was hard?', 'Why Paris?'])
 ) => {
   let call = 0;
   return new MockLanguageModelV4({
@@ -144,6 +147,52 @@ describe('answer', () => {
     expect(chunks.some((chunk) => chunk.type === 'error' || chunk.type === 'data-followUps')).toBe(false);
     expect(textOf(await messageOf(chunks))).toBe('Yes, I am available right away.');
     expect(log).toHaveBeenCalledWith(expect.objectContaining({ event: 'ask-follow-ups', error: 'Error' }));
+  });
+
+  it('closes the stream without follow-ups that come too late, and stops asking for them', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let aborted = false;
+    const model = scripted(
+      ({ abortSignal }) =>
+        new Promise<never>((_, reject) =>
+          abortSignal?.addEventListener('abort', () => {
+            aborted = true;
+            reject(abortSignal.reason);
+          })
+        )
+    );
+    let done = false;
+    const reading = chunksOf(answer({ request: request.data, corpus: sampleCorpus(), model, log: vi.fn() })).finally(
+      () => (done = true)
+    );
+    for (let waited = 0; !done && waited <= FOLLOW_UPS_GRACE_MS * 2; waited += 100) {
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    const chunks = await reading;
+    vi.useRealTimers();
+
+    expect(chunks.map((chunk) => chunk.type)).not.toContain('data-followUps');
+    expect(chunks.at(-1)?.type).toBe('finish');
+    expect(textOf(await messageOf(chunks))).toBe('Yes, I am available right away.');
+    expect(aborted).toBe(true);
+  });
+
+  it('writes the answer even when the model calls suggest beside plan', async () => {
+    let call = 0;
+    const parallel = [
+      [toolCall('1', 'plan', { gist: 'available now', read: [], button: 'none' }), toolCall('3', 'suggest', { questions: ['Why?'] }), finish('tool-calls')],
+      steps[1]!,
+    ];
+    const model = new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: simulateReadableStream<StreamPart>({ chunks: parallel[call++]!, chunkDelayInMs: null }),
+      }),
+      doGenerate: suggested(['Which stack?']),
+    });
+    const chunks = await chunksOf(answer({ request: request.data, corpus: sampleCorpus(), model, log: vi.fn() }));
+
+    expect(model.doStreamCalls).toHaveLength(2);
+    expect(textOf(await messageOf(chunks))).toBe('Yes, I am available right away.');
   });
 
   it('logs the turn without a word of the conversation', async () => {

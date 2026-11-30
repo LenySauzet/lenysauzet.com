@@ -14,6 +14,7 @@ const suggestInput = z.object({
 export const suggestTool = tool({
   description: 'After your answer is written, suggest the questions the visitor could ask next.',
   inputSchema: suggestInput,
+  execute: async () => 'They will show under your answer.',
 });
 
 const normal = (question: string) => question.trim().toLocaleLowerCase();

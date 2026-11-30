@@ -41,9 +41,9 @@ glass bar, then into a conversation.
   `remediesOf` decides what follows it: a retry only for `unavailable`, a call and an
   email for `unavailable` and `disabled`. An error without a code is `unavailable`.
 - **The visitor is told it is an AI** (AI Act, article 50) before the first answer: the
-  header reads "AI assistant · knows my work", and the log opens on a sentence saying it
-  is Lény's AI version, that it can be wrong and that this site does not keep
-  conversations. That sentence must stay true: `/api/ask` never stores text. Because the
+  header reads "AI assistant · knows my work", and the log opens on one quiet line: it
+  can be wrong, and nothing is kept. That line must stay true: `/api/ask` never stores
+  text. Because the
   interface says it, the answers never do unless asked: the assistant speaks as Lény.
 - **A notice belongs to its question** (`notices`): a refusal or an answer stopped before
   its first words stays under the question it concerns when the next one is asked; only

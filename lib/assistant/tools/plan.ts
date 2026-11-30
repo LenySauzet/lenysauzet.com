@@ -6,7 +6,7 @@ import { ACTIONS, type Message } from '@/lib/ask/protocol';
 import { asDocument, attribute, type Library } from '../knowledge/library';
 
 const DOCUMENT = /^(project|post):/;
-const MAX_READS = 3;
+const MAX_READS = 4;
 export const WRITE_NOW = 'Write your answer now.';
 
 export const documentsOf = (ids: string[]) => ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
@@ -15,7 +15,7 @@ export const planInput = z.object({
   read: z
     .array(z.string())
     .describe(
-      'The ids of the projects ("project:…") or articles ("post:…") the question is about, up to three, including one named earlier in the conversation. Always read them: your knowledge only holds their summaries, and what was hard, how it was built or what it explains is only in the document. An empty list only when no project or article is concerned. Never list the profile or the FAQ, which are complete.'
+      'The ids of the projects ("project:…") or articles ("post:…") the question is about, up to four, including one named earlier in the conversation. Always read them: your knowledge only holds their summaries, and what was hard, how it was built or what it explains is only in the document. An empty list only when no project or article is concerned. Never list the profile or the FAQ, which are complete.'
     ),
   gist: z.string().describe('One short sentence: what your answer will say.'),
   button: z

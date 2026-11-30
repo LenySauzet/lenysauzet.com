@@ -98,10 +98,13 @@ only place the model learns from.
   third step. Both calls declare the same tools and instructions, the cache prefix, so
   the second reads it at cache price. They are shown only once the text is complete,
   and a failure there costs only the follow-ups. `followUpsFrom` drops repeats and
-  questions already asked, keeps three, and binds French punctuation to its word.
-  Parallel tool calls are off: in the first step Haiku sometimes called `suggest` beside
-  `plan`, and a call with no `execute` ends the loop before the answer is written.
-  The suggest call ends on a user turn: Anthropic refuses a prompt ending on the
+  questions already asked, keeps three, and binds French punctuation to its word. The
+  stream waits for them at most `FOLLOW_UPS_GRACE_MS` after the text, then closes and
+  aborts the call: a slow call must not hold the next question. `suggest` has an
+  `execute` although only its input is read: a model that calls it beside `plan` (Haiku
+  did) would otherwise end the loop before the answer, and Gemini cannot be told not to.
+  Where the provider allows it (Anthropic, OpenAI), parallel calls are off as well. The
+  suggest call ends on a user turn: Anthropic refuses a prompt ending on the
   assistant, and the gateway then silently falls back to a slower model.
 - **The end of `plan` stamps the message** with how long the thinking took
   (`message-metadata`, `thought`), which the header shows.

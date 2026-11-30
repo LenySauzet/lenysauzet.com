@@ -49,13 +49,13 @@ describe('plan', () => {
     expect(write.mock.calls.filter(([part]) => part.type === 'source-url')).toEqual([]);
   });
 
-  it('reads only projects and articles, at most three, and ignores anything else it is handed', async () => {
+  it('reads only projects and articles, at most four, and ignores anything else it is handed', async () => {
     const { write, writer } = recorder();
     const result = await plan(writer)({ read: ['none', 'profile', 'faq:looking-for'] });
     expect(result).toMatch(/^Write your answer now/);
     expect(write).not.toHaveBeenCalled();
-    const four = await plan(writer)({ read: ['post:shaders', 'project:a', 'project:b', 'project:gitglow'] });
-    expect(four).not.toContain('project:gitglow');
+    const five = await plan(writer)({ read: ['post:shaders', 'project:a', 'project:b', 'project:c', 'project:gitglow'] });
+    expect(five).not.toContain('project:gitglow');
   });
 
   it('tells the model an id does not exist, without throwing or citing it', async () => {

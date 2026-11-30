@@ -6,6 +6,8 @@ import { errorName, usageOf, type Log } from './log';
 
 const SUGGEST_NOW = 'Suggest what I could ask you next, once you have given the answer you planned.';
 
+export const FOLLOW_UPS_GRACE_MS = 1500;
+
 type Call = Omit<Parameters<typeof generateText>[0], 'prompt' | 'messages' | 'toolChoice'>;
 
 interface FollowUpsInput {
@@ -16,7 +18,7 @@ interface FollowUpsInput {
   log: Log;
 }
 
-export async function suggestFollowUps({ call, messages, planned, asked, log }: FollowUpsInput) {
+async function suggest({ call, messages, planned, asked, log }: FollowUpsInput) {
   const started = Date.now();
   try {
     const suggested = await generateText({
@@ -37,4 +39,27 @@ export async function suggestFollowUps({ call, messages, planned, asked, log }: 
     log({ event: 'ask-follow-ups', prompt: PROMPT_VERSION, error: errorName(error) });
     return [];
   }
+}
+
+export function suggestFollowUps(input: FollowUpsInput) {
+  const late = new AbortController();
+  const { abortSignal } = input.call;
+  const suggesting = suggest({
+    ...input,
+    call: { ...input.call, abortSignal: abortSignal ? AbortSignal.any([abortSignal, late.signal]) : late.signal },
+  });
+  return {
+    take: () =>
+      new Promise<string[]>((resolve) => {
+        const timer = setTimeout(() => {
+          late.abort();
+          resolve([]);
+        }, FOLLOW_UPS_GRACE_MS);
+        void suggesting.then((followUps) => {
+          clearTimeout(timer);
+          resolve(followUps);
+        });
+      }),
+    drop: () => late.abort(),
+  };
 }
