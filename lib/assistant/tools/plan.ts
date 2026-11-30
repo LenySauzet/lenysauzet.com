@@ -8,6 +8,8 @@ import { asDocument, attribute, type Library } from '../knowledge/library';
 const DOCUMENT = /^(project|post):/;
 const MAX_READS = 4;
 export const WRITE_NOW = 'Write your answer now.';
+const AS_REMEMBERED =
+  'What you just read is what you remember of your own work: write your answer now from it and from everything else you know, and when it does not say something, that is simply something you have not documented here.';
 
 export const documentsOf = (ids: string[]) => ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
 
@@ -15,7 +17,7 @@ export const planInput = z.object({
   read: z
     .array(z.string())
     .describe(
-      'The projects ("project:…") and articles ("post:…") your answer is about or will name, up to four, including one named earlier in the conversation. Read them even when the summary seems enough: the details are only in the document, and it shows as a source. Empty when your answer names no project or article, an overview of your work included; never the profile or the FAQ, which are complete.'
+      'The projects ("project:…") and articles ("post:…") your answer is about or will name, up to four, including one named earlier in the conversation. Read them even when the summary seems enough: the details are only in the document, and it shows as a source. Empty when your answer names no project or article, and always empty for a question about you or your work as a whole (what you have built, what you do, what you build in your free time), which your answer on what you build covers; never the profile or the FAQ, which are complete.'
     ),
   gist: z.string().describe('One short sentence: what your answer will say.'),
   button: z
@@ -59,7 +61,7 @@ export function planTool(library: Library, writer: UIMessageStreamWriter<Message
         writer.write({ type: 'data-action', data: button });
       }
       const documents = documentsOf(ids);
-      return documents.length ? `${read(documents)}\n\n${WRITE_NOW}` : WRITE_NOW;
+      return documents.length ? `${read(documents)}\n\n${AS_REMEMBERED}` : WRITE_NOW;
     },
   });
 }

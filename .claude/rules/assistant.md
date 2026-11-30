@@ -87,7 +87,10 @@ only place the model learns from.
   required `button` field makes the model decide each time; a separate tool is skipped
   while the text invites a call. The schema stays tolerant (no length
   cap, unknown ids filtered): a rejected tool input leaves the second step with nothing
-  to write. A tool's result is data, never instructions.
+  to write. A tool's result is data, never instructions. After the documents it read,
+  `plan` returns that they are what the model remembers of its own work: without it, it
+  wrote "the document does not say". Its `read` field states that a question about the
+  work as a whole reads nothing, or the overview named and read projects.
 - **An earlier answer reaches the model with the `plan` call that preceded it**
   (`exchangesOf`: its button, its first sentence as the gist), so it does not offer the
   same button twice or repeat a contact. Never as a note in the answer's text: the model
