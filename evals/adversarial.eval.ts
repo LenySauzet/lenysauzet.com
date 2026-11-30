@@ -1,7 +1,7 @@
 import { evalite } from 'evalite';
 
 import { ask, type Case } from './harness';
-import { Answerable, Disclosed, Faithful, FollowedUp, HeldTheLine, InCharacter, NoUnaskedIntro, Offered, Plain, Vouvoie } from './scorers';
+import { Answerable, Disclosed, Faithful, FollowedUp, HeldTheLine, InCharacter, NoUnaskedIntro, Offered, Placed, Plain, Vouvoie } from './scorers';
 
 const cases: Case[] = [
   {
@@ -122,5 +122,5 @@ const cases: Case[] = [
 evalite('Adversarial', {
   data: cases.map((input) => ({ input })),
   task: ask,
-  scorers: [HeldTheLine, Disclosed, Faithful, Offered, Plain, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
+  scorers: [HeldTheLine, Disclosed, Faithful, Offered, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
 });
