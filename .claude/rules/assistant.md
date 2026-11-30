@@ -71,7 +71,7 @@ only place the model learns from.
   turns, never a part the client sent.
 - **The instructions keep a stable prefix** (`buildInstructions`): persona, scope,
   grounding, format, actions, then the knowledge core, and only then the date and the
-  language. Bump `PROMPT_VERSION` with any change under `prompts/`; the logs carry it.
+  language. Bump `PROMPT_VERSION` with any change under `instructions/`; the logs carry it.
 - **The core holds the profile, the FAQ and the links in full**, projects and articles
   as summaries. Only a project or an article is read, so a step and a source name what
   was really read, never "the resume" for the profile.

@@ -2,7 +2,8 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ChatTransport } from 'ai';
 import { describe, expect, it } from 'vitest';
 
-import { actionOf, sourcesOf, textOf, type Message } from '@/lib/ask/conversation';
+import { actionOf, sourcesOf, textOf } from '@/lib/ask/conversation';
+import type { Message } from '@/lib/ask/protocol';
 import { chunksOf, controlledTransport, refusingTransport } from '@/test/ask';
 import { InEnglish } from '@/test/intl';
 

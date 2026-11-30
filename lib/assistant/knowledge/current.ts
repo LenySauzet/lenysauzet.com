@@ -1,6 +1,6 @@
-import type { Blog, Corpus } from './knowledge/corpus';
-import { readBlog } from './knowledge/blog';
-import { readKnowledge } from './knowledge/load';
+import { readBlog } from './blog';
+import type { Blog, Corpus } from './corpus';
+import { readKnowledge } from './load';
 
 const BLOG_FRESH_MS = 15 * 60 * 1000;
 

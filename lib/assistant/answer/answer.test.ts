@@ -2,11 +2,12 @@ import { readUIMessageStream, simulateReadableStream, type UIMessageChunk } from
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 
-import { sourcesOf, textOf, actionOf, type Message } from '@/lib/ask/conversation';
+import { actionOf, sourcesOf, textOf } from '@/lib/ask/conversation';
+import type { Message } from '@/lib/ask/protocol';
 import { sampleCorpus } from '@/test/ask';
 
 import { answer, STREAM_FAILURE } from './answer';
-import { parseAskRequest } from './request';
+import { parseAskRequest } from '../request';
 
 const usage = {
   inputTokens: { total: 900, noCache: 900, cacheRead: undefined, cacheWrite: undefined },

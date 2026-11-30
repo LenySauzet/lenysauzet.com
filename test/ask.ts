@@ -1,6 +1,7 @@
 import { createUIMessageStreamResponse, type ChatTransport, type UIMessageChunk } from 'ai';
 
-import type { Action, Message, Source, Step } from '@/lib/ask/conversation';
+import type { Source } from '@/lib/ask/conversation';
+import type { Action, Message, Step } from '@/lib/ask/protocol';
 import type { Corpus } from '@/lib/assistant/knowledge/corpus';
 
 export interface Reply {

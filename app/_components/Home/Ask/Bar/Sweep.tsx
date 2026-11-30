@@ -5,7 +5,8 @@ import { useEffect } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { RING } from './styles';
+import { EASE_SWEEP } from '../motion';
+import { RING } from '../styles';
 
 const DURATION = 1.4;
 const BAND = 20;
@@ -17,7 +18,7 @@ export function Sweep({ className }: { className?: string }) {
 
   useEffect(() => {
     if (still) return;
-    const run = animate(at, 100 + BAND, { duration: DURATION, ease: [0.4, 0, 0.2, 1] });
+    const run = animate(at, 100 + BAND, { duration: DURATION, ease: EASE_SWEEP });
     return () => run.stop();
   }, [still, at]);
 

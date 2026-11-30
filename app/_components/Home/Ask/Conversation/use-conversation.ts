@@ -5,7 +5,8 @@ import { DefaultChatTransport, type ChatTransport } from 'ai';
 import { useLocale } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
-import { failureFrom, isBusy, textOf, type Message, type Notice, type Step } from '@/lib/ask/conversation';
+import { failureFrom, isBusy, textOf, type Notice } from '@/lib/ask/conversation';
+import type { Message, Step } from '@/lib/ask/protocol';
 
 const ASK_API = '/api/ask';
 export const SENT_MESSAGES = 10;

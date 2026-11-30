@@ -13,6 +13,15 @@ glass bar, then into a conversation.
 
 ## Shape
 
+- **`lib/ask/protocol.ts` is the contract with `/api/ask`**: the buttons (`ACTIONS`), the
+  steps, the failures (`FAILURES`), the data parts and the message type, defined once.
+  The route and the browser both import it; the server never imports the client's
+  modules. A new button is one entry there, its description in the prompt, and its
+  pill in `Offer`.
+- **The folders follow the bar**: `Ask.tsx` is the frame; `Bar/` the capsule, the
+  field, the topics and their light; `Conversation/` the log and `useConversation`;
+  `Message/` one message and what hangs under an answer (the header, the button, the
+  actions, the follow-ups, the remedies).
 - **`useConversation` is the only seam to the model**: `useChat` on `/api/ask`, with
   `surface` and `locale` in the body. Its messages are the AI SDK's `UIMessage`, typed
   with this assistant's data parts (`AskData`), and like `useChat` the reply appears only

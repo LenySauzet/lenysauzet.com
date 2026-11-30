@@ -7,14 +7,14 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { focusRing } from '@/components/shared/styles';
-import { isExternal, labelOf, sourcesOf, type Message } from '@/lib/ask/conversation';
-import { blurred, EASE_SNAP, sharp } from '@/lib/motion';
+import { isExternal, labelOf, sourcesOf } from '@/lib/ask/conversation';
+import type { Message } from '@/lib/ask/protocol';
+import { blurred, EASE_OUT_CUBIC, EASE_SNAP, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-const LABEL = 'text-xs leading-5 text-subtle-foreground';
+const QUIET = 'text-xs leading-5 text-subtle-foreground';
 
 const STAGGER = 0.05;
-const EASE_OUT_CUBIC = [0.33, 1, 0.68, 1] as const;
 
 const LIST: Variants = {
   open: {
@@ -36,7 +36,13 @@ const ITEM: Variants = {
   closed: { ...blurred(4), y: 6, transition: { duration: 0.3, ease: EASE_SNAP } },
 };
 
-export function Thought({ message, className }: { message: Message; className?: string }) {
+interface ThoughtProps {
+  message: Message;
+  onToggle?: () => void;
+  className?: string;
+}
+
+export function Thought({ message, onToggle, className }: ThoughtProps) {
   const t = useTranslations('Ask');
   const [open, setOpen] = useState(false);
   const thought = message.metadata?.thought;
@@ -44,16 +50,19 @@ export function Thought({ message, className }: { message: Message; className?: 
 
   const sources = sourcesOf(message);
   const seconds = Math.max(1, Math.round(thought / 1000));
-  if (!sources.length) return <p className={cn(LABEL, className)}>{t('thought', { seconds })}</p>;
+  if (!sources.length) return <p className={cn(QUIET, className)}>{t('thought', { seconds })}</p>;
 
   return (
     <div className={cn('flex flex-col items-start', className)}>
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          onToggle?.();
+          setOpen((current) => !current);
+        }}
         className={cn(
-          LABEL,
+          QUIET,
           '-ml-1 flex cursor-pointer items-center gap-1 rounded-sm px-1 transition-colors duration-200 hover:text-foreground',
           focusRing
         )}
@@ -85,7 +94,7 @@ export function Thought({ message, className }: { message: Message; className?: 
                   href={source.url}
                   {...(isExternal(source) && { target: '_blank', rel: 'noopener noreferrer' })}
                   className={cn(
-                    LABEL,
+                    QUIET,
                     '-ml-1 inline-flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-200 hover:text-foreground',
                     focusRing
                   )}

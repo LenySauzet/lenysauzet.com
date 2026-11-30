@@ -2,7 +2,7 @@ import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 
 import { askEnabled } from '@/lib/ask/enabled';
-import type { Failure } from '@/lib/ask/conversation';
+import type { Failure } from '@/lib/ask/protocol';
 
 import { redisOf, type AskEnv } from './env';
 

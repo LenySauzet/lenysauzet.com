@@ -1,7 +1,7 @@
 import type { UIMessageChunk } from 'ai';
 import { describe, expect, it } from 'vitest';
 
-import { answerOnly } from './answer-stream';
+import { answerOnly } from './stream';
 
 const text = (id: string, delta: string): UIMessageChunk[] => [
   { type: 'text-start', id },

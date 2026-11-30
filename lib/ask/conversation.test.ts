@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { failureFrom, followUpsOf, isBusy, isThinking, isWritten, labelOf, remediesOf, turnsOf, type Message } from './conversation';
+import { failureFrom, followUpsOf, isBusy, isThinking, isWritten, labelOf, remediesOf, turnsOf } from './conversation';
+import type { Message } from './protocol';
 
 const user = (id: string, text = 'Hi'): Message => ({ id, role: 'user', parts: [{ type: 'text', text }] });
 const assistant = (id: string, text = ''): Message => ({

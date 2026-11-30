@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { currentCorpus } from '@/lib/assistant/corpus';
-import { urlOf } from '@/lib/assistant/tools/read';
+import { currentCorpus } from '@/lib/assistant/knowledge/current';
+import { urlOf } from '@/lib/assistant/knowledge/library';
 
 import { isTrustedLink, LINKS } from './links';
 

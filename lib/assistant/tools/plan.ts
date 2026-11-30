@@ -1,9 +1,9 @@
 import { tool, type UIMessageStreamWriter } from 'ai';
 import { z } from 'zod';
 
-import type { Message } from '@/lib/ask/conversation';
+import { ACTIONS, type Message } from '@/lib/ask/protocol';
 
-import { readerOf, type Library } from './read';
+import { asDocument, attribute, type Library } from '../knowledge/library';
 
 const DOCUMENT = /^(project|post):/;
 const MAX_READS = 3;
@@ -19,13 +19,33 @@ export const planInput = z.object({
     ),
   gist: z.string().describe('One short sentence: what your answer will say.'),
   button: z
-    .enum(['book', 'resume', 'none'])
+    .enum([...ACTIONS, 'none'])
     .describe(
       '"book" whenever your answer points to talking with Lény in any form, or the visitor wants to hire, contact or work with him; "resume" for an overview of his background; otherwise "none".'
     ),
 });
 
 export type PlanInput = z.infer<typeof planInput>;
+
+function readerOf(library: Library, writer: UIMessageStreamWriter<Message>) {
+  const cited = new Set<string>();
+  return (ids: string[]) => {
+    const found = ids.map((id) => library.find(id));
+    const first = found.find((document) => document !== undefined);
+    if (first) writer.write({ type: 'data-status', data: first.step, transient: true });
+    for (const document of found) {
+      if (!document?.url || cited.has(document.id)) continue;
+      cited.add(document.id);
+      writer.write({ type: 'source-url', sourceId: document.id, url: document.url, title: document.title });
+    }
+    return ids
+      .map((id, index) => {
+        const document = found[index];
+        return document ? asDocument(document) : `<missing id="${attribute(id)}">No document has this id.</missing>`;
+      })
+      .join('\n\n');
+  };
+}
 
 export function planTool(library: Library, writer: UIMessageStreamWriter<Message>) {
   const read = readerOf(library, writer);

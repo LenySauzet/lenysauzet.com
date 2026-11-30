@@ -2,10 +2,12 @@
 
 import { ArrowDown02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import type { ChatStatus } from 'ai';
 import { animate, AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import {
   Fragment,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -18,24 +20,15 @@ import {
 import { AnimatedCloseIcon } from '@/components/icons/AnimatedCloseIcon';
 import { AnimatedRefreshIcon } from '@/components/icons/AnimatedRefreshIcon';
 import { useAnimatedIcon } from '@/hooks/use-animated-icon';
-import {
-  isBusy,
-  isThinking,
-  isWritten,
-  textOf,
-  turnsOf,
-  type Message,
-  type Notice,
-  type Status,
-  type Step,
-} from '@/lib/ask/conversation';
+import { isBusy, isThinking, isWritten, textOf, turnsOf, type Notice } from '@/lib/ask/conversation';
+import type { Message, Step } from '@/lib/ask/protocol';
 import { EASE_SNAP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-import { Arrival } from './Fit';
-import { AssistantMessage, UserMessage, type Activity } from './Messages';
-import { Orb } from './Orb';
-import { glass, glassButton, quietButton } from './styles';
+import { Arrival } from '../Fit';
+import { AssistantMessage, UserMessage, type Activity } from '../Message';
+import { Orb } from '../Orb';
+import { glass, glassButton, quietButton } from '../styles';
 
 const STICKS_WITHIN = 2;
 const AWAY_BEYOND = 48;
@@ -45,7 +38,7 @@ const byKeyboard = (event: MouseEvent) => event.detail === 0;
 
 interface ConversationProps {
   messages: Message[];
-  status: Status;
+  status: ChatStatus;
   step?: Step;
   notices: Record<string, Notice>;
   avatarRef: RefObject<HTMLSpanElement | null>;
@@ -113,10 +106,10 @@ export function Conversation({
     return () => resized.disconnect();
   }, []);
 
-  const leave = () => {
+  const leave = useCallback(() => {
     glide.current?.stop();
     stick.current = false;
-  };
+  }, []);
 
   const toLatest = (event: MouseEvent) => {
     const element = log.current;
@@ -161,9 +154,6 @@ export function Conversation({
           onWheel={(event) => {
             if (event.deltaY < 0) leave();
           }}
-          onClick={(event) => {
-            if (event.target instanceof Element && event.target.closest('[aria-expanded]')) leave();
-          }}
           onTouchMove={leave}
           onKeyDown={(event) => {
             if (['ArrowUp', 'PageUp', 'Home'].includes(event.key)) leave();
@@ -193,6 +183,7 @@ export function Conversation({
                         stopped={notice === 'stopped'}
                         onRetry={last ? onRetry : undefined}
                         onAsk={last ? onAsk : undefined}
+                        onDisclose={leave}
                         avatarRef={last ? avatarRef : undefined}
                       />
                     </Arrival>

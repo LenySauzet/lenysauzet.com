@@ -1,9 +1,9 @@
 import { checkBotId } from 'botid/server';
 
-import { answer } from '@/lib/assistant/answer';
-import { currentCorpus } from '@/lib/assistant/corpus';
+import { answer } from '@/lib/assistant/answer/answer';
 import { readEnv } from '@/lib/assistant/env';
 import { botCheckOf, failureOf, limiterOf, refuse } from '@/lib/assistant/guard';
+import { currentCorpus } from '@/lib/assistant/knowledge/current';
 import { modelOf } from '@/lib/assistant/model';
 import { parseAskRequest } from '@/lib/assistant/request';
 

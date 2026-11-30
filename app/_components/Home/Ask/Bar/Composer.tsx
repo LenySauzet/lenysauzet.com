@@ -18,15 +18,15 @@ import { focusRing } from '@/components/shared/styles';
 import { EASE_SNAP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-import { RESTING_OPACITY, Spelled, WrittenTwice } from './Letters';
-import { SNAPPY } from './motion';
-import { BAR, glassButton } from './styles';
+import { RESTING_OPACITY, Spelled, WrittenTwice } from '../Letters';
+import { SNAPPY } from '../motion';
+import { BAR, glassButton } from '../styles';
 import { useDictation } from './use-dictation';
 
 const FIELD_MAX = 200;
 const ACTIONS_ROOM = 84;
 const ACTIONS_ROW = 44;
-const SIDE_PADDING = 20;
+const INSET = 20;
 const EDGE = 0.5;
 const STACKED_RADIUS = 20;
 const FIELD_TOP = 12;
@@ -94,7 +94,7 @@ export function Composer({
     const textarea = inputRef.current;
     const line = mirror.current;
     if (!textarea || !line) return;
-    const single = room - SIDE_PADDING - ACTIONS_ROOM;
+    const single = room - INSET - ACTIONS_ROOM;
     const overflows = draft.includes('\n') || (room > 0 && line.getBoundingClientRect().width > single - EDGE);
     setStacked(overflows);
     if (overflows !== stacked) return;
@@ -188,7 +188,7 @@ export function Composer({
               key={sent.key}
               aria-hidden
               className="pointer-events-none absolute inset-0 overflow-hidden pt-3 pl-5 text-base leading-5 break-words whitespace-pre-wrap text-foreground sm:text-sm"
-              style={{ paddingRight: sent.stacked ? 20 : ACTIONS_ROOM }}
+              style={{ paddingRight: sent.stacked ? INSET : ACTIONS_ROOM }}
               initial={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
               animate={{ opacity: 0, filter: 'blur(6px)', y: -8 }}
               transition={{ duration: 0.35, ease: EASE_SNAP }}

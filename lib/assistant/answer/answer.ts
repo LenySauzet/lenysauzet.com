@@ -2,32 +2,30 @@ import {
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
-  generateText,
   isStepCount,
-  type ModelMessage,
   streamText,
   toUIMessageStream,
   type LanguageModel,
 } from 'ai';
 
-import type { Message } from '@/lib/ask/conversation';
+import type { Message } from '@/lib/ask/protocol';
 
-import { answerOnly } from './answer-stream';
-import { buildInstructions } from './instructions';
-import type { Corpus } from './knowledge/corpus';
-import { MAX_OUTPUT_TOKENS, MAX_STEPS, providerOptions, REASONING } from './model';
-import { PROMPT_VERSION } from './prompts/version';
-import { exchangesOf, type AskRequest } from './request';
-import { documentsOf, planInput, planTool } from './tools/plan';
-import { libraryOf } from './tools/read';
-import { followUpsFrom, suggestTool } from './tools/suggest';
+import { PROMPT_VERSION } from '../instructions/version';
+import { buildInstructions } from '../instructions/instructions';
+import type { Corpus } from '../knowledge/corpus';
+import { libraryOf } from '../knowledge/library';
+import { MAX_OUTPUT_TOKENS, MAX_STEPS, providerOptions, REASONING } from '../model';
+import { exchangesOf, type AskRequest } from '../request';
+import { documentsOf, planInput, planTool } from '../tools/plan';
+import { suggestTool } from '../tools/suggest';
+import { suggestFollowUps } from './follow-ups';
+import { errorName, usageOf, type Log } from './log';
+import { answerOnly } from './stream';
 
 const planOf = (input: unknown) => {
   const plan = planInput.safeParse(input);
   return plan.success ? { read: documentsOf(plan.data.read), button: plan.data.button } : { read: [], button: undefined };
 };
-
-const SUGGEST_NOW = 'Suggest what I could ask you next, once you have given the answer you planned.';
 
 export const STREAM_FAILURE = JSON.stringify({ code: 'unavailable' });
 
@@ -37,7 +35,7 @@ interface AnswerInput {
   model: LanguageModel;
   signal?: AbortSignal;
   today?: string;
-  log?: (entry: Record<string, unknown>) => void;
+  log?: Log;
 }
 
 export function answer({ request, corpus, model, signal, today, log = console.info }: AnswerInput) {
@@ -46,7 +44,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
   const library = libraryOf(corpus);
 
   const failed = (error: unknown) => {
-    log({ event: 'ask-error', prompt: PROMPT_VERSION, error: error instanceof Error ? error.name : 'unknown' });
+    log({ event: 'ask-error', prompt: PROMPT_VERSION, error: errorName(error) });
     return STREAM_FAILURE;
   };
 
@@ -65,30 +63,6 @@ export function answer({ request, corpus, model, signal, today, log = console.in
         providerOptions,
       };
       const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? [exchange.parts[0].text] : []));
-      const suggest = async (planned: ModelMessage[]) => {
-        const begun = Date.now();
-        try {
-          const suggested = await generateText({
-            ...call,
-            messages: [...messages, ...planned, { role: 'user', content: SUGGEST_NOW }],
-            toolChoice: { type: 'tool', toolName: 'suggest' },
-          });
-          const followUps = followUpsFrom(suggested.toolCalls[0]?.input, asked);
-          log({
-            event: 'ask-follow-ups',
-            prompt: PROMPT_VERSION,
-            count: followUps.length,
-            inputTokens: suggested.totalUsage.inputTokens,
-            cachedTokens: suggested.totalUsage.inputTokenDetails?.cacheReadTokens,
-            outputTokens: suggested.totalUsage.outputTokens,
-            ms: Date.now() - begun,
-          });
-          return followUps;
-        } catch (error) {
-          log({ event: 'ask-follow-ups', prompt: PROMPT_VERSION, error: error instanceof Error ? error.name : 'unknown' });
-          return [];
-        }
-      };
       let suggesting: Promise<string[]> = Promise.resolve([]);
       const result = streamText({
         ...call,
@@ -100,7 +74,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
         onStepEnd: ({ stepNumber, response }) => {
           if (stepNumber !== 0) return;
           writer.write({ type: 'message-metadata', messageMetadata: { thought: Date.now() - started } });
-          suggesting = suggest(response.messages);
+          suggesting = suggestFollowUps({ call, messages, planned: response.messages, asked, log });
         },
         onError: ({ error }) => failed(error),
         onEnd: ({ steps, totalUsage, finishReason }) =>
@@ -111,9 +85,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
             turns: request.messages.length,
             steps: steps.length,
             ...planOf(steps[0]?.toolCalls[0]?.input),
-            inputTokens: totalUsage.inputTokens,
-            cachedTokens: totalUsage.inputTokenDetails?.cacheReadTokens,
-            outputTokens: totalUsage.outputTokens,
+            ...usageOf(totalUsage),
             finishReason,
             ms: Date.now() - started,
           }),

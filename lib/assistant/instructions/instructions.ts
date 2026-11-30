@@ -2,19 +2,17 @@ import { stringify } from 'yaml';
 
 import { LINKS } from '@/lib/ask/links';
 
-import type { Corpus } from './knowledge/corpus';
-import { ACTIONS } from './prompts/actions';
-import { FORMAT } from './prompts/format';
-import { GROUNDING } from './prompts/grounding';
-import { PERSONA } from './prompts/persona';
-import { SCOPE } from './prompts/scope';
-import { urlOf } from './tools/read';
+import type { Corpus } from '../knowledge/corpus';
+import { attribute, urlOf } from '../knowledge/library';
+import { BUTTONS } from './buttons';
+import { FORMAT } from './format';
+import { GROUNDING } from './grounding';
+import { PERSONA } from './persona';
+import { SCOPE } from './scope';
 
 const LANGUAGES = { en: 'English', fr: 'French' } as const;
 
 const CONTEXTS = { epitech: 'Epitech', bts: 'BTS SIO, Lycée Marc Bloch', personal: 'personal' } as const;
-
-const attribute = (value: string) => value.replaceAll('"', '&quot;');
 
 export function knowledgeOf({ profile, stories, faq, blog }: Corpus) {
   const projects = stories.map(
@@ -51,7 +49,7 @@ export const buildInstructions = ({ corpus, locale, today }: InstructionsInput) 
     SCOPE,
     GROUNDING,
     FORMAT,
-    ACTIONS,
+    BUTTONS,
     knowledgeOf(corpus),
     `Today is ${today}. The visitor is reading the portfolio in ${LANGUAGES[locale]}, but you answer in the language of their question.`,
   ].join('\n\n');

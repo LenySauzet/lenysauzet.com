@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { ACTIONS, type Action } from '@/lib/ask/protocol';
+
 import { WRITE_NOW, type PlanInput } from './tools/plan';
 
 export const MAX_MESSAGES = 20;
@@ -40,7 +42,7 @@ type Exchange =
   | { role: 'user'; parts: [Said] }
   | { role: 'assistant'; parts: [Planned, { type: 'step-start' }, Said] };
 
-const BUTTONS = new Set<unknown>(['book', 'resume']);
+const isAction = (value: unknown): value is Action => ACTIONS.includes(value as Action);
 
 const firstSentence = (text: string) => text.split(/(?<=[.!?])\s/)[0]!;
 
@@ -52,8 +54,8 @@ export const exchangesOf = (request: AskRequest): Exchange[] =>
       .slice(0, MAX_ANSWER);
     if (!text) return [];
     if (message.role === 'user') return [{ role: 'user', parts: [{ type: 'text', text }] }];
-    const button = message.parts.find((part) => part.type === 'data-action' && BUTTONS.has(part.data))?.data;
-    const input: PlanInput = { read: [], gist: firstSentence(text), button: (button as PlanInput['button']) ?? 'none' };
+    const button = message.parts.find((part) => part.type === 'data-action' && isAction(part.data))?.data;
+    const input: PlanInput = { read: [], gist: firstSentence(text), button: isAction(button) ? button : 'none' };
     return [
       {
         role: 'assistant',

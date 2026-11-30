@@ -8,17 +8,11 @@ import { isBusy, isThinking } from '@/lib/ask/conversation';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-import { Aura, EdgeLight } from './Aura';
-import { Composer } from './Composer';
-import { Conversation } from './Conversation';
+import { Aura, Composer, EdgeLight, Rim, Sweep, Topics, useWake } from './Bar';
+import { Conversation, useConversation } from './Conversation';
 import { Fit } from './Fit';
 import { FOLD, MORPH, NUDGE, REVEAL, SETTLE } from './motion';
-import { Rim } from './Rim';
-import { Sweep } from './Sweep';
 import { BAR, glass, PANEL_RADIUS } from './styles';
-import { Topics } from './Topics';
-import { useConversation } from './use-conversation';
-import { useWake } from './use-wake';
 
 const CAPSULE = { width: 52, height: 10, drop: 30 };
 const HOVER_GROWTH = 4;

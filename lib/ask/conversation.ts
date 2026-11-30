@@ -1,26 +1,12 @@
-import type { SourceUrlUIPart, UIMessage } from 'ai';
+import type { ChatStatus, SourceUrlUIPart } from 'ai';
 
-export type Action = 'book' | 'resume';
-
-export type Step = 'projects' | 'posts';
-
-export type AskData = { action: Action; status: Step; followUps: string[] };
-
-export type AskMetadata = { thought: number };
-
-export type Message = UIMessage<AskMetadata, AskData>;
+import { FAILURES, type Failure, type Message } from './protocol';
 
 export type Part = Message['parts'][number];
 
 export type Source = SourceUrlUIPart;
 
-export type Status = 'ready' | 'submitted' | 'streaming' | 'error';
-
-export type Failure = 'disabled' | 'rate-limited' | 'unavailable' | 'invalid';
-
 export type Notice = Failure | 'stopped';
-
-const FAILURES: readonly Failure[] = ['disabled', 'rate-limited', 'unavailable', 'invalid'];
 
 export function failureFrom(error: unknown): Failure {
   try {
@@ -56,9 +42,9 @@ export const followUpsOf = (message: Message) =>
 export const isWritten = (message: Message) =>
   message.parts.some((part) => part.type === 'text' && part.state === 'done');
 
-export const isBusy = (status: Status) => status === 'submitted' || status === 'streaming';
+export const isBusy = (status: ChatStatus) => status === 'submitted' || status === 'streaming';
 
-export const isThinking = (messages: Message[], status: Status) => {
+export const isThinking = (messages: Message[], status: ChatStatus) => {
   const last = messages.at(-1);
   return isBusy(status) && (!last || last.role === 'user' || !textOf(last));
 };

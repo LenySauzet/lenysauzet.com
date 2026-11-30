@@ -1,11 +1,11 @@
 import type { UIMessageStreamWriter } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Message } from '@/lib/ask/conversation';
+import type { Message } from '@/lib/ask/protocol';
 import { sampleCorpus } from '@/test/ask';
 
+import { libraryOf } from '../knowledge/library';
 import { planTool } from './plan';
-import { libraryOf } from './read';
 import { followUpsFrom } from './suggest';
 
 const recorder = () => {

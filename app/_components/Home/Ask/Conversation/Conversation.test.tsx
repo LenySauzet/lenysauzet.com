@@ -1,15 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ChatStatus } from 'ai';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Message, Notice, Status } from '@/lib/ask/conversation';
+import type { Notice } from '@/lib/ask/conversation';
+import type { Message } from '@/lib/ask/protocol';
 import { InEnglish } from '@/test/intl';
 
 import { Conversation } from './Conversation';
 
 const question: Message = { id: 'q', role: 'user', parts: [{ type: 'text', text: 'Are you available?' }] };
 
-const show = (messages: Message[], status: Status, onRetry = vi.fn(), notice?: Notice, onAsk = vi.fn()) => {
+const show = (messages: Message[], status: ChatStatus, onRetry = vi.fn(), notice?: Notice, onAsk = vi.fn()) => {
   render(
     <Conversation
       messages={messages}

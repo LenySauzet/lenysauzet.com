@@ -10,8 +10,8 @@ import { focusRing } from '@/components/shared/styles';
 import { edgesOf } from '@/lib/ask/edges';
 import { cn } from '@/lib/utils';
 
-import { Letters } from './Letters';
-import { MORPH } from './motion';
+import { Letters } from '../Letters';
+import { MORPH } from '../motion';
 
 const TOPICS = [
   { key: 'role', icon: Briefcase01Icon },
@@ -23,15 +23,16 @@ const STAGGER = 0.05;
 const FADE = 28;
 const EDGE = 4;
 
-const ramp = (side: 'start' | 'end', from: string) => {
+const ramp = (side: 'start' | 'end') => {
   const edge = `var(--edge-${side}, 0px)`;
   const fade = `var(--fade-${side}, 0px)`;
-  const at = (share: number) => (from === 'left' ? `calc(${edge} + ${fade} * ${share})` : `calc(100% - ${edge} - ${fade} * ${share})`);
+  const at = (share: number) =>
+    side === 'start' ? `calc(${edge} + ${fade} * ${share})` : `calc(100% - ${edge} - ${fade} * ${share})`;
   return [`transparent ${at(0)}`, `rgb(0 0 0 / 0.12) ${at(0.4)}`, `rgb(0 0 0 / 0.5) ${at(0.7)}`, `black ${at(1)}`];
 };
 
 const FACE_MASK: CSSProperties = {
-  maskImage: `linear-gradient(to right, ${[...ramp('start', 'left'), ...ramp('end', 'right').reverse()].join(', ')})`,
+  maskImage: `linear-gradient(to right, ${[...ramp('start'), ...ramp('end').reverse()].join(', ')})`,
   maskSize: 'var(--row-width, 100%) 100%',
   maskPosition: 'var(--mask-x, 0px) 0',
   maskRepeat: 'no-repeat',

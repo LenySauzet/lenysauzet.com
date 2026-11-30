@@ -1,14 +1,15 @@
 import { generateText, Output, readUIMessageStream, simulateReadableStream, type UIMessageChunk } from 'ai';
 import { z } from 'zod';
 
-import { actionOf, followUpsOf, sourcesOf, textOf, type Action, type Message } from '@/lib/ask/conversation';
-import { answer } from '@/lib/assistant/answer';
-import { currentCorpus } from '@/lib/assistant/corpus';
+import { actionOf, followUpsOf, sourcesOf, textOf } from '@/lib/ask/conversation';
+import type { Action, Message } from '@/lib/ask/protocol';
+import { answer } from '@/lib/assistant/answer/answer';
+import { knowledgeOf } from '@/lib/assistant/instructions/instructions';
 import type { Corpus } from '@/lib/assistant/knowledge/corpus';
+import { currentCorpus } from '@/lib/assistant/knowledge/current';
+import { asDocument, libraryOf } from '@/lib/assistant/knowledge/library';
 import { modelOf } from '@/lib/assistant/model';
 import { parseAskRequest } from '@/lib/assistant/request';
-import { knowledgeOf } from '@/lib/assistant/instructions';
-import { asDocument, libraryOf } from '@/lib/assistant/tools/read';
 
 type Locale = 'en' | 'fr';
 
