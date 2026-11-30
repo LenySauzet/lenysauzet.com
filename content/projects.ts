@@ -24,6 +24,7 @@ export const projects: Project[] = [
     year: '2026',
     featured: true,
     image: 'projects/portfolio/cover.jpg',
+    video: 'projects/portfolio/preview.mp4',
     action: source('lenysauzet.com'),
   },
   {

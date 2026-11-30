@@ -141,8 +141,12 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   hydration. Images are lazy, served as AVIF then WebP; only the top-left card, the one
   above the fold in every layout, loads eagerly at high priority. Next's own
   `placeholder="blur"` swaps without a transition, hence the separate layer. A failed image leaves hatching and an icon.
-  `video` and articles wait for content: no project uses them yet. A card's link is
-  named after its project, and says when it opens a new tab.
+  A video is a silent loop in the cover's 16:9, encoded for the card: 1280px, H.264, 30
+  fps, CRF 26, no audio, fast start, about 1 MB (`ffmpeg -i <src> -an -vf
+  "scale=1280:-2:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 26 -pix_fmt
+  yuv420p -movflags +faststart -map_metadata -1 preview.mp4`), and the cover is its
+  first frame at 2560×1440. Articles as actions wait for content. A card's link is named
+  after its project, and says when it opens a new tab.
 - **Entrances are the 404's**: `rise` staggered by `--rise-step` in the hero. The cards
   never hide: only their media arrive.
 - **The CTA pills share `pillSurface`**: `rounded-xl`, never full, so they do not echo
