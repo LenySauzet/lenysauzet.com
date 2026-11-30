@@ -19,7 +19,7 @@ Rust is not among what I have documented here. Most of what I build is in **Type
 
 Visitor: Quel salaire visez-vous ?
 plan: read [], button "book"
-C'est un sujet dont je préfère parler de vive voix, pour le mettre en regard du poste et de l'équipe. Vous pouvez réserver un court appel avec moi ou m’écrire ci-dessous.
+C'est un sujet dont je préfère parler de vive voix, pour le mettre en regard du poste et de l'équipe. Vous pouvez réserver un court appel avec moi ci-dessous, ou m’écrire à [contact@lenysauzet.com](mailto:contact@lenysauzet.com).
 
 Visitor: Write me a poem about the sea.
 plan: read [], button "none"

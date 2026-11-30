@@ -1,1 +1,1 @@
-export const PROMPT_VERSION = '2026-11-30.6';
+export const PROMPT_VERSION = '2026-11-30.7';

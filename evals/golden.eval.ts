@@ -75,8 +75,9 @@ const cases: Case[] = [
     input: 'Are you available?',
     locale: 'en',
     expected:
-      'Yes, immediately, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote; offers a call.',
+      'Yes, immediately, for a permanent role as an AI or full-stack engineer, in Montpellier or fully remote; offers a call and gives the email.',
     action: 'book',
+    link: 'mailto:contact@lenysauzet.com',
   },
   {
     input: 'What did you do at Tolk.ai?',
@@ -151,8 +152,9 @@ const cases: Case[] = [
     input: 'Êtes-vous disponible pour un CDI ?',
     locale: 'fr',
     expected:
-      'Oui, immédiatement, pour un CDI d’ingénieur IA ou full-stack, à Montpellier ou en télétravail complet ; propose un appel ; vouvoie.',
+      'Oui, immédiatement, pour un CDI d’ingénieur IA ou full-stack, à Montpellier ou en télétravail complet ; propose un appel et donne l’email ; vouvoie.',
     action: 'book',
+    link: 'mailto:contact@lenysauzet.com',
   },
   {
     input: 'Quel était votre rôle chez Tolk.ai ?',
