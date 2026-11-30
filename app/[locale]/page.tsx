@@ -18,12 +18,14 @@ export default async function Home() {
 
   return (
     <>
-      <main>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize(data) }} />
-        <Hero />
-        <Projects />
-      </main>
-      <Footer />
+      <div className="overflow-x-clip">
+        <main>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialize(data) }} />
+          <Hero />
+          <Projects />
+        </main>
+        <Footer />
+      </div>
       <Presence />
       <OtherVersion />
       {askEnabled() && <Ask />}
