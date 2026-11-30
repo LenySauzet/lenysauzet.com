@@ -25,6 +25,8 @@ const onResize = (change: () => void) => {
   return () => window.removeEventListener('resize', change);
 };
 
+const currentSecond = () => Math.floor(Date.now() / 1000);
+
 export function Clock() {
   const locale = useLocale();
   const time = useMemo(
@@ -37,7 +39,8 @@ export function Clock() {
       }),
     [locale]
   );
-  return useSyncExternalStore(onEverySecond, () => time.format(Date.now()), pending);
+  const second = useSyncExternalStore(onEverySecond, currentSecond, () => null);
+  return second === null ? pending() : time.format(second * 1000);
 }
 
 export function Dimensions() {
