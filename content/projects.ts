@@ -19,10 +19,17 @@ const source = (repository: string): ProjectAction => ({
 
 export const projects: Project[] = [
   {
+    slug: 'portfolio',
+    title: 'The Portfolio',
+    year: '2026',
+    featured: true,
+    image: 'projects/portfolio/cover.jpg',
+    action: source('lenysauzet.com'),
+  },
+  {
     slug: 'ankhora',
     title: 'Ankhora',
     year: '2026',
-    featured: true,
     image: 'projects/ankhora/cover.jpg',
     action: source('Ankhora'),
   },
