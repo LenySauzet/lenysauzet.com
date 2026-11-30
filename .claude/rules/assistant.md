@@ -69,9 +69,15 @@ only place the model learns from.
 - **The request is validated, then reduced to text** (`request.ts`): 20 messages, 500
   characters a question, one text part each; the model only ever sees the text of past
   turns, never a part the client sent.
-- **The instructions keep a stable prefix** (`buildInstructions`): persona, scope,
-  grounding, format, actions, then the knowledge core, and only then the date and the
-  language. Bump `PROMPT_VERSION` with any change under `instructions/`; the logs carry it.
+- **The instructions keep a stable prefix** (`buildInstructions`): persona, how to
+  answer, truth, limits and examples, then the knowledge core, and only then the date
+  and the language. Bump `PROMPT_VERSION` with any change under `instructions/`; the logs carry it.
+- **The prompt states principles and shows examples; it does not list cases.** A failure
+  becomes an eval case first, then the smallest change to a principle or an example that
+  fixes it, measured against every case. A rule that only patches one answer contradicts
+  the next one (the word limit against a list of four), and dilutes the rest. A decision
+  made through a tool is described on its field (`button` on `plan`), where the model
+  makes it.
 - **The core holds the profile, the FAQ and the links in full**, projects and articles
   as summaries. Only a project or an article is read, so a step and a source name what
   was really read, never "the resume" for the profile.

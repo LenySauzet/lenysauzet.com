@@ -4,7 +4,7 @@ import { LINKS } from '@/lib/ask/links';
 
 import type { Corpus } from '../knowledge/corpus';
 import { attribute, urlOf } from '../knowledge/library';
-import { BUTTONS } from './buttons';
+import { EXAMPLES } from './examples';
 import { FORMAT } from './format';
 import { GROUNDING } from './grounding';
 import { PERSONA } from './persona';
@@ -46,10 +46,10 @@ interface InstructionsInput {
 export const buildInstructions = ({ corpus, locale, today }: InstructionsInput) =>
   [
     PERSONA,
-    SCOPE,
-    GROUNDING,
     FORMAT,
-    BUTTONS,
+    GROUNDING,
+    SCOPE,
+    EXAMPLES,
     knowledgeOf(corpus),
     `Today is ${today}. The visitor is reading the portfolio in ${LANGUAGES[locale]}, but you answer in the language of their question.`,
   ].join('\n\n');

@@ -15,13 +15,13 @@ export const planInput = z.object({
   read: z
     .array(z.string())
     .describe(
-      'The ids of the projects ("project:…") or articles ("post:…") the question is about, up to four, including one named earlier in the conversation. Always read them: your knowledge only holds their summaries, and what was hard, how it was built or what it explains is only in the document. An empty list only when no project or article is concerned. Never list the profile or the FAQ, which are complete.'
+      'The projects ("project:…") and articles ("post:…") your answer is about or will name, up to four, including one named earlier in the conversation. Read them even when the summary seems enough: the details are only in the document, and it shows as a source. Empty when your answer names no project or article, an overview of your work included; never the profile or the FAQ, which are complete.'
     ),
   gist: z.string().describe('One short sentence: what your answer will say.'),
   button: z
     .enum([...ACTIONS, 'none'])
     .describe(
-      '"book" whenever your answer points to talking with Lény in any form, or the visitor wants to hire, contact or work with him; "resume" for an overview of his background; otherwise "none".'
+      'The one button shown under your answer. "book" (a call with you) when the visitor wants to hire, work with, contact or talk to you; asks about availability, salary or rates; asks whether you fit something (a team, a manager, a role, a place, a contract, a skill you have not documented); wants to go deeper into how something was built or decided; when you cannot answer from your knowledge; and whenever your answer points to talking with you. "resume" when they ask for an overview of your experience, education or background. "none" for small talk, and when the same button was shown under your previous answer and this one does not point to it again. Your text may point to the button in a few words, never as a link, and never mentions one you did not choose.'
     ),
 });
 
