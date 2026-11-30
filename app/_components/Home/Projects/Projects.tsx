@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { projects, type Project } from '@/content/projects';
-import { distribute, laneOf, WORK_ID } from '@/lib/masonry';
+import { distribute, laneOf, showcase, WORK_ID } from '@/lib/masonry';
 import { resolveMedia } from '@/lib/media/cdn';
 import { probeImage, type ImageMeta } from '@/lib/media/probe';
 import { cn } from '@/lib/utils';
@@ -23,9 +23,8 @@ interface Tile {
 
 export async function Projects({ className }: { className?: string }) {
   const t = await getTranslations('Projects');
-  const newestFirst = projects.toSorted((a, b) => Number(b.year) - Number(a.year));
   const tiles: Tile[] = await Promise.all(
-    newestFirst.map(async (project) => ({ project, image: await probeImage(resolveMedia(project.image)) }))
+    showcase(projects).map(async (project) => ({ project, image: await probeImage(resolveMedia(project.image)) }))
   );
   const sized = tiles.map((tile) => ({
     item: tile,

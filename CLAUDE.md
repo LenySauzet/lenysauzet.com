@@ -77,7 +77,7 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
 | `content/projects.ts`, `content/clients.ts` | The work and the logos; a client may be the employer |
 | `content/knowledge/`, `lib/assistant/knowledge/` | What the assistant knows: the profile, a story per project, the FAQ, the blog read from its feed, and the library of documents it reads; see `.claude/rules/assistant.md` |
 | `app/api/ask/`, `lib/assistant/`, `evals/` | How it answers: the guards, `instructions/` (the prompt), `tools/` (`plan`, `suggest`), `answer/` (the stream and the follow-ups), and its evals; same rule |
-| `lib/masonry.ts` | Tiles into columns, shortest first, and the lane contract the footer reads |
+| `lib/masonry.ts` | The showcase order, tiles into columns shortest first, and the lane contract the footer reads |
 | `lib/media/probe.ts` | An image's size and a 16px blur placeholder, read with sharp at build time |
 | `lib/media/cdn.ts` | A bare media path to its URL under `portfolio/` on the CDN |
 | `lib/commands/` | The palette's commands, made per language, their groups, and how a key chord maps to a command |
@@ -131,8 +131,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   price of a static layout; hidden ones are `display: none`, and their lazy images are
   never fetched.
 - **A project is a still, and maybe a video**, with at most one action: an article, an
-  app or its code. The grid puts the newest first, by year (when the project began); a
-  year keeps the order of `content/projects.ts`. The still is always probed and stays under the video, which plays
+  app or its code. The grid opens on the `featured` ones (three at most, a desktop row,
+  in the file's order), then the rest newest first by year, a year keeping the file's
+  order (`showcase`). The still is always probed and stays under the video, which plays
   muted only while a quarter of it is in view, never under reduced motion. The card is
   there from the first paint over its blurred placeholder (a 16px LQIP probed at build
   time); each medium sharpens out of it once it is both loaded and a fifth in view, and

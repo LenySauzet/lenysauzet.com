@@ -6,6 +6,7 @@ export interface Project {
   slug: string;
   title: string;
   year: string;
+  featured?: boolean;
   image: string;
   video?: string;
   action?: ProjectAction;
@@ -17,20 +18,29 @@ const source = (repository: string): ProjectAction => ({
 });
 
 export const projects: Project[] = [
-  { slug: 'ankhora', title: 'Ankhora', year: '2026', image: 'projects/ankhora/cover.jpg', action: source('Ankhora') },
   {
-    slug: 'gitglow',
-    title: 'GitGlow',
-    year: '2024',
-    image: 'projects/gitglow/cover.jpg',
-    action: { kind: 'app', href: 'https://gitglow.lenysauzet.com' },
+    slug: 'ankhora',
+    title: 'Ankhora',
+    year: '2026',
+    featured: true,
+    image: 'projects/ankhora/cover.jpg',
+    action: source('Ankhora'),
   },
   {
     slug: 'blog',
     title: 'The Blog',
     year: '2025',
+    featured: true,
     image: 'projects/blog/cover.jpg',
     action: { kind: 'app', href: 'https://blog.lenysauzet.com' },
+  },
+  {
+    slug: 'gitglow',
+    title: 'GitGlow',
+    year: '2024',
+    featured: true,
+    image: 'projects/gitglow/cover.jpg',
+    action: { kind: 'app', href: 'https://gitglow.lenysauzet.com' },
   },
   {
     slug: 'travel-order-resolver',
