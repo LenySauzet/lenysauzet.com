@@ -193,6 +193,12 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   (`scaleY`, no layout) and hidden at zero, so the footer's last links are clear; it
   starts hidden until measured and hides under `prefers-reduced-transparency`.
   `scroll-padding-bottom` keeps a focused element out from under it.
+- **The home page clips sideways under a wrapper, never on `body`.** A selection frame's
+  hatching reaches 40px past it so a pulled corner can stretch, and `clip-path` hides it
+  without removing it from the scroll width. `overflow` on `body` or `html` moves to the
+  viewport, where `clip` turns into `hidden`, and iOS still lays the page out at the
+  overflowing width, zoomed out. The wrapper around `main` and the footer clips the x axis
+  only, so the frames still stretch vertically and nothing sticky breaks.
 - **The footer belongs to the home page**; the status pages render their own `<main>`
   and none, its bands rising from the project columns.
 - **`/resume` proxies the PDF** so `download` holds across origins; the edge caches it
