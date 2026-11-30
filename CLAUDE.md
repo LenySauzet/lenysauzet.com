@@ -15,7 +15,7 @@ bun run type-check
 bun run test          # Vitest; `bun test` is Bun's own runner and will not work
 bun run knowledge     # What the assistant knows: untold projects, the blog, the prompt core's size
 bun run evals         # The assistant against its evals; real model calls, so it costs (see assistant.md)
-bun run evals:smoke   # The ~20 cases that guard each behaviour, while a prompt change is shaped
+bun run evals:smoke   # Only the cases flagged smoke, one per behaviour: to iterate on a prompt change
 ```
 
 In `workers/presence`, its own package and lockfile: `bun run dev` (wrangler on 8787,
