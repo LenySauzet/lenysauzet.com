@@ -13,10 +13,11 @@ import { ProjectMedia } from './ProjectMedia';
 interface ProjectCardProps {
   project: Project;
   image: ImageMeta;
+  eager?: boolean;
   className?: string;
 }
 
-export function ProjectCard({ project, image, className }: ProjectCardProps) {
+export function ProjectCard({ project, image, eager, className }: ProjectCardProps) {
   const locale = useLocale();
 
   return (
@@ -31,6 +32,7 @@ export function ProjectCard({ project, image, className }: ProjectCardProps) {
         <ProjectMedia
           image={resolveMedia(project.image)}
           meta={image}
+          eager={eager}
           video={project.video && resolveMedia(project.video)}
         />
         <div

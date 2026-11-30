@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
   }),
   images: {
     unoptimized: process.env.NODE_ENV === 'development',
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.lenysauzet.com', pathname: '/portfolio/**' }],
   },
 };

@@ -1,5 +1,7 @@
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
+import { enterView } from '@/test/in-view';
 
 import { ProjectMedia } from './ProjectMedia';
 
@@ -7,16 +9,39 @@ const meta = { width: 1200, height: 630, placeholder: 'data:image/webp;base64,AA
 const image = 'https://cdn.lenysauzet.com/portfolio/atrean.jpg';
 
 describe('ProjectMedia', () => {
-  it('holds the image back over its placeholder until it has loaded', async () => {
+  it('sharpens the image out of its placeholder only once it is both loaded and in view', async () => {
     const { container } = render(<ProjectMedia image={image} meta={meta} />);
     const media = container.firstElementChild!;
 
-    expect(media).toHaveAttribute('data-state', 'loading');
+    expect(media).toHaveAttribute('data-shown', 'false');
     expect(container.querySelector('[data-slot=placeholder]')).toBeInTheDocument();
 
     fireEvent.load(container.querySelector('img')!);
-
     await waitFor(() => expect(media).toHaveAttribute('data-state', 'loaded'));
+    expect(media).toHaveAttribute('data-shown', 'false');
+
+    act(() => enterView(media));
+    expect(media).toHaveAttribute('data-shown', 'true');
+  });
+
+  it('waits for the image when it comes into view before it has loaded', async () => {
+    const { container } = render(<ProjectMedia image={image} meta={meta} />);
+    const media = container.firstElementChild!;
+
+    act(() => enterView(media));
+    expect(media).toHaveAttribute('data-shown', 'false');
+
+    fireEvent.load(container.querySelector('img')!);
+    await waitFor(() => expect(media).toHaveAttribute('data-shown', 'true'));
+  });
+
+  it('loads lazily, except the card above the fold, which loads first', () => {
+    const lazy = render(<ProjectMedia image={image} meta={meta} />).container.querySelector('img')!;
+    const eager = render(<ProjectMedia image={image} meta={meta} eager />).container.querySelector('img')!;
+
+    expect(lazy).toHaveAttribute('loading', 'lazy');
+    expect(eager).toHaveAttribute('loading', 'eager');
+    expect(eager).toHaveAttribute('fetchpriority', 'high');
   });
 
   it('shows the fallback instead of a broken image', () => {
