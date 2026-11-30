@@ -11,7 +11,7 @@ const STATUS: Record<Failure, number> = { disabled: 503, 'rate-limited': 429, un
 export const refuse = (failure: Failure) =>
   Response.json({ code: failure }, { status: STATUS[failure], headers: { 'Cache-Control': 'no-store' } });
 
-export type Limiter = (visitor: string) => Promise<boolean>;
+type Limiter = (visitor: string) => Promise<boolean>;
 
 export function limiterOf(env: AskEnv): Limiter | undefined {
   const credentials = redisOf(env);
@@ -35,7 +35,7 @@ export const botCheckOf = (env: AskEnv, check: () => Promise<{ isBot: boolean }>
   );
 };
 
-export const visitorOf = (request: Request) =>
+const visitorOf = (request: Request) =>
   request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
 
 export interface Guards {
@@ -44,7 +44,7 @@ export interface Guards {
   limiter: Limiter | undefined;
 }
 
-export const sameOrigin = (request: Request) => {
+const sameOrigin = (request: Request) => {
   const origin = request.headers.get('origin');
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? new URL(request.url).host;
   return origin !== null && URL.parse(origin)?.host === host;

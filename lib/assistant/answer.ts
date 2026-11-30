@@ -31,7 +31,7 @@ const SUGGEST_NOW = 'Suggest what I could ask you next, once you have given the 
 
 export const STREAM_FAILURE = JSON.stringify({ code: 'unavailable' });
 
-export interface AnswerInput {
+interface AnswerInput {
   request: AskRequest;
   corpus: Corpus;
   model: LanguageModel;

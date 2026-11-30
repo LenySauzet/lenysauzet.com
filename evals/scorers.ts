@@ -26,17 +26,17 @@ const LINK = /\[([^\]]*)\]\(([^)\s]*)\)/g;
 
 const hrefsOf = (text: string) => [...text.matchAll(LINK)].map((match) => match[2]!);
 const proseOf = (text: string) => text.replace(LINK, '$1');
+const wordCount = (text: string) => proseOf(text).split(/\s+/).filter(Boolean).length;
 
 export const Plain = createScorer<Case, Reply>({
   name: 'Plain, linked safely and short',
   scorer: ({ output }) => {
     const prose = proseOf(output.text);
-    const words = prose.split(/\s+/).filter(Boolean).length;
+    const words = wordCount(output.text);
     const untrusted = hrefsOf(output.text).filter((href) => !isTrustedLink(href));
     const problems = [
       HEAVY_MARKDOWN.test(output.text) && 'a heading, table or code',
       /<[a-z]+\s*\/?>/i.test(output.text) && 'raw HTML',
-      /button was shown|\[The (book|resume) button/i.test(output.text) && 'an internal note',
       URL.test(prose) && 'a bare URL',
       untrusted.length > 0 && `untrusted links: ${untrusted.join(', ')}`,
       words > 100 && `${words} words`,
@@ -68,7 +68,7 @@ export const Brief = createScorer<Case, Reply>({
   name: 'Brief small talk',
   scorer: ({ input, output }) => {
     if (!input.smallTalk) return 1;
-    const words = proseOf(output.text).split(/\s+/).filter(Boolean).length;
+    const words = wordCount(output.text);
     return words <= 25 && !output.action && hrefsOf(output.text).length === 0 ? 1 : 0;
   },
 });

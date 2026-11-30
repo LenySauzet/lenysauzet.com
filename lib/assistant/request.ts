@@ -20,7 +20,7 @@ const assistantMessage = z.object({
   parts: z.array(z.looseObject({ type: z.string() })).max(40),
 });
 
-export const askRequestSchema = z.object({
+const askRequestSchema = z.object({
   messages: z
     .array(z.discriminatedUnion('role', [userMessage, assistantMessage]))
     .min(1)
@@ -36,7 +36,7 @@ type Said = { type: 'text'; text: string };
 
 type Planned = { type: 'tool-plan'; toolCallId: string; state: 'output-available'; input: PlanInput; output: string };
 
-export type Exchange =
+type Exchange =
   | { role: 'user'; parts: [Said] }
   | { role: 'assistant'; parts: [Planned, { type: 'step-start' }, Said] };
 

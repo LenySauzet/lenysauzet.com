@@ -27,7 +27,7 @@ export const chunksOf = ({ step, words = [], sources = [], action, thought }: Re
   { type: 'finish' },
 ];
 
-export interface Line {
+interface Line {
   push: (...chunks: UIMessageChunk[]) => void;
   close: () => void;
   fail: (message: string) => void;

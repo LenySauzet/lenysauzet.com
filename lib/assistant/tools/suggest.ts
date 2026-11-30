@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const MAX_FOLLOW_UPS = 3;
 
-export const suggestInput = z.object({
+const suggestInput = z.object({
   questions: z
     .array(z.string())
     .describe(

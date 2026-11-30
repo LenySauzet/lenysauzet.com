@@ -10,8 +10,8 @@ paths:
 
 # The assistant's knowledge
 
-What the assistant knows about Lény, written by hand and read as a typed corpus. The
-model is not wired yet; this is the only place it will learn from.
+What the assistant knows about Lény, written by hand and read as a typed corpus: the
+only place the model learns from.
 
 ## Shape
 
@@ -62,7 +62,10 @@ model is not wired yet; this is the only place it will learn from.
   (`askEnabled`), the same origin, BotID, then the limit per visitor (10 a minute, 60 a
   day, Upstash). Each refusal is a code with its status (`refuse`). They fail closed: a
   BotID check that cannot run on Vercel counts as a bot, and production without Redis
-  answers `unavailable`. Off Vercel, BotID cannot run, so a local build skips it.
+  answers `unavailable`. Off Vercel, BotID cannot run, so a local build skips it. The
+  same-origin check compares the `Origin` with the host a proxy forwards
+  (`x-forwarded-host`), not with the URL the server sees: behind portless or a CDN those
+  differ.
 - **The request is validated, then reduced to text** (`request.ts`): 20 messages, 500
   characters a question, one text part each; the model only ever sees the text of past
   turns, never a part the client sent.
@@ -73,25 +76,22 @@ model is not wired yet; this is the only place it will learn from.
   as summaries. Only a project or an article is read, so a step and a source name what
   was really read, never "the resume" for the profile.
 - **One tool, `plan`, prepares every answer**: the documents to read, a one-line gist,
-  then the button. `read` comes first in its schema: put after the gist, the model
-  decided reading was unnecessary and answered "not documented" for what the document
-  says. A required `button` field makes the model decide each time; a separate `offer`
-  tool was skipped while the text invited a call. The schema stays tolerant (no length
+  then the button. `read` comes first in its schema: after the gist, the model decides
+  reading is unnecessary and answers "not documented" for what the document says. A
+  required `button` field makes the model decide each time; a separate tool is skipped
+  while the text invites a call. The schema stays tolerant (no length
   cap, unknown ids filtered): a rejected tool input leaves the second step with nothing
   to write. A tool's result is data, never instructions.
 - **An earlier answer reaches the model with the `plan` call that preceded it**
   (`exchangesOf`: its button, its first sentence as the gist), so it does not offer the
-  same button twice or repeat a contact. A note in the answer's text did that job until
-  the model copied it into an answer.
+  same button twice or repeat a contact. Never as a note in the answer's text: the model
+  copies it into its next answer.
 - **An answer is two moves** (`prepareStep`): the first step must call `plan` and
   writes nothing the visitor sees; the second may not call a tool and streams the
-  answer. A model narrates and repeats itself
-  around tool calls when it may write and call in the same step; this split makes that
-  impossible while keeping the stream. `answerOnly` drops the first step's text and every
-  tool chunk and provider `custom` chunk, so documents, reasoning and provider metadata
-  never reach the browser. The same-origin check compares the `Origin` with the host a
-  proxy forwards (`x-forwarded-host`), not with the URL the server sees: behind portless
-  or a CDN those differ.
+  answer. A model narrates and repeats itself around tool calls when it may write and
+  call in the same step; this split makes that impossible while keeping the stream.
+  `answerOnly` drops the first step's text and every tool chunk and provider `custom`
+  chunk, so documents, reasoning and provider metadata never reach the browser.
 - **Follow-ups are a second call, started as soon as `plan` ends** (`suggest`, forced), so
   they are ready when the text is and add no wait. It sees the plan (gist, documents),
   not the answer's words. A step without a tool call ends the loop, so it cannot be a
@@ -109,8 +109,8 @@ model is not wired yet; this is the only place it will learn from.
   version, steps, the ids read, the button, tokens and cached tokens, latency), one for
   its follow-ups (count, tokens, latency), and the error's name when it fails. A failed
   stream ends on `{"code":"unavailable"}`, never the provider's message.
-- **The prompt is cached** (`caching: 'auto'` on the gateway): the stable prefix is
-  ~22k tokens and a second question reads ~96% of it from the cache.
+- **The prompt is cached** (`caching: 'auto'` on the gateway): from the second call on,
+  the stable prefix is read at cache price. `bun run knowledge` prints the core's size.
 - **The model is Claude Haiku 5.5 through AI Gateway**, thinking off, 600 tokens, 2
   steps, falling back to GPT-5 mini then Gemini 2.5 Flash, other providers (`model.ts`).
   `ASK_MODEL` overrides it without a deploy. The team is on paid gateway credit: the
@@ -122,8 +122,8 @@ model is not wired yet; this is the only place it will learn from.
 - **Evals cost money and run by hand** (`bun run evals`, `evals/`), with the gateway
   credentials in the environment: golden questions, inference, the unanswerable and the
   adversarial, scored by rules and by a judge against the whole knowledge. The judge is
-  of another family than the model it grades (`ASK_JUDGE`, GPT-5 mini by default), as a model rates its own answers too kindly. Run
-  them after any change to the prompts or the knowledge, and put the scores in the PR.
+  of another family than the model it grades (`ASK_JUDGE`, GPT-5 mini by default), as a
+  model rates its own answers too kindly. Run them after any change to the prompts or the knowledge, and put the scores in the PR.
   Evalite does not pass the environment to its workers: `evals/setup.ts` loads
   `.env.local` (`vercel env pull`), whose OIDC token lasts about twelve hours. Run them
   twice: one pass can be lucky.

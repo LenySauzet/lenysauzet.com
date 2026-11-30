@@ -100,7 +100,6 @@ function AskBar({ className }: { className?: string }) {
       if (root.current?.contains(event.target as Node)) return;
       setOpen(false);
       const focused = document.activeElement;
-      // A press that starts a drag (a link, an image) does not move the focus out of the bar.
       if (focused instanceof HTMLElement && root.current?.contains(focused)) focused.blur();
     };
     window.addEventListener('pointerdown', close);

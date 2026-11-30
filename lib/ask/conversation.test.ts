@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { failureFrom, followUpsOf, isBusy, isThinking, isWritten, labelOf, remediesOf, turnsOf, wordsOf, type Message } from './conversation';
+import { failureFrom, followUpsOf, isBusy, isThinking, isWritten, labelOf, remediesOf, turnsOf, type Message } from './conversation';
 
 const user = (id: string, text = 'Hi'): Message => ({ id, role: 'user', parts: [{ type: 'text', text }] });
 const assistant = (id: string, text = ''): Message => ({
@@ -42,12 +42,6 @@ describe('isWritten', () => {
     expect(isWritten(writing)).toBe(false);
     expect(isWritten(written)).toBe(true);
     expect(isWritten(assistant('a'))).toBe(false);
-  });
-});
-
-describe('wordsOf', () => {
-  it('splits words with their spaces, so joining them gives the text back', () => {
-    expect(wordsOf('one two  three').join('')).toBe('one two  three');
   });
 });
 

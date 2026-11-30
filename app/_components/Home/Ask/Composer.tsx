@@ -95,7 +95,6 @@ export function Composer({
     const line = mirror.current;
     if (!textarea || !line) return;
     const single = room - SIDE_PADDING - ACTIONS_ROOM;
-    // Layout rounds to fractions of a pixel: stack half a pixel early rather than let the text wrap.
     const overflows = draft.includes('\n') || (room > 0 && line.getBoundingClientRect().width > single - EDGE);
     setStacked(overflows);
     if (overflows !== stacked) return;

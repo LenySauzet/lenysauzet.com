@@ -39,7 +39,7 @@ export function knowledgeOf({ profile, stories, faq, blog }: Corpus) {
   ].join('\n');
 }
 
-export interface InstructionsInput {
+interface InstructionsInput {
   corpus: Corpus;
   locale: keyof typeof LANGUAGES;
   today: string;

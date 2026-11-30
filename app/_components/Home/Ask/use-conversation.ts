@@ -7,7 +7,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { failureFrom, isBusy, textOf, type Message, type Notice, type Step } from '@/lib/ask/conversation';
 
-export const ASK_API = '/api/ask';
+const ASK_API = '/api/ask';
 export const SENT_MESSAGES = 10;
 
 export const requestBody = (messages: Message[], locale: string, body?: object) => ({

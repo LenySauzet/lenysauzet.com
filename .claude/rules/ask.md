@@ -9,7 +9,7 @@ paths:
 # Ask
 
 The assistant on the home page: a capsule at the foot of the screen that opens into a
-glass bar, then into a conversation. Answers are scripted for now.
+glass bar, then into a conversation.
 
 ## Shape
 
@@ -20,8 +20,8 @@ glass bar, then into a conversation. Answers are scripted for now.
   empty message. A refusal arrives as the response body, `{ "code": … }`, which
   `failureFrom` reads; anything else is `unavailable`. Tests feed it real SDK chunks
   through a fake transport (`test/ask.ts`), and `Ask` through a stubbed `fetch`.
-  Beside them it gives `step`, `failure` and `stop` (`useChat`'s, keeping what was
-  written). A `step` is a key (`Step`), never text: the server's transient `data-status`
+  Beside them it gives `step`, `notices`, `answered`, and `send`, `retry`, `stop`
+  (`useChat`'s, keeping what was written) and `reset`. A `step` is a key (`Step`), never text: the server's transient `data-status`
   part names it and `Ask.steps` words it in the visitor's language, shown and announced
   instead of "Thinking…" until the first words.
 - **Stop is the send button while an answer is on its way**: it ignores the second click
@@ -54,25 +54,29 @@ glass bar, then into a conversation. Answers are scripted for now.
   A link is one unbreakable inline run (`whitespace-nowrap`, not `inline-flex`, which lets
   the following period wrap alone), uncoloured, brightening on hover.
 - **A finished answer sweeps the rim once** (`Sweep`), in the same white glare as the
-  cursor's shine, bottom left to top right, keyed by
-  `answered`, which counts answers that end with text; not under reduced motion.
+  cursor's shine, bottom left to top right, keyed by `answered`, which counts answers
+  that end with text; not under reduced motion.
 - **An answer is done when its text is** (`isWritten`, the text part's `done` state), not
   when the stream closes. The follow-ups list under the latest answer only, quiet text
   behind an arrow, and leave with it when the next question is sent.
-- **The thinking label becomes the answer's header** (`Thought`): "Thought for 2 s · 2 sources",
-  the time until writing starts, folding the sources open: they rise in one after the
-  other, and closing reverses them (the last one leaves first, sinking, the height
-  folding with them), on the same ease: quick to start, soft to land, both ways. Opening it releases the log from the bottom, or the
-  log would carry it away;
-  just "Thought for 1 s" when nothing was read. The row under the answer holds actions
-  only (copy, regenerate), so more can join it.
-- **A stacked field scrolls above its buttons**: its bottom padding is the buttons' row, and a
-  mask fades the text into that gap and into the top padding, so a long text scrolls under
-  soft edges instead of under the buttons. Text that fits never reaches either fade.
-- **The framed field's radius is a number** (half the bar, then 20px stacked): `rounded-full`
-  is an infinite radius, which a transition holds as a capsule then snaps at the end.
-- **The field measures itself** to decide when to stack, in fractional pixels and without trailing spaces (which hang past the edge without wrapping): the bar's width is not the
-  textarea's once the frame's margins apply, and the text then wrapped before the field grew.
+- **The thinking label becomes the answer's header** (`Thought`): "Thought for 2 s · 2
+  sources", the time until writing starts, folding the sources open, or just "Thought for
+  1 s" when nothing was read. The sources rise in one after the other; closing reverses
+  them (the last leaves first, sinking, the height folding with them), on the same ease:
+  quick to start, soft to land. Opening it releases the log from the bottom, or the log
+  would carry it away as it unfolds. The row under the answer holds actions only (copy,
+  regenerate), so more can join it.
+- **A stacked field scrolls above its buttons**: its bottom padding is the buttons' row,
+  and a mask fades the text into that gap and into the top padding, so a long text
+  scrolls under soft edges instead of under the buttons. Text that fits never reaches
+  either fade.
+- **The framed field's radius is a number** (half the bar, then 20px stacked):
+  `rounded-full` is an infinite radius, which a transition holds as a capsule then snaps
+  at the end.
+- **The field measures itself** to decide when to stack: the textarea's own width (the
+  bar's is not once the frame's margins apply), in fractional pixels (integer widths
+  round the wrong way), without trailing spaces (they hang past the edge without
+  wrapping), and half a pixel early (`EDGE`), or the text wraps before the field grows.
 - **The topics are centred while they fit** (`justify-center-safe`) and start-aligned when
   they overflow, with a fade growing with what lies beyond each edge (`edgesOf`). A pill is two
   layers: its blur, never masked (Safari drops a backdrop filter under a mask, and a faded
@@ -90,6 +94,8 @@ glass bar, then into a conversation. Answers are scripted for now.
   opening replays the entrance, the placeholder written twice and the rim's shine
   sweeping with it, except on a phone after the first: there it reopens already
   written. Its effect cleans up after itself: Strict Mode mounts it twice.
+- **A press outside the bar closes it and blurs what it focused**: a press that starts a
+  drag (a link, an image) does not move the focus out of the bar by itself.
 - **Escape closes one layer**: the conversation first, keeping focus in the field, then
   the field. Closing from the keyboard gives the field back its focus; focusing it from
   outside reopens the conversation it left.
@@ -122,8 +128,7 @@ glass bar, then into a conversation. Answers are scripted for now.
   sent text back into the emptied field; what was typed before is kept only from the
   click that starts it.
 - **The bar is hidden in production** until it answers for real (`askEnabled`):
-  `ASK_ENABLED=true` shows it there, `false` hides it everywhere. Setting it before V1
-  ships the scripted replies, which answer every other question with the Tolk.ai one.
+  `ASK_ENABLED=true` shows it there, `false` hides it everywhere.
 - **`--fade` is registered with a `px` initial value**: a `rem` one is rejected, and an
   unregistered property does not interpolate, so the log's bottom fade snapped.
 - **No `mix-blend-mode` over the glass**: it isolates the panel and its backdrop blur

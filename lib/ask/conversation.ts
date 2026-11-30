@@ -63,8 +63,6 @@ export const isThinking = (messages: Message[], status: Status) => {
   return isBusy(status) && (!last || last.role === 'user' || !textOf(last));
 };
 
-export const wordsOf = (text: string) => text.split(/(?<=\s)/);
-
 export const isExternal = (source: Source) => /^https?:\/\//.test(source.url);
 
 export const labelOf = (source: Source) =>

@@ -162,7 +162,6 @@ export function Conversation({
             if (event.deltaY < 0) leave();
           }}
           onClick={(event) => {
-            // Pinned to the bottom, the log would carry a disclosure away as it unfolds.
             if (event.target instanceof Element && event.target.closest('[aria-expanded]')) leave();
           }}
           onTouchMove={leave}

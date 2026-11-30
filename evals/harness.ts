@@ -10,7 +10,7 @@ import { parseAskRequest } from '@/lib/assistant/request';
 import { knowledgeOf } from '@/lib/assistant/instructions';
 import { asDocument, libraryOf } from '@/lib/assistant/tools/read';
 
-export type Locale = 'en' | 'fr';
+type Locale = 'en' | 'fr';
 
 export interface Case {
   input: string;
