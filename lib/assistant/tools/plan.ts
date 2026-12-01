@@ -4,14 +4,38 @@ import { z } from 'zod';
 import { ACTIONS, type Message } from '@/lib/ask/protocol';
 
 import { asDocument, attribute, type Library } from '../knowledge/library';
+import { bindPunctuation } from '../typography';
+import { distinct } from './distinct';
 
 const DOCUMENT = /^(project|post):/;
 const MAX_READS = 4;
+export const MAX_CHOICES = 4;
 export const WRITE_NOW = 'Write your answer now.';
+export const ASKED = 'Your question shows with its choices under it.';
+const ASKED_ALREADY =
+  'You asked them which they meant just before, so do not ask again: answer the reading their reply points to, or the most likely one.';
 const AS_REMEMBERED =
   'What you just read is what you remember of your own work: write your answer now from it and from everything else you know, and when it does not say something, that is simply something you have not documented here.';
 
 export const documentsOf = (ids: string[]) => ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
+
+const askInput = z.object({
+  question: z.string().describe('One short question asking which they mean, in the language of theirs.'),
+  choices: z
+    .array(z.string())
+    .describe(
+      'Two to four short replies they could pick, one per kind of work your knowledge answers differently, in that language ("For the web", "For AI").'
+    ),
+});
+
+export type Ask = z.infer<typeof askInput>;
+
+const askOf = (ask: Ask | null): Ask | undefined => {
+  if (!ask) return undefined;
+  const question = bindPunctuation(ask.question.trim());
+  const choices = distinct(ask.choices, MAX_CHOICES);
+  return question && choices.length >= 2 ? { question, choices } : undefined;
+};
 
 export const planInput = z.object({
   read: z
@@ -20,6 +44,12 @@ export const planInput = z.object({
       'The projects ("project:…") and articles ("post:…") your answer is about or will name, up to four, including one named earlier in the conversation. Read them even when the summary seems enough: the details are only in the document, and it shows as a source. Empty when your answer names no project or article, and always empty for a question about you or your work as a whole (what you have built, what you do, what you build in your free time), which your answer on what you build covers; never the profile or the FAQ, which are complete.'
     ),
   gist: z.string().describe('One short sentence: what your answer will say.'),
+  ask: askInput
+    .nullable()
+    .catch(null)
+    .describe(
+      'Almost always null: you answer as your gist says, and one short answer covers readings that differ. Only when it cannot, because the question asks for one pick your knowledge answers differently for several kinds of work and names none of them: the question you ask instead of answering, with one choice per kind; you then read nothing and show no button. A question that names its kind of work, that a list or a summary answers, or that follows your own question back is answered.'
+    ),
   button: z
     .enum([...ACTIONS, 'none'])
     .describe(
@@ -28,6 +58,12 @@ export const planInput = z.object({
 });
 
 export type PlanInput = z.infer<typeof planInput>;
+
+export function decide({ ask, read, button }: PlanInput, mayAsk: boolean) {
+  const asking = askOf(ask);
+  if (asking && mayAsk) return { ask: asking, read: [], button: 'none' as const, askedAgain: false };
+  return { ask: undefined, read: documentsOf(read), button, askedAgain: asking !== undefined };
+}
 
 function readerOf(library: Library, writer: UIMessageStreamWriter<Message>) {
   const cited = new Set<string>();
@@ -49,19 +85,31 @@ function readerOf(library: Library, writer: UIMessageStreamWriter<Message>) {
   };
 }
 
-export function planTool(library: Library, writer: UIMessageStreamWriter<Message>) {
+interface PlanContext {
+  library: Library;
+  writer: UIMessageStreamWriter<Message>;
+  mayAsk: boolean;
+}
+
+export function planTool({ library, writer, mayAsk }: PlanContext) {
   const read = readerOf(library, writer);
   let shown = false;
   return tool({
-    description: 'Prepare your answer before writing it: what it will say, what to read, and which button to show.',
+    description:
+      'Prepare your answer before writing it: what to read, what it will say, whether to ask which one they mean instead, and which button to show.',
     inputSchema: planInput,
-    execute: async ({ read: ids, button }) => {
-      if (button !== 'none' && !shown) {
-        shown = true;
-        writer.write({ type: 'data-action', data: button });
+    execute: async (input) => {
+      const plan = decide(input, mayAsk);
+      if (plan.ask) {
+        writer.write({ type: 'data-choices', data: plan.ask.choices });
+        return ASKED;
       }
-      const documents = documentsOf(ids);
-      return documents.length ? `${read(documents)}\n\n${AS_REMEMBERED}` : WRITE_NOW;
+      if (plan.button !== 'none' && !shown) {
+        shown = true;
+        writer.write({ type: 'data-action', data: plan.button });
+      }
+      const answer = plan.read.length ? `${read(plan.read)}\n\n${AS_REMEMBERED}` : WRITE_NOW;
+      return plan.askedAgain ? `${ASKED_ALREADY}\n\n${answer}` : answer;
     },
   });
 }

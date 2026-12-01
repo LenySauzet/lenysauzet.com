@@ -128,6 +128,7 @@
     "copy": "Copier la réponse",
     "copied": "Copiée",
     "followUps": "Questions suggérées",
+    "choices": "Réponses possibles",
     "thought": "Réfléchi pendant {seconds} s",
     "sources": "Réfléchi pendant {seconds} s · {count, plural, one {# source} other {# sources}}",
     "regenerate": "Régénérer la réponse",

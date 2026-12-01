@@ -39,6 +39,10 @@ export const followUpsOf = (message: Message) =>
   message.parts.find((part): part is Extract<Part, { type: 'data-followUps' }> => part.type === 'data-followUps')
     ?.data ?? [];
 
+export const choicesOf = (message: Message) =>
+  message.parts.find((part): part is Extract<Part, { type: 'data-choices' }> => part.type === 'data-choices')
+    ?.data ?? [];
+
 export const isWritten = (message: Message) =>
   message.parts.some((part) => part.type === 'text' && part.state === 'done');
 

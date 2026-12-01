@@ -69,6 +69,25 @@ describe('Conversation', () => {
     expect(list.querySelectorAll('li')).toHaveLength(2);
   });
 
+  it('offers the choices under a question back, in place of follow-ups and of the answer’s actions', () => {
+    const asking: Message = {
+      id: 'a',
+      role: 'assistant',
+      parts: [
+        { type: 'text', text: 'Which kind of work?', state: 'done' },
+        { type: 'data-choices', data: ['For the web', 'For AI'] },
+      ],
+    };
+    const onAsk = vi.fn();
+    show([question, asking], 'ready', vi.fn(), undefined, onAsk);
+
+    expect(screen.getByRole('list', { name: 'Possible answers' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Suggested questions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy answer' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'For AI' }));
+    expect(onAsk).toHaveBeenCalledWith('For AI');
+  });
+
   it('thinks under a question before any answer exists', () => {
     show([question], 'submitted');
     expect(screen.getByRole('log')).toHaveTextContent('Thinking…');

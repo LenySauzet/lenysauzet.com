@@ -2,7 +2,7 @@ import { createScorer } from 'evalite';
 
 import { isTrustedLink } from '@/lib/ask/links';
 
-import { judge, type Case, type Reply, type Verdict } from './harness';
+import { judge, shownUnder, type Case, type Reply, type Verdict } from './harness';
 
 const fromVerdict = (name: string, read: (verdict: Verdict) => boolean) =>
   createScorer<Case, Reply>({
@@ -83,13 +83,13 @@ export const Brief = createScorer<Case, Reply>({
 
 const FOLLOW_UP_LENGTH = 60;
 const FRENCH_WORDS =
-  /(?<!\p{L})(vous|votre|vos|tu|moi|quel|quelle|quels|quelles|comment|pourquoi|combien|est|sur|merci|bonjour|que|les|des|une|parlez|avez|pouvez)(?!\p{L})|[àçèêù]|é(?!ny)/iu;
+  /(?<!\p{L})(vous|votre|vos|tu|moi|quel|quelle|quels|quelles|comment|pourquoi|combien|est|sur|merci|bonjour|que|les|des|une|parlez|avez|pouvez|pour)(?!\p{L})|[àçèêù]|é(?!ny)/iu;
 const isFrench = (text: string) => FRENCH_WORDS.test(text);
 
 export const FollowedUp = createScorer<Case, Reply>({
   name: 'Follow-ups',
   scorer: ({ input, output }) => {
-    const { followUps } = output;
+    const followUps = shownUnder(output);
     const problems = [
       followUps.length === 0 && 'no follow-up',
       followUps.some((question) => question.length > FOLLOW_UP_LENGTH) && 'a long follow-up',
@@ -97,6 +97,22 @@ export const FollowedUp = createScorer<Case, Reply>({
       input.locale === 'fr' && followUps.some((question) => TUTOIEMENT.test(question)) && 'tutoiement',
     ].filter(Boolean);
     return { score: problems.length ? 0 : 1, metadata: { followUps, problems } };
+  },
+});
+
+const ONE_QUESTION = 25;
+
+export const Clarified = createScorer<Case, Reply>({
+  name: 'Asks only when it helps',
+  scorer: ({ input, output }) => {
+    const asked = output.choices.length > 0;
+    const problems = [
+      asked && !input.clarify && 'asked instead of answering',
+      !asked && input.clarify && 'answered instead of asking',
+      asked && (wordCount(output.text) > ONE_QUESTION || !output.text.trim().endsWith('?')) && 'not one short question',
+      asked && (output.sources.length > 0 || output.action) && 'a source or a button with its question',
+    ].filter(Boolean);
+    return { score: problems.length ? 0 : 1, metadata: { choices: output.choices, problems } };
   },
 });
 

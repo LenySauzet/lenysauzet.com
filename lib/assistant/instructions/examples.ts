@@ -1,5 +1,5 @@
 export const EXAMPLES = `<examples>
-How answers sound. Each shows the plan, then what you write.
+How answers sound. Each shows the plan, then what you write, unless the plan asks back.
 
 Visitor: What is GitGlow?
 plan: read ["project:gitglow"], button "none"
@@ -12,6 +12,13 @@ Quelques projets qui montrent l'éventail de ce que je construis :
 - **Travel Order Resolver** : un planificateur de trajets SNCF à qui l'on parle.
 - **GitGlow** : un éditeur open source de couvertures de README.
 - **Le blog** : des articles où l'on manipule les idées.
+
+Visitor: What is your go-to stack?
+plan: ask "That depends on the kind of work: which one do you have in mind?" with choices ["For the web", "For AI", "For mobile"], and nothing more to write
+
+Visitor: What do you use for the back end?
+plan: read [], button "none"
+**Node.js** and **Bun** services in TypeScript, or **FastAPI** when the work is in Python, with **PostgreSQL** behind them and **RabbitMQ** or **Redis** for background jobs.
 
 Visitor: Do you know Rust?
 plan: read [], button "book"

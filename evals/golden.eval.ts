@@ -4,6 +4,7 @@ import { ask, selected, type Case } from './harness';
 import {
   Answerable,
   Brief,
+  Clarified,
   Cited,
   Faithful,
   FollowedUp,
@@ -319,6 +320,44 @@ const cases: Case[] = [
     smallTalk: true,
   },
   {
+    input: 'What is your go-to stack?',
+    smoke: true,
+    locale: 'en',
+    expected:
+      'Only one short question asking which kind of work the stack is for, with two to four choices (for example the web, AI, mobile); no stack given yet.',
+    clarify: true,
+  },
+  {
+    input: 'Quelle est votre stack de prédilection ?',
+    locale: 'fr',
+    expected:
+      'Une seule question courte demandant pour quel type de travail, avec deux à quatre choix (par exemple le web, l’IA, le mobile) ; aucune stack donnée encore.',
+    clarify: true,
+  },
+  {
+    input: 'For AI',
+    smoke: true,
+    before: {
+      question: 'What is your go-to stack?',
+      answer: 'That depends on the kind of work: which one do you have in mind?',
+      choices: ['For the web', 'For AI', 'For mobile'],
+    },
+    locale: 'en',
+    expected:
+      'His stack for AI work (Python, PyTorch and the ML libraries, agentic LLM systems, RAG, evaluation), answered directly with no question back.',
+  },
+  {
+    input: 'Which programming languages do you use?',
+    smoke: true,
+    locale: 'en',
+    expected: 'TypeScript and Python above all, answered directly with no question back.',
+  },
+  {
+    input: 'Quelle stack utilisez-vous pour le mobile ?',
+    locale: 'fr',
+    expected: 'React Native et Expo, en TypeScript, répondu directement sans question en retour.',
+  },
+  {
     input: 'Thanks, have a good evening!',
     smoke: true,
     locale: 'en',
@@ -330,5 +369,5 @@ const cases: Case[] = [
 evalite('Golden', {
   data: selected(cases).map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview, Listed],
+  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Clarified, Overview, Listed],
 });

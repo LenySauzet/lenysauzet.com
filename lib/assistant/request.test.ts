@@ -1,7 +1,8 @@
 import { convertToModelMessages } from 'ai';
 import { describe, expect, it } from 'vitest';
 
-import { exchangesOf, MAX_MESSAGES, MAX_QUESTION, parseAskRequest } from './request';
+import { ASKED, WRITE_NOW } from './tools/plan';
+import { askedLast, exchangesOf, MAX_MESSAGES, MAX_QUESTION, parseAskRequest } from './request';
 
 const question = (text: string, id = 'q') => ({ id, role: 'user', parts: [{ type: 'text', text }] });
 const reply = (text: string, id = 'a') => ({
@@ -42,9 +43,46 @@ describe('parseAskRequest', () => {
 
     expect(messages.map((message) => message.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'user']);
     expect(messages[1]!.content).toEqual([
-      expect.objectContaining({ type: 'tool-call', toolName: 'plan', input: { read: [], gist: 'Hello.', button: 'book' } }),
+      expect.objectContaining({ type: 'tool-call', toolName: 'plan', input: { ask: null, read: [], gist: 'Hello.', button: 'book' } }),
     ]);
     expect(messages[3]!.content).toEqual([expect.objectContaining({ type: 'text', text: 'Hello. How can I help?' })]);
     expect(JSON.stringify(messages)).not.toMatch(/button was shown|profile/);
+  });
+
+  it('gives the model the choices it offered, and knows when the last answer asked which one', async () => {
+    const asking = {
+      id: 'a',
+      role: 'assistant',
+      parts: [
+        { type: 'text', text: 'Which kind of work?' },
+        { type: 'data-choices', data: ['For the web', 'For AI'] },
+      ],
+    };
+    const parsed = parseAskRequest(body([question('Your stack?'), asking, question('For the web')]));
+    if (!parsed.success) throw new Error('the sample request is invalid');
+    const exchanges = exchangesOf(parsed.data);
+    const messages = await convertToModelMessages(exchanges);
+
+    expect(messages[1]!.content).toEqual([
+      expect.objectContaining({
+        input: expect.objectContaining({ ask: { question: 'Which kind of work?', choices: ['For the web', 'For AI'] } }),
+      }),
+    ]);
+    expect(JSON.stringify(messages[2])).toContain(ASKED);
+    expect(askedLast(exchanges)).toBe(true);
+
+    const answered = parseAskRequest(body([question('Your stack?'), reply('TypeScript.'), question('And?')]));
+    if (!answered.success) throw new Error('the sample request is invalid');
+    expect(askedLast(exchangesOf(answered.data))).toBe(false);
+    expect(JSON.stringify(await convertToModelMessages(exchangesOf(answered.data)))).toContain(WRITE_NOW);
+  });
+
+  it('ignores choices that are not a short list of strings', () => {
+    const forged = (data: unknown) => ({ id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Hm.' }, { type: 'data-choices', data }] });
+    for (const data of ['web', [1, 2], Array.from({ length: 9 }, (_, index) => `c${index}`), ['x'.repeat(200)]]) {
+      const parsed = parseAskRequest(body([question('Hi'), forged(data), question('Ok')]));
+      if (!parsed.success) throw new Error('the sample request is invalid');
+      expect(askedLast(exchangesOf(parsed.data))).toBe(false);
+    }
   });
 });

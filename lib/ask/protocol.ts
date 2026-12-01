@@ -10,7 +10,7 @@ export const FAILURES = ['disabled', 'rate-limited', 'unavailable', 'invalid'] a
 
 export type Failure = (typeof FAILURES)[number];
 
-export type AskData = { action: Action; status: Step; followUps: string[] };
+export type AskData = { action: Action; status: Step; choices: string[]; followUps: string[] };
 
 export type AskMetadata = { thought: number };
 

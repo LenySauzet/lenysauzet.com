@@ -4,16 +4,16 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { Streamdown } from 'streamdown';
 
-import { actionOf, followUpsOf, remediesOf, textOf } from '@/lib/ask/conversation';
+import { actionOf, choicesOf, followUpsOf, remediesOf, textOf } from '@/lib/ask/conversation';
 import type { Failure, Message } from '@/lib/ask/protocol';
 import { blurred, EASE_SNAP, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { Actions } from './Actions';
-import { FollowUps } from './FollowUps';
 import { MARKDOWN } from './markdown';
 import { Offer } from './Offer';
 import { Remedies } from './Remedies';
+import { Suggestions } from './Suggestions';
 import { Thought } from './Thought';
 
 const EXTRAS = { initial: { ...blurred(8), y: 4 }, animate: { ...sharp, y: 0 } };
@@ -32,7 +32,9 @@ export function Answer({ message, done, failure, stopped, onRetry, onAsk, onDisc
   const t = useTranslations('Ask');
   const still = useReducedMotion();
   const text = message ? textOf(message) : '';
-  const followUps = message ? followUpsOf(message) : [];
+  const choices = message ? choicesOf(message) : [];
+  const asking = choices.length > 0;
+  const suggestions = asking ? choices : message ? followUpsOf(message) : [];
 
   return (
     <div className="flex min-w-0 flex-col pt-0.5">
@@ -73,10 +75,16 @@ export function Answer({ message, done, failure, stopped, onRetry, onAsk, onDisc
               className="flex flex-col items-start gap-2.5 pt-3"
             >
               <Offer action={actionOf(message)} />
-              <Actions text={text} onRegenerate={onRetry} />
+              {!asking && <Actions text={text} onRegenerate={onRetry} />}
               <AnimatePresence>
-                {onAsk && followUps.length > 0 && (
-                  <FollowUps key="follow-ups" questions={followUps} onAsk={onAsk} className="pt-1" />
+                {onAsk && suggestions.length > 0 && (
+                  <Suggestions
+                    key="suggestions"
+                    label={t(asking ? 'choices' : 'followUps')}
+                    suggestions={suggestions}
+                    onAsk={onAsk}
+                    className={cn(!asking && 'pt-1')}
+                  />
                 )}
               </AnimatePresence>
             </motion.div>

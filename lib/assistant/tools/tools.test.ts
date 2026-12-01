@@ -5,7 +5,7 @@ import type { Message } from '@/lib/ask/protocol';
 import { sampleCorpus } from '@/test/ask';
 
 import { libraryOf } from '../knowledge/library';
-import { planTool } from './plan';
+import { ASKED, planTool, type Ask } from './plan';
 import { followUpsFrom } from './suggest';
 
 const recorder = () => {
@@ -18,10 +18,10 @@ const run = <I, O>(tool: { execute?: (input: I, options: never) => O }, input: I
 
 const library = libraryOf(sampleCorpus());
 
-const plan = (writer: UIMessageStreamWriter<Message>) => {
-  const tool = planTool(library, writer);
-  return (input: { read?: string[]; button?: 'book' | 'resume' | 'none' }) =>
-    run(tool, { gist: 'an answer', read: [], button: 'none', ...input }) as Promise<string>;
+const plan = (writer: UIMessageStreamWriter<Message>, mayAsk = true) => {
+  const tool = planTool({ library, writer, mayAsk });
+  return (input: { ask?: Ask | null; read?: string[]; button?: 'book' | 'resume' | 'none' }) =>
+    run(tool, { ask: null, gist: 'an answer', read: [], button: 'none', ...input }) as Promise<string>;
 };
 
 describe('plan', () => {
@@ -75,7 +75,40 @@ describe('the button', () => {
     await choose({ button: 'resume' });
     expect(write.mock.calls.map(([part]) => part)).toEqual([{ type: 'data-action', data: 'book' }]);
   });
+});
 
+describe('the choices', () => {
+  it('shows two to four distinct choices instead of reading or offering anything', async () => {
+    const { write, writer } = recorder();
+    const result = await plan(writer)({
+      ask: {
+        question: 'Which one?',
+        choices: ['Pour le web ?', 'pour le web ?', 'For AI', ' ', 'For mobile', 'For XR', 'For games'],
+      },
+      read: ['project:gitglow'],
+      button: 'book',
+    });
+    expect(result).toBe(ASKED);
+    expect(write.mock.calls.map(([part]) => part)).toEqual([
+      { type: 'data-choices', data: ['Pour le web\u202f?', 'For AI', 'For mobile', 'For XR'] },
+    ]);
+  });
+
+  it('answers when there is only one choice or no question, as if it did not ask', async () => {
+    const { write, writer } = recorder();
+    const result = await plan(writer)({ ask: { question: 'Which?', choices: ['For the web'] }, read: ['project:gitglow'] });
+    await plan(writer)({ ask: { question: ' ', choices: ['For the web', 'For AI'] } });
+    expect(result).toContain('<document id="project:gitglow"');
+    expect(write.mock.calls.map(([part]) => part.type)).not.toContain('data-choices');
+  });
+
+  it('never asks twice in a row: right after a question, it tells the model to answer and keeps the plan', async () => {
+    const { write, writer } = recorder();
+    const result = await plan(writer, false)({ ask: { question: 'Which?', choices: ['For the web', 'For AI'] }, button: 'book' });
+    expect(result).toMatch(/^You asked them which they meant just before, so do not ask again/);
+    expect(result).toMatch(/Write your answer now\.$/);
+    expect(write.mock.calls.map(([part]) => part)).toEqual([{ type: 'data-action', data: 'book' }]);
+  });
 });
 
 describe('followUpsFrom', () => {
