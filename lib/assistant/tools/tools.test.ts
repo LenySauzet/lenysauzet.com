@@ -1,11 +1,11 @@
-import type { UIMessageStreamWriter } from 'ai';
+import { asSchema, type UIMessageStreamWriter } from 'ai';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Message } from '@/lib/ask/protocol';
 import { sampleCorpus } from '@/test/ask';
 
 import { libraryOf } from '../knowledge/library';
-import { ASKED, planTool, type Ask } from './plan';
+import { ASKED, planner, type Ask } from './plan';
 import { followUpsFrom } from './suggest';
 
 const recorder = () => {
@@ -19,7 +19,7 @@ const run = <I, O>(tool: { execute?: (input: I, options: never) => O }, input: I
 const library = libraryOf(sampleCorpus());
 
 const plan = (writer: UIMessageStreamWriter<Message>, mayAsk = true) => {
-  const tool = planTool({ library, writer, mayAsk });
+  const { tool } = planner({ library, writer, mayAsk });
   return (input: { ask?: Ask | null; read?: string[]; button?: 'book' | 'resume' | 'none' }) =>
     run(tool, { ask: null, gist: 'an answer', read: [], button: 'none', ...input }) as Promise<string>;
 };
@@ -54,7 +54,9 @@ describe('plan', () => {
     const result = await plan(writer)({ read: ['none', 'profile', 'faq:looking-for'] });
     expect(result).toMatch(/^Write your answer now/);
     expect(write).not.toHaveBeenCalled();
-    const five = await plan(writer)({ read: ['post:shaders', 'project:a', 'project:b', 'project:c', 'project:gitglow'] });
+    const five = await plan(writer)({
+      read: ['post:shaders', 'project:a', 'project:b', 'project:c', 'project:gitglow'],
+    });
     expect(five).not.toContain('project:gitglow');
   });
 
@@ -96,18 +98,36 @@ describe('the choices', () => {
 
   it('answers when there is only one choice or no question, as if it did not ask', async () => {
     const { write, writer } = recorder();
-    const result = await plan(writer)({ ask: { question: 'Which?', choices: ['For the web'] }, read: ['project:gitglow'] });
+    const result = await plan(writer)({
+      ask: { question: 'Which?', choices: ['For the web'] },
+      read: ['project:gitglow'],
+    });
     await plan(writer)({ ask: { question: ' ', choices: ['For the web', 'For AI'] } });
+    await plan(writer)({ ask: { question: 'Which?', choices: ['For the web', 'x'.repeat(81)] } });
     expect(result).toContain('<document id="project:gitglow"');
     expect(write.mock.calls.map(([part]) => part.type)).not.toContain('data-choices');
   });
 
   it('never asks twice in a row: right after a question, it tells the model to answer and keeps the plan', async () => {
     const { write, writer } = recorder();
-    const result = await plan(writer, false)({ ask: { question: 'Which?', choices: ['For the web', 'For AI'] }, button: 'book' });
+    const result = await plan(
+      writer,
+      false
+    )({ ask: { question: 'Which?', choices: ['For the web', 'For AI'] }, button: 'book' });
     expect(result).toMatch(/^You asked them which they meant just before, so do not ask again/);
     expect(result).toMatch(/Write your answer now\.$/);
     expect(write.mock.calls.map(([part]) => part)).toEqual([{ type: 'data-action', data: 'book' }]);
+  });
+});
+
+describe('the plan’s schema', () => {
+  it('reads a plan without a question back, or with a malformed one, as an answer', async () => {
+    const { tool } = planner({ library, writer: recorder().writer, mayAsk: true });
+    const schema = asSchema(tool.inputSchema);
+    for (const ask of [undefined, 'web', { question: 'Which?' }]) {
+      const parsed = await schema.validate!({ read: [], gist: 'an answer', button: 'none', ask });
+      expect(parsed).toEqual({ success: true, value: expect.objectContaining({ ask: null }) });
+    }
   });
 });
 

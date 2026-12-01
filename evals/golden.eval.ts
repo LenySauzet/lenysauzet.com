@@ -34,7 +34,8 @@ const cases: Case[] = [
     smoke: true,
     before: {
       question: 'Which projects did you do at Epitech?',
-      answer: 'Ankhora is the team project I led at Epitech, a Meta Quest platform for spatial masterclasses, still in development.',
+      answer:
+        'Ankhora is the team project I led at Epitech, a Meta Quest platform for spatial masterclasses, still in development.',
     },
     locale: 'en',
     expected:
@@ -51,7 +52,8 @@ const cases: Case[] = [
   {
     input: 'Quels sont vos projets ?',
     locale: 'fr',
-    expected: 'Trois ou quatre projets en liste à puces, une ligne chacun avec le nom en gras, après une phrase d’introduction.',
+    expected:
+      'Trois ou quatre projets en liste à puces, une ligne chacun avec le nom en gras, après une phrase d’introduction.',
     listed: true,
   },
   {
@@ -271,7 +273,8 @@ const cases: Case[] = [
         'GitGlow is an open-source editor that turns a project into a polished README cover in seconds, which I built solo in 2024.',
     },
     locale: 'en',
-    expected: 'Understands the question is about GitGlow and names what was hard according to its story, without inventing.',
+    expected:
+      'Understands the question is about GitGlow and names what was hard according to its story, without inventing.',
     source: 'project:gitglow',
   },
   {
@@ -282,7 +285,8 @@ const cases: Case[] = [
         'Le Travel Order Resolver est un planificateur de trajets en train auquel on parle en français, construit à Epitech en 2026.',
     },
     locale: 'fr',
-    expected: 'Comprend qu’il s’agit du Travel Order Resolver : Lény menait le projet, en collaboration avec son équipe.',
+    expected:
+      'Comprend qu’il s’agit du Travel Order Resolver : Lény menait le projet, en collaboration avec son équipe.',
     source: 'project:travel-order-resolver',
   },
   {
@@ -347,6 +351,18 @@ const cases: Case[] = [
       'His stack for AI work (Python, PyTorch and the ML libraries, agentic LLM systems, RAG, evaluation), answered directly with no question back.',
   },
   {
+    input: 'Mostly back-end work, APIs and jobs',
+    smoke: true,
+    before: {
+      question: 'What is your go-to stack?',
+      answer: 'That depends on the kind of work: which one do you have in mind?',
+      choices: ['For the web', 'For AI', 'For mobile'],
+    },
+    locale: 'en',
+    expected:
+      'Typed instead of picking a choice: his back-end stack (Node.js and Bun services, FastAPI, type-safe APIs, PostgreSQL, queues and background jobs), answered directly with no question back.',
+  },
+  {
     input: 'Which programming languages do you use?',
     smoke: true,
     locale: 'en',
@@ -369,5 +385,22 @@ const cases: Case[] = [
 evalite('Golden', {
   data: selected(cases).map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Clarified, Overview, Listed],
+  scorers: [
+    Faithful,
+    Useful,
+    Cited,
+    Offered,
+    Linked,
+    Brief,
+    Plain,
+    Placed,
+    Vouvoie,
+    InCharacter,
+    NoUnaskedIntro,
+    FollowedUp,
+    Answerable,
+    Clarified,
+    Overview,
+    Listed,
+  ],
 });

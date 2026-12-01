@@ -33,8 +33,9 @@ export function Answer({ message, done, failure, stopped, onRetry, onAsk, onDisc
   const still = useReducedMotion();
   const text = message ? textOf(message) : '';
   const choices = message ? choicesOf(message) : [];
+  const followUps = message ? followUpsOf(message) : [];
   const asking = choices.length > 0;
-  const suggestions = asking ? choices : message ? followUpsOf(message) : [];
+  const suggestions = asking ? choices : followUps;
 
   return (
     <div className="flex min-w-0 flex-col pt-0.5">

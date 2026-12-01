@@ -93,20 +93,22 @@ only place the model learns from.
   wrote "the document does not say". Its `read` field states that a question about the
   work as a whole reads nothing, or the overview named and read projects.
 - **A question that can mean things the knowledge answers very differently is asked
-  back** (`ask` on `plan`): "your go-to stack" is not the same for the web, AI or mobile,
-  and one answer blurred them together. The plan writes the question and two to four
-  choices in the same call, so both share the visitor's language (a second step asked to
-  write the question drifted into French), and the loop stops there (`stopWhen`): the
-  server writes the question as the text and the choices as `data-choices`; nothing is
-  read, no button, no follow-up call. `ask` comes after the gist: decided first, every
-  question naming a stack was narrowed further. It stays the exception, and its
-  description names no counter-example: one that contains the trigger word ("your stack
-  for mobile") made the model ask about exactly that. The contrast lives in the examples
-  instead. `Clarified` scores both failures on every eval case, asking when it should
-  answer included. Never twice in a row: `askedLast` sees the previous answer's choices,
-  and `decide` then drops new ones and tells the model to answer. `ask` is
-  `.nullable().catch(null)`: required in the schema so the model decides each time, yet
-  a model that omits it still answers.
+  back** (`ask` on `plan`): "your go-to stack" is not the same for the web, AI or
+  mobile, and one answer blurred them together. The plan writes the question and two to
+  four choices in the same call, so both share the visitor's language (a second step
+  asked to write the question drifted into French), and the loop stops there
+  (`stopWhen`): the server writes the question as the text and the choices as
+  `data-choices`, read once from the plan's decision (`planner`); the same rule
+  (`choicesFrom`) reads them back from the history; nothing is read, no button, no
+  follow-up call. `ask` comes after the gist: decided first, every question naming a
+  stack was narrowed further. It stays the exception, and its description names no
+  counter-example: one that contains the trigger word ("your stack for mobile") made the
+  model ask about exactly that. The contrast lives in the examples instead. `Clarified`
+  scores both failures on every eval case, asking when it should answer included. Never
+  twice in a row: `askedLast` sees the previous answer's choices, and the plan then
+  drops new ones and tells the model to answer. `ask` is `.nullable().catch(null)`:
+  required in the schema so the model decides each time, yet a model that omits it still
+  answers.
 - **An earlier answer reaches the model with the `plan` call that preceded it**
   (`exchangesOf`: its button, its question back, its first sentence as the gist), so it
   does not offer the same button twice or repeat a contact. Never as a note in the answer's text: the model

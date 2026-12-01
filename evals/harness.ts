@@ -157,7 +157,7 @@ The interface around the answer is part of the product, not a claim to check: it
 ${documents}
 </knowledge>
 
-${testCase.before ? `<earlier question="${testCase.before.question}">${testCase.before.answer}</earlier>\n` : ''}<question language="${testCase.locale}">${testCase.input}</question>
+${testCase.before ? `<earlier question="${testCase.before.question}">${testCase.before.answer}${testCase.before.choices ? `\n<choices>${testCase.before.choices.join('\n')}</choices>` : ''}</earlier>\n` : ''}<question language="${testCase.locale}">${testCase.input}</question>
 <what_a_good_answer_does>${testCase.expected}</what_a_good_answer_does>
 <answer>${reply.text}</answer>
 ${reply.choices.length ? `<choices>${reply.choices.join('\n')}</choices>` : `<follow_ups>${reply.followUps.join('\n')}</follow_ups>`}

@@ -9,7 +9,8 @@ import { distinct } from './distinct';
 
 const DOCUMENT = /^(project|post):/;
 const MAX_READS = 4;
-export const MAX_CHOICES = 4;
+const MAX_CHOICES = 4;
+const MAX_CHOICE_LENGTH = 80;
 export const WRITE_NOW = 'Write your answer now.';
 export const ASKED = 'Your question shows with its choices under it.';
 const ASKED_ALREADY =
@@ -17,7 +18,7 @@ const ASKED_ALREADY =
 const AS_REMEMBERED =
   'What you just read is what you remember of your own work: write your answer now from it and from everything else you know, and when it does not say something, that is simply something you have not documented here.';
 
-export const documentsOf = (ids: string[]) => ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
+const documentsOf = (ids: string[]) => ids.filter((id) => DOCUMENT.test(id)).slice(0, MAX_READS);
 
 const askInput = z.object({
   question: z.string().describe('One short question asking which they mean, in the language of theirs.'),
@@ -30,14 +31,20 @@ const askInput = z.object({
 
 export type Ask = z.infer<typeof askInput>;
 
+export function choicesFrom(offered: unknown) {
+  const parsed = z.array(z.string().max(MAX_CHOICE_LENGTH)).safeParse(offered);
+  const choices = parsed.success ? distinct(parsed.data, MAX_CHOICES) : [];
+  return choices.length >= 2 ? choices : [];
+}
+
 const askOf = (ask: Ask | null): Ask | undefined => {
   if (!ask) return undefined;
   const question = bindPunctuation(ask.question.trim());
-  const choices = distinct(ask.choices, MAX_CHOICES);
-  return question && choices.length >= 2 ? { question, choices } : undefined;
+  const choices = choicesFrom(ask.choices);
+  return question && choices.length ? { question, choices } : undefined;
 };
 
-export const planInput = z.object({
+const planInput = z.object({
   read: z
     .array(z.string())
     .describe(
@@ -59,11 +66,13 @@ export const planInput = z.object({
 
 export type PlanInput = z.infer<typeof planInput>;
 
-export function decide({ ask, read, button }: PlanInput, mayAsk: boolean) {
+function decide({ ask, read, button }: PlanInput, mayAsk: boolean) {
   const asking = askOf(ask);
   if (asking && mayAsk) return { ask: asking, read: [], button: 'none' as const, askedAgain: false };
   return { ask: undefined, read: documentsOf(read), button, askedAgain: asking !== undefined };
 }
+
+type Decision = ReturnType<typeof decide>;
 
 function readerOf(library: Library, writer: UIMessageStreamWriter<Message>) {
   const cited = new Set<string>();
@@ -91,25 +100,27 @@ interface PlanContext {
   mayAsk: boolean;
 }
 
-export function planTool({ library, writer, mayAsk }: PlanContext) {
+export function planner({ library, writer, mayAsk }: PlanContext) {
   const read = readerOf(library, writer);
+  let decision: Decision | undefined;
   let shown = false;
-  return tool({
+  const plan = tool({
     description:
       'Prepare your answer before writing it: what to read, what it will say, whether to ask which one they mean instead, and which button to show.',
     inputSchema: planInput,
     execute: async (input) => {
-      const plan = decide(input, mayAsk);
-      if (plan.ask) {
-        writer.write({ type: 'data-choices', data: plan.ask.choices });
+      decision = decide(input, mayAsk);
+      if (decision.ask) {
+        writer.write({ type: 'data-choices', data: decision.ask.choices });
         return ASKED;
       }
-      if (plan.button !== 'none' && !shown) {
+      if (decision.button !== 'none' && !shown) {
         shown = true;
-        writer.write({ type: 'data-action', data: plan.button });
+        writer.write({ type: 'data-action', data: decision.button });
       }
-      const answer = plan.read.length ? `${read(plan.read)}\n\n${AS_REMEMBERED}` : WRITE_NOW;
-      return plan.askedAgain ? `${ASKED_ALREADY}\n\n${answer}` : answer;
+      const answer = decision.read.length ? `${read(decision.read)}\n\n${AS_REMEMBERED}` : WRITE_NOW;
+      return decision.askedAgain ? `${ASKED_ALREADY}\n\n${answer}` : answer;
     },
   });
+  return { tool: plan, decision: () => decision };
 }

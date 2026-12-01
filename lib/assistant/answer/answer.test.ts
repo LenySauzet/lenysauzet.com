@@ -55,7 +55,13 @@ const suggested = (questions: string[]) => async () => ({
 type Generate = NonNullable<ConstructorParameters<typeof MockLanguageModelV4>[0]>['doGenerate'];
 
 const scripted = (
-  doGenerate: Generate = suggested(['Which stack?', 'are you available?', 'Which stack?', 'What was hard?', 'Why Paris?']),
+  doGenerate: Generate = suggested([
+    'Which stack?',
+    'are you available?',
+    'Which stack?',
+    'What was hard?',
+    'Why Paris?',
+  ]),
   script: StreamPart[][] = steps
 ) => {
   let call = 0;
@@ -208,7 +214,11 @@ describe('answer', () => {
   it('writes the answer even when the model calls suggest beside plan', async () => {
     let call = 0;
     const parallel = [
-      [toolCall('1', 'plan', { gist: 'available now', read: [], button: 'none' }), toolCall('3', 'suggest', { questions: ['Why?'] }), finish('tool-calls')],
+      [
+        toolCall('1', 'plan', { gist: 'available now', read: [], button: 'none' }),
+        toolCall('3', 'suggest', { questions: ['Why?'] }),
+        finish('tool-calls'),
+      ],
       steps[1]!,
     ];
     const model = new MockLanguageModelV4({
@@ -231,7 +241,14 @@ describe('answer', () => {
     const entries = log.mock.calls.map(([entry]) => entry);
     expect(entries).toHaveLength(2);
     expect(entries).toContainEqual(
-      expect.objectContaining({ event: 'ask', locale: 'fr', steps: 2, read: ['project:gitglow'], button: 'book', inputTokens: 1800 })
+      expect.objectContaining({
+        event: 'ask',
+        locale: 'fr',
+        steps: 2,
+        read: ['project:gitglow'],
+        button: 'book',
+        inputTokens: 1800,
+      })
     );
     expect(entries).toContainEqual(expect.objectContaining({ event: 'ask-follow-ups', count: 3, inputTokens: 900 }));
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/available|stack/i);
@@ -264,7 +281,9 @@ describe('answer', () => {
     expect(actionOf(message)).toBeUndefined();
     expect(model.doStreamCalls).toHaveLength(1);
     expect(model.doGenerateCalls).toHaveLength(0);
-    expect(log).toHaveBeenCalledWith(expect.objectContaining({ event: 'ask', steps: 1, choices: 2, read: [], button: 'none' }));
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({ event: 'ask', steps: 1, choices: 2, read: [], button: 'none' })
+    );
   });
 
   it('answers right after asking, even when the model would ask again, and suggests follow-ups', async () => {

@@ -43,7 +43,11 @@ describe('parseAskRequest', () => {
 
     expect(messages.map((message) => message.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'user']);
     expect(messages[1]!.content).toEqual([
-      expect.objectContaining({ type: 'tool-call', toolName: 'plan', input: { ask: null, read: [], gist: 'Hello.', button: 'book' } }),
+      expect.objectContaining({
+        type: 'tool-call',
+        toolName: 'plan',
+        input: { ask: null, read: [], gist: 'Hello.', button: 'book' },
+      }),
     ]);
     expect(messages[3]!.content).toEqual([expect.objectContaining({ type: 'text', text: 'Hello. How can I help?' })]);
     expect(JSON.stringify(messages)).not.toMatch(/button was shown|profile/);
@@ -65,7 +69,9 @@ describe('parseAskRequest', () => {
 
     expect(messages[1]!.content).toEqual([
       expect.objectContaining({
-        input: expect.objectContaining({ ask: { question: 'Which kind of work?', choices: ['For the web', 'For AI'] } }),
+        input: expect.objectContaining({
+          ask: { question: 'Which kind of work?', choices: ['For the web', 'For AI'] },
+        }),
       }),
     ]);
     expect(JSON.stringify(messages[2])).toContain(ASKED);
@@ -77,9 +83,16 @@ describe('parseAskRequest', () => {
     expect(JSON.stringify(await convertToModelMessages(exchangesOf(answered.data)))).toContain(WRITE_NOW);
   });
 
-  it('ignores choices that are not a short list of strings', () => {
-    const forged = (data: unknown) => ({ id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Hm.' }, { type: 'data-choices', data }] });
-    for (const data of ['web', [1, 2], Array.from({ length: 9 }, (_, index) => `c${index}`), ['x'.repeat(200)]]) {
+  it('reads the choices sent back by the rule the plan applies, and ignores what fails it', () => {
+    const forged = (data: unknown) => ({
+      id: 'a',
+      role: 'assistant',
+      parts: [
+        { type: 'text', text: 'Hm.' },
+        { type: 'data-choices', data },
+      ],
+    });
+    for (const data of ['web', [1, 2], ['Only one'], ['For the web', 'x'.repeat(200)]]) {
       const parsed = parseAskRequest(body([question('Hi'), forged(data), question('Ok')]));
       if (!parsed.success) throw new Error('the sample request is invalid');
       expect(askedLast(exchangesOf(parsed.data))).toBe(false);

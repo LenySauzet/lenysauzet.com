@@ -60,7 +60,13 @@ describe('Conversation', () => {
     });
     const later: Message = { id: 'q2', role: 'user', parts: [{ type: 'text', text: 'Which stack?' }] };
     const onAsk = vi.fn();
-    show([question, reply('a', ['Old one?']), later, reply('b', ['Which stack?', 'What was hard?'])], 'streaming', vi.fn(), undefined, onAsk);
+    show(
+      [question, reply('a', ['Old one?']), later, reply('b', ['Which stack?', 'What was hard?'])],
+      'streaming',
+      vi.fn(),
+      undefined,
+      onAsk
+    );
 
     const list = screen.getByRole('list', { name: 'Suggested questions' });
     expect(screen.queryByRole('button', { name: 'Old one?' })).toBeNull();
@@ -76,6 +82,7 @@ describe('Conversation', () => {
       parts: [
         { type: 'text', text: 'Which kind of work?', state: 'done' },
         { type: 'data-choices', data: ['For the web', 'For AI'] },
+        { type: 'data-followUps', data: ['What was hard?'] },
       ],
     };
     const onAsk = vi.fn();
@@ -96,7 +103,9 @@ describe('Conversation', () => {
   it('tells the visitor it is an AI assistant that can be wrong, and that nothing is kept', () => {
     show([question], 'submitted');
     expect(screen.getByText('AI assistant · knows my work')).toBeInTheDocument();
-    expect(screen.getByText(/AI version.*It can be wrong, and this site keeps none of your conversations\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(/AI version.*It can be wrong, and this site keeps none of your conversations\./)
+    ).toBeInTheDocument();
   });
 
   it('names the step it is on instead of thinking', () => {
