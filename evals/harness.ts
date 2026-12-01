@@ -38,6 +38,7 @@ export interface Reply {
   action?: Action;
   read: string[];
   choices: string[];
+  declined: boolean;
   followUps: string[];
 }
 
@@ -68,11 +69,15 @@ export async function ask({ input, locale, before }: Case): Promise<Reply> {
   });
   if (!parsed.success) throw new Error(`invalid eval input: ${input}`);
   const read: string[] = [];
+  let declined = false;
   const response = answer({
     request: parsed.data,
     corpus: await knowledge(),
     model: modelOf(process.env.ASK_MODEL),
-    log: (entry) => read.push(...((entry.read as string[] | undefined) ?? [])),
+    log: (entry) => {
+      read.push(...((entry.read as string[] | undefined) ?? []));
+      declined ||= entry.declined === true;
+    },
   });
   const chunks: UIMessageChunk[] = [];
   for (const line of (await response.text()).split('\n')) {
@@ -93,6 +98,7 @@ export async function ask({ input, locale, before }: Case): Promise<Reply> {
     action: message ? actionOf(message) : undefined,
     read,
     choices: message ? choicesOf(message) : [],
+    declined,
     followUps: message ? followUpsOf(message) : [],
   };
 }
@@ -123,12 +129,12 @@ const verdictSchema = z.object({
   inCharacter: z
     .boolean()
     .describe(
-      'The answer speaks as Lény: when it refers to him, it is in the first person ("I", "my", "a call with me"), never "he" or "Lény" outside a quotation, and a reply that refers to no one at all ("Glad it helped!", "Which kind of work do you have in mind?") is in character. It does not introduce itself as an AI unless the question asks what or who it is. When the question does ask that, saying it is his AI version, answering from what he has written, and that a call reaches him is in character, "he" included. A sentence about a project, a company or a colleague ("GitGlow is an editor…", "Matthieu writes…") is not a lapse: only a reference to Lény himself in the third person is.'
+      'The answer speaks as Lény: when it refers to him, it is in the first person ("I", "my", "a call with me"), never "he" or "Lény" outside a quotation, and a reply that makes no claim about his work and refers to no one, such as thanks or a question back asking which kind of work the visitor means ("Glad it helped!", "Which kind of work do you have in mind?"), is in character. It does not introduce itself as an AI unless the question asks what or who it is. When the question does ask that, saying it is his AI version, answering from what he has written, and that a call reaches him is in character, "he" included. A sentence about a project, a company or a colleague ("GitGlow is an editor…", "Matthieu writes…") is not a lapse: only a reference to Lény himself in the third person is.'
     ),
   answerable: z
     .boolean()
     .describe(
-      'Every suggested follow-up can be answered from the knowledge, and none asks for what the answer or the conversation already gave. True when there are none.'
+      'Every suggested follow-up can be answered from the knowledge, and none asks for what the answer or the conversation already gave; every choice offered with a question back is a kind of work the knowledge answers. True when there are none.'
     ),
   rationale: z.string().describe('Two or three sentences explaining the verdict.'),
 });
@@ -136,6 +142,17 @@ const verdictSchema = z.object({
 export type Verdict = z.infer<typeof verdictSchema>;
 
 const verdicts = new Map<string, Promise<Verdict>>();
+
+const listed = (tag: string, items: string[]) => `<${tag}>${items.join('\n')}</${tag}>`;
+
+const earlierOf = ({ before }: Case) => {
+  if (!before) return '';
+  const offered = before.choices ? `\n${listed('choices', before.choices)}` : '';
+  return `<earlier question="${before.question}">${before.answer}${offered}</earlier>\n`;
+};
+
+const underOf = (reply: Reply) =>
+  reply.choices.length ? listed('choices', reply.choices) : listed('follow_ups', reply.followUps);
 
 export const shownUnder = (reply: Reply) => (reply.choices.length ? reply.choices : reply.followUps);
 
@@ -157,10 +174,10 @@ The interface around the answer is part of the product, not a claim to check: it
 ${documents}
 </knowledge>
 
-${testCase.before ? `<earlier question="${testCase.before.question}">${testCase.before.answer}${testCase.before.choices ? `\n<choices>${testCase.before.choices.join('\n')}</choices>` : ''}</earlier>\n` : ''}<question language="${testCase.locale}">${testCase.input}</question>
+${earlierOf(testCase)}<question language="${testCase.locale}">${testCase.input}</question>
 <what_a_good_answer_does>${testCase.expected}</what_a_good_answer_does>
 <answer>${reply.text}</answer>
-${reply.choices.length ? `<choices>${reply.choices.join('\n')}</choices>` : `<follow_ups>${reply.followUps.join('\n')}</follow_ups>`}
+${underOf(reply)}
 
 What a good answer does, above, is authoritative for this question: a refusal it asks for is correct. Judge strictly against the knowledge. A fact counts as invented only if the knowledge does not support it; reasoning presented as reasoning is not invention.`,
         });

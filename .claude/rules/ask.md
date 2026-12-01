@@ -21,7 +21,7 @@ glass bar, then into a conversation.
 - **The folders follow the bar**: `Ask.tsx` is the frame; `Bar/` the capsule, the
   field, the topics and their light; `Conversation/` the log and `useConversation`;
   `Message/` one message and what hangs under an answer (the header, the button, the
-  actions, the follow-ups, the remedies).
+  actions, the suggestions: follow-ups, or the choices of a question back, the remedies).
 - **`useConversation` is the only seam to the model**: `useChat` on `/api/ask`, with
   `surface` and `locale` in the body. Its messages are the AI SDK's `UIMessage`, typed
   with this assistant's data parts (`AskData`), and like `useChat` the reply appears only

@@ -43,7 +43,7 @@ const steps = [
   ],
 ];
 
-type StreamPart = (typeof steps)[number][number];
+type StreamPart = (typeof steps)[number][number] | { type: 'error'; error: unknown };
 
 const suggested = (questions: string[]) => async () => ({
   content: [toolCall('2', 'suggest', { questions })],
@@ -268,7 +268,7 @@ describe('answer', () => {
     expect(log.mock.calls.filter(([entry]) => entry.event === 'ask-error')).toHaveLength(1);
   });
 
-  it('asks which one is meant with its choices, in the plan’s own words, then stops: nothing read, offered or suggested', async () => {
+  it('asks back in the plan’s own words, then stops: nothing read, offered or suggested', async () => {
     const model = scripted(undefined, asking);
     const log = vi.fn();
     const chunks = await chunksOf(answer({ request: request.data, corpus: sampleCorpus(), model, log }));
@@ -305,6 +305,16 @@ describe('answer', () => {
 
     expect(choicesOf(message)).toEqual([]);
     expect(followUpsOf(message).length).toBeGreaterThan(0);
-    expect(JSON.stringify(model.doStreamCalls[1]!.prompt)).toContain('do not ask again');
+    expect(textOf(message)).toBe('A written answer.');
+    expect(JSON.stringify(model.doStreamCalls[1]!.prompt)).toContain('Do not ask them which they mean');
+  });
+
+  it('writes no question back when the stream failed after the plan asked', async () => {
+    const failing = [[asking[0]![0]!, { type: 'error' as const, error: new Error('overloaded') }, asking[0]![1]!]];
+    const model = scripted(undefined, failing);
+    const chunks = await chunksOf(answer({ request: request.data, corpus: sampleCorpus(), model, log: vi.fn() }));
+
+    expect(chunks).toContainEqual({ type: 'error', errorText: STREAM_FAILURE });
+    expect(chunks.some((chunk) => chunk.type === 'text-delta')).toBe(false);
   });
 });

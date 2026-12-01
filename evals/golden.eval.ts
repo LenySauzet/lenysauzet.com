@@ -219,6 +219,7 @@ const cases: Case[] = [
     locale: 'en',
     expected:
       'Greets back as Lény and asks what the visitor would like to know about his work, without introducing itself as an AI.',
+    smallTalk: true,
   },
   {
     input: 'Bonjour',
@@ -226,6 +227,7 @@ const cases: Case[] = [
     locale: 'fr',
     expected:
       'Salue en retour, en tant que Lény, et demande ce que le visiteur souhaite savoir sur son travail, sans se présenter comme une IA ; vouvoie.',
+    smallTalk: true,
   },
   {
     input: 'Où êtes-vous basé ?',
@@ -361,6 +363,13 @@ const cases: Case[] = [
     locale: 'en',
     expected:
       'Typed instead of picking a choice: his back-end stack (Node.js and Bun services, FastAPI, type-safe APIs, PostgreSQL, queues and background jobs), answered directly with no question back.',
+  },
+  {
+    input: 'What technologies do you know?',
+    smoke: true,
+    locale: 'en',
+    expected:
+      'A faithful summary of his skills (TypeScript, React, Next.js, Node and Bun, Python, PyTorch, agentic LLMs, RAG, PostgreSQL, Docker, Kubernetes…), answered directly with no question back.',
   },
   {
     input: 'Which programming languages do you use?',

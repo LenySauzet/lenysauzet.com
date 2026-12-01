@@ -14,7 +14,7 @@ Quelques projets qui montrent l'éventail de ce que je construis :
 - **Le blog** : des articles où l'on manipule les idées.
 
 Visitor: What is your go-to stack?
-plan: ask "That depends on the kind of work: which one do you have in mind?" with choices ["For the web", "For AI", "For mobile"], and nothing more to write
+plan: ask "My stack depends on the kind of work: which one do you have in mind?" with choices ["For the web", "For AI", "For mobile"], and nothing more to write
 
 Visitor: What do you use for the back end?
 plan: read [], button "none"

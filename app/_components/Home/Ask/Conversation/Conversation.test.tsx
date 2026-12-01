@@ -95,6 +95,31 @@ describe('Conversation', () => {
     expect(onAsk).toHaveBeenCalledWith('For AI');
   });
 
+  const askingBack = (id: string, state: 'streaming' | 'done'): Message => ({
+    id,
+    role: 'assistant',
+    parts: [
+      { type: 'text', text: 'Which kind of work?', state },
+      { type: 'data-choices', data: ['For the web', 'For AI'] },
+    ],
+  });
+
+  it('offers no choice while the question back is still being written', () => {
+    show([question, askingBack('a', 'streaming')], 'streaming');
+    expect(screen.queryByRole('list', { name: 'Possible answers' })).toBeNull();
+  });
+
+  it('offers the choices under the latest answer only', () => {
+    const picked: Message = { id: 'q2', role: 'user', parts: [{ type: 'text', text: 'For AI' }] };
+    const answered: Message = {
+      id: 'b',
+      role: 'assistant',
+      parts: [{ type: 'text', text: 'Python, mostly.', state: 'done' }],
+    };
+    show([question, askingBack('a', 'done'), picked, answered], 'ready');
+    expect(screen.queryByRole('list', { name: 'Possible answers' })).toBeNull();
+  });
+
   it('thinks under a question before any answer exists', () => {
     show([question], 'submitted');
     expect(screen.getByRole('log')).toHaveTextContent('Thinking…');

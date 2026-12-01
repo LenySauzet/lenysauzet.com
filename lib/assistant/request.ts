@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { ACTIONS, type Action } from '@/lib/ask/protocol';
 
-import { ASKED, choicesFrom, WRITE_NOW, type PlanInput } from './tools/plan';
+import { choicesFrom, QUESTION_SHOWN, WRITE_NOW, type PlanInput } from './tools/plan';
 
 export const MAX_MESSAGES = 20;
 export const MAX_QUESTION = 500;
@@ -38,9 +38,7 @@ type Said = { type: 'text'; text: string };
 
 type Planned = { type: 'tool-plan'; toolCallId: string; state: 'output-available'; input: PlanInput; output: string };
 
-type Exchange =
-  | { role: 'user'; parts: [Said] }
-  | { role: 'assistant'; parts: [Planned, { type: 'step-start' }, Said] };
+type Exchange = { role: 'user'; parts: [Said] } | { role: 'assistant'; parts: [Planned, { type: 'step-start' }, Said] };
 
 const isAction = (value: unknown): value is Action => ACTIONS.includes(value as Action);
 
@@ -62,7 +60,7 @@ export const exchangesOf = (request: AskRequest): Exchange[] =>
       ask: choices.length ? { question: text, choices } : null,
       button: isAction(button) ? button : 'none',
     };
-    const output = choices.length ? ASKED : WRITE_NOW;
+    const output = choices.length ? QUESTION_SHOWN : WRITE_NOW;
     return [
       {
         role: 'assistant',

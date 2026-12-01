@@ -93,7 +93,9 @@ export const FollowedUp = createScorer<Case, Reply>({
     const problems = [
       followUps.length === 0 && 'no follow-up',
       followUps.some((question) => question.length > FOLLOW_UP_LENGTH) && 'a long follow-up',
-      followUps.some((question) => isFrench(question) !== isFrench(input.input)) && 'another language',
+      (output.choices.length
+        ? isFrench([output.text, ...output.choices].join(' ')) !== isFrench(input.input)
+        : followUps.some((question) => isFrench(question) !== isFrench(input.input))) && 'another language',
       input.locale === 'fr' && followUps.some((question) => TUTOIEMENT.test(question)) && 'tutoiement',
     ].filter(Boolean);
     return { score: problems.length ? 0 : 1, metadata: { followUps, problems } };
@@ -102,14 +104,19 @@ export const FollowedUp = createScorer<Case, Reply>({
 
 const ONE_QUESTION = 25;
 
+const asksInText = (text: string) => wordCount(text) <= ONE_QUESTION && text.trim().endsWith('?');
+
 export const Clarified = createScorer<Case, Reply>({
   name: 'Asks only when it helps',
   scorer: ({ input, output }) => {
     const asked = output.choices.length > 0;
+    const questions = output.text.split('?').length - 1;
     const problems = [
       asked && !input.clarify && 'asked instead of answering',
       !asked && input.clarify && 'answered instead of asking',
-      asked && (wordCount(output.text) > ONE_QUESTION || !output.text.trim().endsWith('?')) && 'not one short question',
+      output.declined && !input.clarify && 'tried to ask instead of answering',
+      !asked && !input.clarify && !input.smallTalk && asksInText(output.text) && 'asked in plain text',
+      asked && (wordCount(output.text) > ONE_QUESTION || questions !== 1) && 'not one short question',
       asked && (output.sources.length > 0 || output.action) && 'a source or a button with its question',
     ].filter(Boolean);
     return { score: problems.length ? 0 : 1, metadata: { choices: output.choices, problems } };

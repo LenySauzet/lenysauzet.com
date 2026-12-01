@@ -48,7 +48,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
       writer.write({ type: 'start' });
       const exchanges = exchangesOf(request);
       const messages = await convertToModelMessages(exchanges);
-      const planning = planner({ library, writer, mayAsk: !askedLast(exchanges) });
+      const planning = planner({ library, writer, askedLast: askedLast(exchanges) });
       const call = {
         model,
         instructions: buildInstructions({ corpus, locale, today: today ?? new Date().toISOString().slice(0, 10) }),
@@ -60,6 +60,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
       };
       const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? [exchange.parts[0].text] : []));
       let suggesting: ReturnType<typeof suggestFollowUps> | undefined;
+      let broken = false;
       const result = streamText({
         ...call,
         messages,
@@ -73,7 +74,10 @@ export function answer({ request, corpus, model, signal, today, log = console.in
           if (planning.decision()?.ask) return;
           suggesting = suggestFollowUps({ call, messages, planned: response.messages, asked, log });
         },
-        onError: ({ error }) => failed(error),
+        onError: ({ error }) => {
+          broken = true;
+          failed(error);
+        },
         onEnd: ({ steps, totalUsage, finishReason }) => {
           const plan = planning.decision();
           log({
@@ -85,6 +89,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
             read: plan?.read ?? [],
             button: plan?.button,
             choices: plan?.ask?.choices.length ?? 0,
+            declined: plan?.askDeclined ?? false,
             ...usageOf(totalUsage),
             finishReason,
             ms: Date.now() - started,
@@ -102,7 +107,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
         .pipeTo(new WritableStream({ write: (chunk) => writer.write(chunk) }));
 
       const asking = planning.decision()?.ask;
-      if (asking) {
+      if (asking && !broken) {
         writer.write({ type: 'text-start', id: 'question' });
         writer.write({ type: 'text-delta', id: 'question', delta: asking.question });
         writer.write({ type: 'text-end', id: 'question' });

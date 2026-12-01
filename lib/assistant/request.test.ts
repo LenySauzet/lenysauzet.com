@@ -1,7 +1,7 @@
 import { convertToModelMessages } from 'ai';
 import { describe, expect, it } from 'vitest';
 
-import { ASKED, WRITE_NOW } from './tools/plan';
+import { QUESTION_SHOWN, WRITE_NOW } from './tools/plan';
 import { askedLast, exchangesOf, MAX_MESSAGES, MAX_QUESTION, parseAskRequest } from './request';
 
 const question = (text: string, id = 'q') => ({ id, role: 'user', parts: [{ type: 'text', text }] });
@@ -74,7 +74,7 @@ describe('parseAskRequest', () => {
         }),
       }),
     ]);
-    expect(JSON.stringify(messages[2])).toContain(ASKED);
+    expect(JSON.stringify(messages[2])).toContain(QUESTION_SHOWN);
     expect(askedLast(exchanges)).toBe(true);
 
     const answered = parseAskRequest(body([question('Your stack?'), reply('TypeScript.'), question('And?')]));
