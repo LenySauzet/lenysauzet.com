@@ -1,10 +1,11 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
+import { checkBotId } from 'botid/server';
 
 import { askEnabled } from '@/lib/ask/enabled';
 import type { Failure } from '@/lib/ask/protocol';
 
-import { redisOf, type AskEnv } from './env';
+import { readEnv, redisOf, type AskEnv } from './env';
 
 const STATUS: Record<Failure, number> = { disabled: 503, 'rate-limited': 429, unavailable: 503, invalid: 400 };
 
@@ -13,13 +14,15 @@ export const refuse = (failure: Failure) =>
 
 type Limiter = (visitor: string) => Promise<boolean>;
 
-export function limiterOf(env: AskEnv): Limiter | undefined {
+type Budget = 'ask' | 'dictation';
+
+export function limiterOf(env: AskEnv, budget: Budget = 'ask'): Limiter | undefined {
   const credentials = redisOf(env);
   if (!credentials) return undefined;
   const redis = new Redis(credentials);
   const windows = [
-    new Ratelimit({ redis, prefix: 'ask:minute', limiter: Ratelimit.slidingWindow(10, '1 m') }),
-    new Ratelimit({ redis, prefix: 'ask:day', limiter: Ratelimit.slidingWindow(60, '1 d') }),
+    new Ratelimit({ redis, prefix: `${budget}:minute`, limiter: Ratelimit.slidingWindow(10, '1 m') }),
+    new Ratelimit({ redis, prefix: `${budget}:day`, limiter: Ratelimit.slidingWindow(60, '1 d') }),
   ];
   return async (visitor) => {
     const results = await Promise.all(windows.map((window) => window.limit(visitor)));
@@ -56,3 +59,9 @@ export async function failureOf(request: Request, { env, isBot, limiter }: Guard
   if (!limiter) return env.VERCEL_ENV === 'production' ? 'unavailable' : undefined;
   return (await limiter(visitorOf(request))) ? undefined : 'rate-limited';
 }
+
+export const askGuards = (budget: Budget, env: AskEnv = readEnv()): Guards => ({
+  env,
+  limiter: limiterOf(env, budget),
+  isBot: botCheckOf(env, checkBotId),
+});

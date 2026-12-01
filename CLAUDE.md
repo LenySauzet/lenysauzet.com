@@ -67,8 +67,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   Every component accepts and forwards `className`. Hugeicons only, `motion/react`
   only, tokens only.
 - Tests sit beside their file, run in jsdom with reduced motion on unless a test asks
-  otherwise (`test/media.ts`) and an `IntersectionObserver` a test drives
-  (`test/in-view.ts`), and every one was proved by breaking what it guards.
+  otherwise (`test/media.ts`), an `IntersectionObserver` a test drives (`test/in-view.ts`)
+  and a fake microphone (`test/recorder.ts`), and every one was proved by breaking what it
+  guards.
 
 | Path | What it owns |
 |---|---|
@@ -76,7 +77,7 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
 | `i18n/`, `messages/` | The languages, their sentences, and the paths between them |
 | `content/projects.ts`, `content/clients.ts` | The work and the logos; a client may be the employer |
 | `content/knowledge/`, `lib/assistant/knowledge/` | What the assistant knows: the profile, a story per project, the FAQ, the blog read from its feed, and the library of documents it reads; see `.claude/rules/assistant.md` |
-| `app/api/ask/`, `lib/assistant/`, `evals/` | How it answers: the guards, `instructions/` (the prompt), `tools/` (`plan`, `suggest`), `answer/` (the stream and the follow-ups), and its evals; same rule |
+| `app/api/ask/`, `lib/assistant/`, `evals/` | How it answers: the guards, `instructions/` (the prompt), `tools/` (`plan`, `suggest`), `answer/` (the stream and the follow-ups), `dictation/` (speech to a clean question), and its evals; same rule |
 | `lib/masonry.ts` | The showcase order, tiles into columns shortest first, and the lane contract the footer reads |
 | `lib/media/probe.ts` | An image's size and a 16px blur placeholder, read with sharp at build time |
 | `lib/media/cdn.ts` | A bare media path to its URL under `portfolio/` on the CDN |

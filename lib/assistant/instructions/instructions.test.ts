@@ -19,6 +19,10 @@ describe('buildInstructions', () => {
     expect(instructions).toContain('<profile id="profile">');
   });
 
+  it('keeps the dictation vocabulary out of the prompt', () => {
+    expect(build()).not.toMatch(/vocabulary/);
+  });
+
   it('leaves the stories and articles out, to be read on demand', () => {
     const instructions = build();
     expect(instructions).not.toContain('A README is judged by its cover.');

@@ -28,7 +28,7 @@ export function knowledgeOf({ profile, stories, faq, blog }: Corpus) {
   );
   return [
     '<knowledge>',
-    `<profile id="profile">\n${stringify(profile).trim()}\n</profile>`,
+    `<profile id="profile">\n${stringify({ ...profile, vocabulary: undefined }).trim()}\n</profile>`,
     `<projects>\n${projects.join('\n')}\n</projects>`,
     `<faq>\n${answers.join('\n')}\n</faq>`,
     `<articles>\n${articles.join('\n') || 'None published yet.'}\n</articles>`,

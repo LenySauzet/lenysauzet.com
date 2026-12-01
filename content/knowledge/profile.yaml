@@ -144,6 +144,9 @@ skills:
       - Claude Code, Cursor, Codex, CodeRabbit
       - MCP tooling and custom agents
 
+vocabulary:
+  - Genii
+
 interests:
   - Shipping my own products end to end, on whatever surface the problem needs (web, mobile, terminal, GPU, XR, on-device AI).
   - Writing deep dives on my blog, with interactive playgrounds that make a hard topic usable.

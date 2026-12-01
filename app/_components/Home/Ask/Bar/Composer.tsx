@@ -1,10 +1,11 @@
 'use client';
 
-import { ArrowUp02Icon, Mic02Icon, StopIcon } from '@hugeicons/core-free-icons';
+import { ArrowUp02Icon, Loading03Icon, Mic02Icon, MicOff01Icon, StopIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,12 +16,14 @@ import {
 } from 'react';
 
 import { focusRing } from '@/components/shared/styles';
+import { announce } from '@/hooks/use-island-store';
 import { EASE_SNAP } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 import { RESTING_OPACITY, Spelled, WrittenTwice } from '../Letters';
 import { SNAPPY } from '../motion';
 import { BAR, glassButton } from '../styles';
+import { Recording } from './Recording';
 import { useDictation } from './use-dictation';
 
 const FIELD_MAX = 200;
@@ -43,7 +46,7 @@ interface ComposerProps {
   inputRef: RefObject<HTMLTextAreaElement | null>;
   draft: string;
   onDraft: (draft: string) => void;
-  onSend: () => void;
+  onSend: (text: string) => void;
   onStop: () => void;
   busy: boolean;
   lit: boolean;
@@ -75,8 +78,23 @@ export function Composer({
   const [stacked, setStacked] = useState(false);
   const [height, setHeight] = useState(BAR);
   const [room, setRoom] = useState(0);
-  const spokenAfter = useRef('');
-  const dictation = useDictation((spoken) => onDraft(spokenAfter.current + spoken));
+  const dictation = useDictation({
+    onText: (text, ending) => {
+      const said = draft.trim() ? `${draft.trimEnd()} ${text}` : text;
+      if (ending === 'send' && !busy) onSend(said);
+      else onDraft(said);
+    },
+    onOutcome: (outcome) =>
+      announce(t(`dictation.${outcome}`), outcome === 'denied' ? { icon: MicOff01Icon } : undefined),
+  });
+  const recording = dictation.phase === 'recording' || dictation.phase === 'transcribing';
+  const opening = dictation.phase === 'opening';
+  const wasRecording = useRef(false);
+
+  useEffect(() => {
+    if (wasRecording.current && !recording) inputRef.current?.focus();
+    wasRecording.current = recording;
+  }, [recording, inputRef]);
   const typed = draft.trim().length > 0;
   const action = busy
     ? { type: 'button' as const, label: t('stop'), icon: StopIcon, size: 14 }
@@ -107,9 +125,8 @@ export function Composer({
   const [sent, setSent] = useState<{ key: number; text: string; stacked: boolean }>();
 
   const send = () => {
-    dictation.cancel();
     if (!busy && typed) setSent({ key: Date.now(), text: draft, stacked });
-    onSend();
+    onSend(draft);
   };
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -120,6 +137,11 @@ export function Composer({
   return (
     <form
       onSubmit={submit}
+      onKeyDown={(event) => {
+        if (!(recording || opening) || event.key !== 'Escape') return;
+        event.stopPropagation();
+        dictation.cancel();
+      }}
       className={cn(
         'relative shrink-0 transition-[margin,background-color,box-shadow,border-radius] duration-300',
         framed && 'mx-1.5 mb-1.5 bg-foreground/[0.04] ring-1 ring-foreground/10 ring-inset',
@@ -128,7 +150,7 @@ export function Composer({
       style={framed ? { borderRadius: stacked ? STACKED_RADIUS : BAR / 2 } : undefined}
     >
       <AnimatePresence>
-        {!draft && lit && (
+        {!draft && lit && !recording && (
           <motion.span
             key="placeholder"
             aria-hidden
@@ -155,15 +177,17 @@ export function Composer({
       >
         {draft.trimEnd()}
       </span>
-      <motion.div className="relative overflow-hidden" initial={false} animate={{ height }} transition={FIELD}>
+      <motion.div
+        className={cn('relative overflow-hidden', recording && 'invisible')}
+        initial={false}
+        animate={{ height: recording ? BAR : height }}
+        transition={FIELD}
+      >
         <textarea
           ref={inputRef}
           rows={1}
           value={draft}
-          onChange={(event) => {
-            dictation.cancel();
-            onDraft(event.target.value);
-          }}
+          onChange={(event) => onDraft(event.target.value)}
           onKeyDown={(event) => {
             const composing = event.nativeEvent.isComposing || event.nativeEvent.keyCode === COMPOSING;
             if (event.key !== 'Enter' || event.shiftKey || composing) return;
@@ -200,7 +224,20 @@ export function Composer({
         </AnimatePresence>
       </motion.div>
       <AnimatePresence>
-        {lit && (
+        {recording && (
+          <Recording
+            key="recording"
+            analyser={dictation.analyser}
+            transcribing={dictation.phase === 'transcribing'}
+            onCancel={dictation.cancel}
+            onInsert={dictation.insert}
+            onSend={dictation.send}
+            className="absolute inset-x-0 bottom-0"
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {lit && !recording && (
           <motion.span
             key="actions"
             className="absolute right-1.5 bottom-1.5 flex h-8 items-center"
@@ -212,20 +249,21 @@ export function Composer({
             {dictation.supported && (
               <button
                 type="button"
-                aria-label={dictation.listening ? t('stopDictating') : t('dictate')}
-                aria-pressed={dictation.listening}
-                title={dictation.listening ? t('stopDictating') : t('dictate')}
-                onClick={() => {
-                  if (!dictation.listening) spokenAfter.current = draft.trim() ? `${draft.trimEnd()} ` : '';
-                  dictation.toggle();
-                }}
+                aria-label={opening ? t('dictation.cancel') : t('dictate')}
+                aria-busy={opening}
+                title={opening ? t('dictation.cancel') : t('dictate')}
+                onClick={opening ? dictation.cancel : dictation.start}
                 className={cn(
-                  'grid size-8 cursor-pointer place-items-center rounded-full transition-[color,scale] duration-200 hover:scale-110 hover:text-foreground active:scale-95 motion-reduce:hover:scale-100',
-                  dictation.listening ? 'text-primary' : 'text-subtle-foreground/70',
+                  'grid size-8 cursor-pointer place-items-center rounded-full text-subtle-foreground/70 transition-[color,scale] duration-200 hover:scale-110 hover:text-foreground active:scale-95 motion-reduce:hover:scale-100',
                   focusRing
                 )}
               >
-                <HugeiconsIcon icon={Mic02Icon} size={18} strokeWidth={1.5} />
+                <HugeiconsIcon
+                  icon={opening ? Loading03Icon : Mic02Icon}
+                  size={18}
+                  strokeWidth={1.5}
+                  className={cn(opening && 'animate-spin motion-reduce:animate-none')}
+                />
               </button>
             )}
             <AnimatePresence initial={false}>

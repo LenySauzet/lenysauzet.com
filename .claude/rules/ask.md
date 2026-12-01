@@ -137,9 +137,23 @@ glass bar, then into a conversation.
 - **The placeholder keeps one span per letter at rest**, as while it writes itself:
   Safari does not kern across elements, so a single run at the end tightened the text
   and it jumped left.
-- **Dictation stops when the question is sent**, or its next result would write the
-  sent text back into the emptied field; what was typed before is kept only from the
-  click that starts it.
+- **Dictation records, then transcribes** (`useDictation`, `Recording`, `Waveform`): the
+  microphone button spins while the browser asks for access (a refusal is said in the
+  island), then the bar becomes cancel, a waveform drawn from the live signal (dots at
+  rest, bars scrolling left, faded at both ends), stop-and-insert and stop-and-send. The
+  audio goes to `/api/ask/transcribe` once stopped (60 s at most) and comes back cleaned
+  up, appended to what was typed, or sent at once. The stop button takes the focus while
+  recording, and the transcribing buttons are `aria-disabled`, never `disabled`: a
+  disabled button drops its focus, the bar loses it and folds. The field gets the focus
+  back after the row has gone, in an effect: a hidden textarea refuses it. Escape cancels,
+  while recording and while access is asked. A status line says "Listening", then
+  "Transcribing…", filled a task after it mounts so it is read. Only the first stop
+  counts; a dictated send while an answer streams lands in the field instead. A refusal
+  for rate is said as such, any other failure as one sentence.
+  Resizing a canvas clears it, and the bar's width eases on hover: the waveform repaints
+  in its `ResizeObserver`, before the frame is shown, or every frame of that ease flashed
+  blank.
+  Where `MediaRecorder` is missing, there is no microphone.
 - **The bar is hidden in production** until it answers for real (`askEnabled`):
   `ASK_ENABLED=true` shows it there, `false` hides it everywhere.
 - **`--fade` is registered with a `px` initial value**: a `rem` one is rejected, and an
