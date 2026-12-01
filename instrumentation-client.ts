@@ -1,3 +1,8 @@
 import { initBotId } from 'botid/client/core';
 
-initBotId({ protect: [{ path: '/api/ask', method: 'POST' }] });
+initBotId({
+  protect: [
+    { path: '/api/ask', method: 'POST' },
+    { path: '/api/ask/transcribe', method: 'POST' },
+  ],
+});

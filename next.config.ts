@@ -4,7 +4,10 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
-  outputFileTracingIncludes: { '/api/ask': ['./content/knowledge/**/*'] },
+  outputFileTracingIncludes: {
+    '/api/ask': ['./content/knowledge/**/*'],
+    '/api/ask/transcribe': ['./content/knowledge/**/*'],
+  },
   redirects: async () => [{ source: '/en/:path*', destination: '/:path*', permanent: true }],
   rewrites: async () => ({
     beforeFiles: [

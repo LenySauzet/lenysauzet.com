@@ -218,7 +218,7 @@ function AskBar({ className }: { className?: string }) {
                 inputRef={input}
                 draft={draft}
                 onDraft={setDraft}
-                onSend={() => ask(draft)}
+                onSend={ask}
                 onStop={() => {
                   stop();
                   input.current?.focus();

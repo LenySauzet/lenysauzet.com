@@ -1,9 +1,11 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { createRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useIslandStore } from '@/hooks/use-island-store';
 import { InEnglish } from '@/test/intl';
+import { fakeMicrophone } from '@/test/recorder';
 
 import { Composer } from './Composer';
 
@@ -12,31 +14,12 @@ vi.mock('motion/react', async (original) => ({
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
 }));
 
-class FakeRecognition {
-  static last: FakeRecognition | undefined;
-  lang = '';
-  interimResults = false;
-  continuous = false;
-  onresult: ((event: { results: { 0: { transcript: string }; isFinal: boolean }[] }) => void) | null = null;
-  onerror: (() => void) | null = null;
-  onend: (() => void) | null = null;
-  start = vi.fn();
-  stop = vi.fn();
-  abort = vi.fn();
-  constructor() {
-    FakeRecognition.last = this;
-  }
-  hear(transcript: string) {
-    act(() => this.onresult?.({ results: [{ 0: { transcript }, isFinal: true }] }));
-  }
-}
-
 function Field({
   onSend = vi.fn(),
   onStop = vi.fn(),
   busy = false,
 }: {
-  onSend?: () => void;
+  onSend?: (text: string) => void;
   onStop?: () => void;
   busy?: boolean;
 }) {
@@ -46,8 +29,8 @@ function Field({
       inputRef={createRef()}
       draft={draft}
       onDraft={setDraft}
-      onSend={() => {
-        onSend();
+      onSend={(text) => {
+        onSend(text);
         setDraft('');
       }}
       onStop={onStop}
@@ -65,34 +48,67 @@ function Field({
 const field = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Ask Lény' });
 
 describe('Composer dictation', () => {
-  beforeEach(() => vi.stubGlobal('SpeechRecognition', FakeRecognition));
+  beforeEach(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('keeps what was heard once when the visitor stops dictating', () => {
+  it('records, then puts the cleaned-up words after what was typed', async () => {
+    const { fetch, track } = fakeMicrophone();
     render(<Field />, { wrapper: InEnglish });
     fireEvent.change(field(), { target: { value: 'I wonder' } });
+
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
-    FakeRecognition.last!.hear('are you available');
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop and insert' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Stop dictating' }));
-    FakeRecognition.last!.hear('are you available');
-
-    expect(field().value).toBe('I wonder are you available');
+    await waitFor(() => expect(field().value).toBe('I wonder Are you available?'));
+    expect(fetch).toHaveBeenCalledWith('/api/ask/transcribe', expect.objectContaining({ method: 'POST' }));
+    expect(track.stop).toHaveBeenCalled();
   });
 
-  it('stops listening on send, so nothing heard afterwards refills the field', () => {
+  it('sends what was said in one go', async () => {
+    fakeMicrophone();
     const onSend = vi.fn();
     render(<Field onSend={onSend} />, { wrapper: InEnglish });
+
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
-    const session = FakeRecognition.last!;
-    session.hear('are you available');
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop and send' }));
 
-    fireEvent.keyDown(field(), { key: 'Enter' });
-    session.hear('are you available');
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith('Are you available?'));
+  });
 
-    expect(onSend).toHaveBeenCalledOnce();
-    expect(session.abort).toHaveBeenCalled();
+  it('throws the recording away on cancel, without transcribing it', async () => {
+    const { fetch, track } = fakeMicrophone();
+    render(<Field />, { wrapper: InEnglish });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    await screen.findByRole('button', { name: 'Stop and insert' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel dictation' }));
+
+    expect(await screen.findByRole('button', { name: 'Dictate' })).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(track.stop).toHaveBeenCalled();
     expect(field().value).toBe('');
+  });
+
+  it('says in the island when the microphone is refused', async () => {
+    fakeMicrophone({ refused: true });
+    render(<Field />, { wrapper: InEnglish });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+
+    await waitFor(() =>
+      expect(useIslandStore.getState().presented).toContainEqual(
+        expect.objectContaining({ id: 'announcement', message: 'Microphone access is off' })
+      )
+    );
+    expect(screen.getByRole('button', { name: 'Dictate' })).toBeInTheDocument();
+  });
+
+  it('offers no microphone where the browser cannot record', () => {
+    render(<Field />, { wrapper: InEnglish });
+
+    expect(screen.queryByRole('button', { name: 'Dictate' })).toBeNull();
   });
 });
 

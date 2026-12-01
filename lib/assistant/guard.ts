@@ -1,10 +1,11 @@
 import { Ratelimit } from '@upstash/ratelimit';
+import { checkBotId } from 'botid/server';
 import { Redis } from '@upstash/redis';
 
 import { askEnabled } from '@/lib/ask/enabled';
 import type { Failure } from '@/lib/ask/protocol';
 
-import { redisOf, type AskEnv } from './env';
+import { readEnv, redisOf, type AskEnv } from './env';
 
 const STATUS: Record<Failure, number> = { disabled: 503, 'rate-limited': 429, unavailable: 503, invalid: 400 };
 
@@ -56,3 +57,9 @@ export async function failureOf(request: Request, { env, isBot, limiter }: Guard
   if (!limiter) return env.VERCEL_ENV === 'production' ? 'unavailable' : undefined;
   return (await limiter(visitorOf(request))) ? undefined : 'rate-limited';
 }
+
+export const askGuards = (env: AskEnv = readEnv()): Guards => ({
+  env,
+  limiter: limiterOf(env),
+  isBot: botCheckOf(env, checkBotId),
+});

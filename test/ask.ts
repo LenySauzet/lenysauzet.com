@@ -94,6 +94,7 @@ export const sampleCorpus = (): Corpus => ({
     skills: [{ area: 'AI', items: ['RAG'] }],
     certifications: [],
     interests: [],
+    vocabulary: ['Genii'],
     recommendations: [],
   },
   stories: [

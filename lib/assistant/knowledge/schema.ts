@@ -56,6 +56,7 @@ export const profileSchema = z.strictObject({
     )
     .default([]),
   interests: z.array(text).default([]),
+  vocabulary: z.array(text).default([]),
   recommendations: z
     .array(
       z.strictObject({

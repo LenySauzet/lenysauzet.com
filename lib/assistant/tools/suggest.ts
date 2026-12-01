@@ -1,6 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 
+import { bindPunctuation } from '../typography';
+
 const MAX_FOLLOW_UPS = 3;
 
 const suggestInput = z.object({
@@ -24,7 +26,7 @@ export function followUpsFrom(input: unknown, asked: string[]) {
   if (!parsed.success) return [];
   const seen = new Set(asked.map(normal));
   return parsed.data.questions
-    .map((question) => question.trim().replace(/\s+([?!:;])/g, '\u202f$1'))
+    .map((question) => bindPunctuation(question.trim()))
     .filter((question) => {
       const key = normal(question);
       if (!key || seen.has(key)) return false;

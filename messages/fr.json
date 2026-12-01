@@ -114,7 +114,15 @@
     "send": "Envoyer",
     "stop": "Arrêter la réponse",
     "dictate": "Dicter",
-    "stopDictating": "Arrêter la dictée",
+    "dictation": {
+      "cancel": "Annuler la dictée",
+      "insert": "Arrêter et insérer",
+      "send": "Arrêter et envoyer",
+      "transcribing": "Transcription…",
+      "denied": "L’accès au micro est désactivé",
+      "empty": "Je n’ai rien entendu",
+      "failed": "Je n’ai pas pu transcrire"
+    },
     "copy": "Copier la réponse",
     "copied": "Copiée",
     "followUps": "Questions suggérées",

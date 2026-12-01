@@ -117,9 +117,19 @@ only place the model learns from.
   assistant, and the gateway then silently falls back to a slower model.
 - **The end of `plan` stamps the message** with how long the thinking took
   (`message-metadata`, `thought`), which the header shows.
+- **Dictation is two passes** (`lib/assistant/dictation/`, `POST /api/ask/transcribe`,
+  behind the same guards): Mistral's Voxtral Mini transcribes with a vocabulary
+  (`contextBias`: Lény's name, employers, schools, project titles and the profile's
+  `vocabulary`, which the prompt never sees), then Haiku cleans it up the way a careful
+  writer would type it: fillers, stutters and self-corrections out, punctuation in, the
+  speaker's language kept, never an answer. Only Voxtral and Grok's speech-to-text route
+  with zero data retention; OpenAI's, ElevenLabs', Google's and AssemblyAI's are refused
+  under it. `evals/dictation.eval.ts` checks the cleanup in both languages, silence and
+  an injected instruction; it is cheap and runs with every pass.
 - **The logs never hold a word of a conversation**: one line per answer (prompt
   version, steps, the ids read, the button, tokens and cached tokens, latency), one for
-  its follow-ups (count, tokens, latency), and the error's name when it fails. A failed
+  its follow-ups (count, tokens, latency), one per dictation (its seconds, whether it was
+  empty, latency), and the error's name when it fails. A failed
   stream ends on `{"code":"unavailable"}`, never the provider's message.
 - **No provider keeps a conversation** (`zeroDataRetention` on the gateway): requests
   route only to providers with a zero-retention agreement, fallbacks included (Anthropic,
