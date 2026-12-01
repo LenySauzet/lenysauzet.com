@@ -3,7 +3,7 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type ChatTransport } from 'ai';
 import { useLocale } from 'next-intl';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { answeredIn, failureFrom, isAnswering, isBusy, textOf, type Notice } from '@/lib/ask/conversation';
 import type { Message, Step } from '@/lib/ask/protocol';
@@ -40,6 +40,19 @@ export function useConversation(transport?: ChatTransport<Message>) {
   const { messages, status, error, sendMessage, regenerate, stop: abort, setMessages, clearError } = chat;
   const streaming = isBusy(status);
   const busy = isAnswering(messages, status);
+  const settling = useRef(false);
+
+  const afterStream = useCallback(
+    (next: () => Promise<void>) => {
+      if (!streaming) return void next();
+      settling.current = true;
+      void abort().then(() => {
+        settling.current = false;
+        return next();
+      });
+    },
+    [streaming, abort]
+  );
   const last = messages.at(-1);
   const writing = last?.role === 'assistant' && textOf(last) !== '';
   const question = messages.findLast((message) => message.role === 'user');
@@ -58,30 +71,30 @@ export function useConversation(transport?: ChatTransport<Message>) {
   const send = useCallback(
     (input: string) => {
       const text = input.trim();
-      if (!text || busy) return;
+      if (!text || busy || settling.current) return;
       setStep(undefined);
       if (error) {
         note(failureFrom(error));
         clearError();
       }
-      void (streaming ? abort() : Promise.resolve()).then(() => sendMessage({ text }));
+      afterStream(() => sendMessage({ text }));
     },
-    [busy, streaming, error, note, clearError, abort, sendMessage]
+    [busy, error, note, clearError, afterStream, sendMessage]
   );
 
   const retry = useCallback(() => {
-    if (busy || !question) return;
+    if (busy || settling.current || !question) return;
     setStep(undefined);
     note();
     clearError();
-    void (streaming ? abort() : Promise.resolve()).then(() => {
+    afterStream(() => {
       if (last?.role === 'user' || (last && !textOf(last))) {
         setMessages(messages.slice(0, messages.indexOf(question)));
         return sendMessage({ text: textOf(question) });
       }
       return regenerate();
     });
-  }, [busy, streaming, question, last, messages, note, clearError, abort, setMessages, sendMessage, regenerate]);
+  }, [busy, question, last, messages, note, clearError, afterStream, setMessages, sendMessage, regenerate]);
 
   const stop = useCallback(() => {
     if (!busy) return;

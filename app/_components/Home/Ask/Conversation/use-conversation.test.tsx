@@ -49,7 +49,7 @@ describe('useConversation', () => {
     expect(reply.parts.some((part) => part.type === 'data-status')).toBe(false);
   });
 
-  it('is free once the answer is written: the next question cuts the wait for its follow-ups', async () => {
+  it('is free once the answer is written: the next question, sent once, cuts the wait for its follow-ups', async () => {
     const { transport, line } = controlledTransport();
     const { result } = start(transport);
     act(() => result.current.send('Are you available?'));
@@ -68,7 +68,10 @@ describe('useConversation', () => {
     await waitFor(() => expect(result.current.answered).toBe('a1'));
     const first = line();
 
-    act(() => result.current.send('And after?'));
+    act(() => {
+      result.current.send('And after?');
+      result.current.send('And after?');
+    });
     await waitFor(() => expect(line()).not.toBe(first));
     expect(roles(result.current.messages)).toEqual(['user', 'assistant', 'user']);
     expect(textOf(result.current.messages[1]!)).toBe('Yes.');

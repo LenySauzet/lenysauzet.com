@@ -131,15 +131,17 @@ only place the model learns from.
   prefix, so the second reads it at cache price. They are shown only once the text is
   complete, and a failure there costs only the follow-ups. `followUpsFrom` drops repeats
   and questions already asked, keeps three, and binds French punctuation to its word.
-  The stream waits for them at most `FOLLOW_UPS_GRACE_MS` (6 s) after the text, then
-  closes and aborts the call. That wait holds no one: the visitor is free once the text
-  is written, and the next question aborts it. At 1.5 s, when it did hold the next
-  question, calls slowed by load or by documents read were dropped. `suggest` has an
-  `execute` although only its input is read: a model that calls it beside `plan` (Haiku
-  did) would otherwise end the loop before the answer, and Gemini cannot be told not to.
-  Where the provider allows it (Anthropic, OpenAI), parallel calls are off as well. The
-  suggest call ends on a user turn: Anthropic refuses a prompt ending on the assistant,
-  and the gateway then silently falls back to a slower model.
+  The stream waits for them at most `FOLLOW_UPS_GRACE_MS` (6 s) after the text, or less
+  once the turn nears `FOLLOW_UPS_DEADLINE_MS` (25 s, under the route's 30 s
+  `maxDuration`), then closes and aborts the call. That wait holds no one: the visitor
+  is free once the text is written, and the next question aborts it. At 1.5 s, when it
+  did hold the next question, calls slowed by load or by documents read were dropped.
+  `suggest` has an `execute` although only its input is read: a model that calls it
+  beside `plan` (Haiku did) would otherwise end the loop before the answer, and Gemini
+  cannot be told not to. Where the provider allows it (Anthropic, OpenAI), parallel
+  calls are off as well. The suggest call ends on a user turn: Anthropic refuses a
+  prompt ending on the assistant, and the gateway then silently falls back to a slower
+  model.
 - **The end of `plan` stamps the message** with how long the thinking took
   (`message-metadata`, `thought`), which the header shows.
 - **Dictation is two passes** (`lib/assistant/dictation/`, `POST /api/ask/transcribe`,

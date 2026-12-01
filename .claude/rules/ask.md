@@ -71,7 +71,9 @@ glass bar, then into a conversation.
 - **An answer is done when its text is** (`isWritten`, the text part's `done` state),
   not when the stream closes, which may wait for its follow-ups: the bar is busy only
   while the answer is written (`isAnswering`), and the next question, or a retry, aborts
-  that wait. The follow-ups list under the latest answer only, quiet text behind an
+  that wait (once: a second send while it settles is ignored). It holds because an
+  answer is one text part (`answerOnly`): a provider streaming several would free the
+  bar mid-answer. The follow-ups list under the latest answer only, quiet text behind an
   arrow, and leave with it when the next question is sent. A question back lists its
   choices the same way (`Suggestions`), without the copy and regenerate actions: it is a
   step towards the answer, not one.

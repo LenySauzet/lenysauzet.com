@@ -118,7 +118,7 @@ export function answer({ request, corpus, model, signal, today, log = console.in
         () => false
       );
       if (!written) suggesting?.drop();
-      const followUps = written && suggesting ? await suggesting.take() : [];
+      const followUps = written && suggesting ? await suggesting.take(started) : [];
       if (followUps.length) writer.write({ type: 'data-followUps', data: followUps });
       writer.write({ type: 'finish' });
     },
