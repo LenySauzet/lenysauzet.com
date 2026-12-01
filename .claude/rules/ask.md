@@ -145,7 +145,11 @@ glass bar, then into a conversation.
   up, appended to what was typed, or sent at once. The stop button takes the focus while
   recording, and the transcribing buttons are `aria-disabled`, never `disabled`: a
   disabled button drops its focus, the bar loses it and folds. The field gets the focus
-  back after the row has gone, in an effect: a hidden textarea refuses it. Escape cancels.
+  back after the row has gone, in an effect: a hidden textarea refuses it. Escape cancels,
+  while recording and while access is asked. A status line says "Listening", then
+  "Transcribing…", filled a task after it mounts so it is read. Only the first stop
+  counts; a dictated send while an answer streams lands in the field instead. A refusal
+  for rate is said as such, any other failure as one sentence.
   Resizing a canvas clears it, and the bar's width eases on hover: the waveform repaints
   in its `ResizeObserver`, before the frame is shown, or every frame of that ease flashed
   blank.

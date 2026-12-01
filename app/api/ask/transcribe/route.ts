@@ -6,7 +6,7 @@ import { modelOf } from '@/lib/assistant/model';
 
 export const maxDuration = 30;
 
-const guards = askGuards();
+const guards = askGuards('dictation');
 
 export async function POST(request: Request) {
   const failure = await failureOf(request, guards);

@@ -1,9 +1,8 @@
 import { transcribe, type LanguageModel } from 'ai';
 
 import { errorName, type Log } from '../answer/log';
-import { PROMPT_VERSION } from '../instructions/version';
 import type { Corpus } from '../knowledge/corpus';
-import { DICTATION_MODEL } from '../model';
+import { DICTATION_MODEL, transcriptionOptions } from '../model';
 import { cleanUp } from './cleanup';
 import { vocabularyOf } from './vocabulary';
 
@@ -31,19 +30,18 @@ export async function dictate({
       model: transcriber,
       audio,
       abortSignal: signal,
-      providerOptions: { gateway: { zeroDataRetention: true }, mistral: { contextBias: vocabulary } },
+      providerOptions: { ...transcriptionOptions, mistral: { contextBias: vocabulary } },
     });
     const text = heard.text.trim() ? await cleanUp({ model, transcript: heard.text, vocabulary, signal }) : '';
     log({
       event: 'ask-dictation',
-      prompt: PROMPT_VERSION,
       seconds: heard.durationInSeconds,
       empty: !text,
       ms: Date.now() - started,
     });
     return text;
   } catch (error) {
-    log({ event: 'ask-dictation', prompt: PROMPT_VERSION, error: errorName(error) });
+    log({ event: 'ask-dictation', error: errorName(error) });
     throw error;
   }
 }

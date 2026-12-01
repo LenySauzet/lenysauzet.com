@@ -121,7 +121,9 @@
       "transcribing": "Transcribing…",
       "denied": "Microphone access is off",
       "empty": "I didn’t catch anything",
-      "failed": "I couldn’t transcribe that"
+      "failed": "I couldn’t transcribe that",
+      "rate-limited": "That’s a lot of dictation in a short time. Give me a minute.",
+      "listening": "Listening"
     },
     "copy": "Copy answer",
     "copied": "Copied",

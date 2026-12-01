@@ -60,9 +60,10 @@ only place the model learns from.
 
 - **The guards run before anything costs**, in order (`failureOf`): the switch
   (`askEnabled`), the same origin, BotID, then the limit per visitor (10 a minute, 60 a
-  day, Upstash). Each refusal is a code with its status (`refuse`). They fail closed: a
-  BotID check that cannot run on Vercel counts as a bot, and production without Redis
-  answers `unavailable`. Off Vercel, BotID cannot run, so a local build skips it. The
+  day, Upstash; dictation has its own budget of the same size, so a dictated question
+  does not count twice). Each refusal is a code with its status (`refuse`). They fail
+  closed: a BotID check that cannot run on Vercel counts as a bot, and production without
+  Redis answers `unavailable`. Off Vercel, BotID cannot run, so a local build skips it. The
   same-origin check compares the `Origin` with the host a proxy forwards
   (`x-forwarded-host`), not with the URL the server sees: behind portless or a CDN those
   differ.
@@ -120,7 +121,8 @@ only place the model learns from.
 - **Dictation is two passes** (`lib/assistant/dictation/`, `POST /api/ask/transcribe`,
   behind the same guards): Mistral's Voxtral Mini transcribes with a vocabulary
   (`contextBias`: Lény's name, employers, schools, project titles and the profile's
-  `vocabulary`, which the prompt never sees), then Haiku cleans it up the way a careful
+  `vocabulary`, which the prompt never sees), with the gateway options every call
+  shares (`transcriptionOptions`: the tag and zero retention), then Haiku cleans it up the way a careful
   writer would type it: fillers, stutters and self-corrections out, punctuation in, the
   speaker's language kept, never an answer. Only Voxtral and Grok's speech-to-text route
   with zero data retention; OpenAI's, ElevenLabs', Google's and AssemblyAI's are refused

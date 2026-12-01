@@ -10,13 +10,12 @@ export const MAX_STEPS = 2;
 
 export const modelOf = (override?: string) => override ?? ASK_MODEL;
 
+const GATEWAY = { tags: ['ask'], zeroDataRetention: true } satisfies GatewayProviderOptions;
+
+export const transcriptionOptions = { gateway: GATEWAY };
+
 export const providerOptions = {
-  gateway: {
-    models: FALLBACK_MODELS,
-    tags: ['ask'],
-    caching: 'auto',
-    zeroDataRetention: true,
-  } satisfies GatewayProviderOptions,
+  gateway: { ...GATEWAY, models: FALLBACK_MODELS, caching: 'auto' } satisfies GatewayProviderOptions,
   anthropic: { disableParallelToolUse: true },
   openai: { parallelToolCalls: false },
 };

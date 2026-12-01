@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import { failureFrom } from '@/lib/ask/conversation';
+
 const TRANSCRIBE_API = '/api/ask/transcribe';
 const MAX_SECONDS = 60;
 const MIME_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'];
 
-export type DictationPhase = 'idle' | 'opening' | 'recording' | 'transcribing';
+type Phase = 'idle' | 'opening' | 'recording' | 'transcribing';
 
-export type DictationOutcome = 'denied' | 'empty' | 'failed';
+export type Ending = 'insert' | 'send';
+
+type Outcome = 'denied' | 'empty' | 'rate-limited' | 'failed';
 
 interface Session {
   stream: MediaStream;
@@ -19,8 +23,8 @@ interface Session {
 }
 
 interface DictationOptions {
-  onText: (text: string, send: boolean) => void;
-  onOutcome: (outcome: DictationOutcome) => void;
+  onText: (text: string, ending: Ending) => void;
+  onOutcome: (outcome: Outcome) => void;
 }
 
 const never = () => () => {};
@@ -31,14 +35,14 @@ async function transcribe(audio: Blob, signal: AbortSignal) {
   const form = new FormData();
   form.append('audio', audio, 'dictation');
   const response = await fetch(TRANSCRIBE_API, { method: 'POST', body: form, signal });
-  if (!response.ok) throw new Error(`transcription refused: ${response.status}`);
+  if (!response.ok) throw new Error(await response.text());
   const { text } = (await response.json()) as { text?: unknown };
   return typeof text === 'string' ? text.trim() : '';
 }
 
 export function useDictation(options: DictationOptions) {
   const supported = useSyncExternalStore(never, canRecord, () => false);
-  const [phase, setPhase] = useState<DictationPhase>('idle');
+  const [phase, setPhase] = useState<Phase>('idle');
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const session = useRef<Session | null>(null);
   const attempt = useRef(0);
@@ -75,9 +79,10 @@ export function useDictation(options: DictationOptions) {
   useEffect(() => cancel, [cancel]);
 
   const finish = useCallback(
-    async (send: boolean) => {
+    async (ending: Ending) => {
       const current = session.current;
-      if (!current) return;
+      if (!current || current.recorder.state === 'inactive') return;
+      window.clearTimeout(current.timer);
       const stopped = new Promise((resolve) => (current.recorder.onstop = resolve));
       current.recorder.stop();
       await stopped;
@@ -90,12 +95,12 @@ export function useDictation(options: DictationOptions) {
         const text = await transcribe(audio, controller.signal);
         if (controller.signal.aborted) return;
         setPhase('idle');
-        if (text) handlers.current.onText(text, send);
+        if (text) handlers.current.onText(text, ending);
         else handlers.current.onOutcome('empty');
-      } catch {
+      } catch (error) {
         if (controller.signal.aborted) return;
         setPhase('idle');
-        handlers.current.onOutcome('failed');
+        handlers.current.onOutcome(failureFrom(error) === 'rate-limited' ? 'rate-limited' : 'failed');
       } finally {
         if (transcription.current === controller) transcription.current = null;
       }
@@ -122,21 +127,30 @@ export function useDictation(options: DictationOptions) {
       for (const track of stream.getTracks()) track.stop();
       return;
     }
-    const mimeType = MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    const chunks: Blob[] = [];
-    recorder.ondataavailable = (event) => {
-      if (event.data.size) chunks.push(event.data);
-    };
-    const context = new AudioContext();
-    const node = context.createAnalyser();
-    node.fftSize = 1024;
-    context.createMediaStreamSource(stream).connect(node);
-    const timer = window.setTimeout(() => void finish(false), MAX_SECONDS * 1000);
-    session.current = { stream, recorder, context, chunks, timer };
-    recorder.start();
-    setAnalyser(node);
-    setPhase('recording');
+    let context: AudioContext | undefined;
+    try {
+      const mimeType = MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
+      context = new AudioContext();
+      const node = context.createAnalyser();
+      node.fftSize = 1024;
+      context.createMediaStreamSource(stream).connect(node);
+      if (context.state === 'suspended') void context.resume();
+      recorder.start();
+      const timer = window.setTimeout(() => void finish('insert'), MAX_SECONDS * 1000);
+      session.current = { stream, recorder, context, chunks, timer };
+      setAnalyser(node);
+      setPhase('recording');
+    } catch {
+      for (const track of stream.getTracks()) track.stop();
+      void context?.close();
+      setPhase('idle');
+      handlers.current.onOutcome('failed');
+    }
   }, [finish]);
 
   return {
@@ -145,7 +159,7 @@ export function useDictation(options: DictationOptions) {
     analyser,
     start,
     cancel,
-    insert: useCallback(() => finish(false), [finish]),
-    send: useCallback(() => finish(true), [finish]),
+    insert: useCallback(() => finish('insert'), [finish]),
+    send: useCallback(() => finish('send'), [finish]),
   };
 }

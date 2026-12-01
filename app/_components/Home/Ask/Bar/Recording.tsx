@@ -4,6 +4,7 @@ import { ArrowUp02Icon, Cancel01Icon, StopIcon } from '@hugeicons/core-free-icon
 import { HugeiconsIcon } from '@hugeicons/react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -28,6 +29,12 @@ const ROUND = cn(
 
 export function Recording({ analyser, transcribing, onCancel, onInsert, onSend, className }: RecordingProps) {
   const t = useTranslations('Ask.dictation');
+  const [announced, setAnnounced] = useState('');
+
+  useEffect(() => {
+    const speaking = window.setTimeout(() => setAnnounced(t(transcribing ? 'transcribing' : 'listening')));
+    return () => window.clearTimeout(speaking);
+  }, [transcribing, t]);
 
   return (
     <motion.div
@@ -42,7 +49,7 @@ export function Recording({ analyser, transcribing, onCancel, onInsert, onSend, 
       </button>
       <span className="relative flex h-8 min-w-0 flex-1 items-center justify-center">
         {transcribing ? (
-          <span role="status" className="shimmer text-sm" style={{ ...SHIMMER_TEXT, animationDuration: '1.3s' }}>
+          <span aria-hidden className="shimmer text-sm" style={{ ...SHIMMER_TEXT, animationDuration: '1.3s' }}>
             {t('transcribing')}
           </span>
         ) : (
@@ -70,6 +77,9 @@ export function Recording({ analyser, transcribing, onCancel, onInsert, onSend, 
       >
         <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={2} />
       </button>
+      <span role="status" className="sr-only">
+        {announced}
+      </span>
     </motion.div>
   );
 }

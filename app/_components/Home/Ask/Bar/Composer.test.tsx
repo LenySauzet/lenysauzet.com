@@ -105,6 +105,69 @@ describe('Composer dictation', () => {
     expect(screen.getByRole('button', { name: 'Dictate' })).toBeInTheDocument();
   });
 
+  it('acts on the first stop only, so a second click cannot turn an insert into a send', async () => {
+    const { fetch } = fakeMicrophone();
+    const onSend = vi.fn();
+    render(<Field onSend={onSend} />, { wrapper: InEnglish });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop and insert' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and send' }));
+
+    await waitFor(() => expect(field().value).toBe('Are you available?'));
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('keeps what was said in the field when an answer is still on its way', async () => {
+    fakeMicrophone();
+    const onSend = vi.fn();
+    render(<Field onSend={onSend} busy />, { wrapper: InEnglish });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop and send' }));
+
+    await waitFor(() => expect(field().value).toBe('Are you available?'));
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('says when dictation is rate limited, rather than a generic failure', async () => {
+    fakeMicrophone({ refusal: { code: 'rate-limited', status: 429 } });
+    render(<Field />, { wrapper: InEnglish });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop and insert' }));
+
+    await waitFor(() =>
+      expect(useIslandStore.getState().presented).toContainEqual(
+        expect.objectContaining({ message: 'That’s a lot of dictation in a short time. Give me a minute.' })
+      )
+    );
+  });
+
+  it('cancels with Escape while the browser is still asking for the microphone', async () => {
+    fakeMicrophone({ pending: true });
+    render(<Field />, { wrapper: InEnglish });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel dictation' }), { key: 'Escape' });
+
+    expect(await screen.findByRole('button', { name: 'Dictate' })).toBeInTheDocument();
+  });
+
+  it('lets the microphone go when recording cannot start', async () => {
+    const { track } = fakeMicrophone({ broken: true });
+    render(<Field />, { wrapper: InEnglish });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+
+    await waitFor(() => expect(track.stop).toHaveBeenCalled());
+    expect(await screen.findByRole('button', { name: 'Dictate' })).toBeInTheDocument();
+    expect(useIslandStore.getState().presented).toContainEqual(
+      expect.objectContaining({ message: 'I couldn’t transcribe that' })
+    );
+  });
+
   it('offers no microphone where the browser cannot record', () => {
     render(<Field />, { wrapper: InEnglish });
 

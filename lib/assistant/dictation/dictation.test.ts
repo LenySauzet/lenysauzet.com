@@ -15,7 +15,15 @@ const corpus = () => {
     profile: {
       ...sample.profile,
       experience: [
-        { company: 'Tolk.ai', role: 'Engineer', contract: 'work-study' as const, start: '2024', summary: 'Genii.', highlights: ['RAG'], stack: [] },
+        {
+          company: 'Tolk.ai',
+          role: 'Engineer',
+          contract: 'work-study' as const,
+          start: '2024',
+          summary: 'Genii.',
+          highlights: ['RAG'],
+          stack: [],
+        },
       ],
     },
   };
@@ -28,12 +36,12 @@ const heard = (text: string, calls: Call[] = []) =>
     doGenerate: async (options) => {
       calls.push(options);
       return {
-      text,
-      segments: [],
-      language: 'fr',
-      durationInSeconds: 2,
-      warnings: [],
-      response: { timestamp: new Date(), modelId: 'voxtral' },
+        text,
+        segments: [],
+        language: 'fr',
+        durationInSeconds: 2,
+        warnings: [],
+        response: { timestamp: new Date(), modelId: 'voxtral' },
       };
     },
   });
@@ -92,7 +100,13 @@ describe('dictate', () => {
   it('returns nothing for silence, without calling the cleanup', async () => {
     const model = cleaned('should not run');
 
-    const text = await dictate({ audio: new Uint8Array([1]), corpus: corpus(), model, transcriber: heard('  '), log: vi.fn() });
+    const text = await dictate({
+      audio: new Uint8Array([1]),
+      corpus: corpus(),
+      model,
+      transcriber: heard('  '),
+      log: vi.fn(),
+    });
 
     expect(text).toBe('');
     expect(model.doGenerateCalls).toHaveLength(0);

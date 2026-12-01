@@ -6,7 +6,7 @@ import { parseAskRequest } from '@/lib/assistant/request';
 
 export const maxDuration = 30;
 
-const guards = askGuards();
+const guards = askGuards('ask');
 
 export async function POST(request: Request) {
   const failure = await failureOf(request, guards);

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { levelOf } from '@/lib/ask/waveform';
+import { prefersReducedMotion } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 const STEP = 4;
@@ -20,8 +21,12 @@ export function Waveform({ analyser, className }: { analyser: AnalyserNode | nul
     if (!element || !context) return;
     const samples = new Uint8Array(analyser?.fftSize ?? 0);
     const levels: number[] = [];
+    const still = prefersReducedMotion();
     let sampledAt = performance.now();
     let frame = 0;
+    let ink = getComputedStyle(element).color;
+    const themed = new MutationObserver(() => (ink = getComputedStyle(element).color));
+    themed.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     const paint = (now: number) => {
       const width = element.clientWidth;
@@ -33,9 +38,9 @@ export function Waveform({ analyser, className }: { analyser: AnalyserNode | nul
         if (levels.length > capacity) levels.splice(0, levels.length - capacity);
         sampledAt = now;
       }
-      const drift = analyser ? Math.min(1, (now - sampledAt) / SAMPLE_MS) * STEP : 0;
+      const drift = analyser && !still ? Math.min(1, (now - sampledAt) / SAMPLE_MS) * STEP : 0;
       context.clearRect(0, 0, width, height);
-      context.fillStyle = getComputedStyle(element).color;
+      context.fillStyle = ink;
       for (let slot = 0; slot < capacity; slot += 1) {
         const level = levels[levels.length - 1 - slot] ?? 0;
         const x = width - STEP / 2 - slot * STEP - drift;
@@ -75,6 +80,7 @@ export function Waveform({ analyser, className }: { analyser: AnalyserNode | nul
     return () => {
       cancelAnimationFrame(frame);
       resized.disconnect();
+      themed.disconnect();
     };
   }, [analyser]);
 

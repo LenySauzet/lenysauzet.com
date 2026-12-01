@@ -2,11 +2,13 @@ import { vi } from 'vitest';
 
 class FakeRecorder {
   static isTypeSupported = () => true;
+  static broken = false;
   state: RecordingState = 'inactive';
   mimeType = 'audio/webm';
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
   onstop: (() => void) | null = null;
   start() {
+    if (FakeRecorder.broken) throw new DOMException('No device', 'NotSupportedError');
     this.state = 'recording';
   }
   stop() {
@@ -28,14 +30,33 @@ class FakeAudioContext {
   }
 }
 
-export function fakeMicrophone({ refused = false, heard = 'Are you available?' } = {}) {
+interface Microphone {
+  refused?: boolean;
+  pending?: boolean;
+  broken?: boolean;
+  heard?: string;
+  refusal?: { code: string; status: number };
+}
+
+export function fakeMicrophone({
+  refused = false,
+  pending = false,
+  broken = false,
+  heard = 'Are you available?',
+  refusal,
+}: Microphone = {}) {
   const track = { stop: vi.fn() };
   const getUserMedia = vi.fn(() =>
-    refused
-      ? Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))
-      : Promise.resolve({ getTracks: () => [track] })
+    pending
+      ? new Promise<never>(() => {})
+      : refused
+        ? Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))
+        : Promise.resolve({ getTracks: () => [track] })
   );
-  const fetch = vi.fn(async () => Response.json({ text: heard }));
+  const fetch = vi.fn(async () =>
+    refusal ? Response.json({ code: refusal.code }, { status: refusal.status }) : Response.json({ text: heard })
+  );
+  FakeRecorder.broken = broken;
   vi.stubGlobal('MediaRecorder', FakeRecorder);
   vi.stubGlobal('AudioContext', FakeAudioContext);
   vi.stubGlobal('fetch', fetch);

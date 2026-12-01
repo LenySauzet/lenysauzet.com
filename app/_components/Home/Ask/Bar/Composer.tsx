@@ -79,9 +79,9 @@ export function Composer({
   const [height, setHeight] = useState(BAR);
   const [room, setRoom] = useState(0);
   const dictation = useDictation({
-    onText: (text, send) => {
+    onText: (text, ending) => {
       const said = draft.trim() ? `${draft.trimEnd()} ${text}` : text;
-      if (send) onSend(said);
+      if (ending === 'send' && !busy) onSend(said);
       else onDraft(said);
     },
     onOutcome: (outcome) =>
@@ -138,7 +138,7 @@ export function Composer({
     <form
       onSubmit={submit}
       onKeyDown={(event) => {
-        if (!recording || event.key !== 'Escape') return;
+        if (!(recording || opening) || event.key !== 'Escape') return;
         event.stopPropagation();
         dictation.cancel();
       }}
