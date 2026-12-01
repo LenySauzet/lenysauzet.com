@@ -146,6 +146,9 @@ glass bar, then into a conversation.
   recording, and the transcribing buttons are `aria-disabled`, never `disabled`: a
   disabled button drops its focus, the bar loses it and folds. The field gets the focus
   back after the row has gone, in an effect: a hidden textarea refuses it. Escape cancels.
+  Resizing a canvas clears it, and the bar's width eases on hover: the waveform repaints
+  in its `ResizeObserver`, before the frame is shown, or every frame of that ease flashed
+  blank.
   Where `MediaRecorder` is missing, there is no microphone.
 - **The bar is hidden in production** until it answers for real (`askEnabled`):
   `ASK_ENABLED=true` shows it there, `false` hides it everywhere.

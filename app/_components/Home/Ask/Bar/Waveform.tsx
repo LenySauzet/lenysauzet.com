@@ -23,17 +23,7 @@ export function Waveform({ analyser, className }: { analyser: AnalyserNode | nul
     let sampledAt = performance.now();
     let frame = 0;
 
-    const fit = () => {
-      const ratio = window.devicePixelRatio || 1;
-      element.width = Math.round(element.clientWidth * ratio);
-      element.height = Math.round(element.clientHeight * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-    const resized = new ResizeObserver(fit);
-    resized.observe(element);
-    fit();
-
-    const draw = (now: number) => {
+    const paint = (now: number) => {
       const width = element.clientWidth;
       const height = element.clientHeight;
       const capacity = Math.ceil(width / STEP) + 1;
@@ -60,9 +50,27 @@ export function Waveform({ analyser, className }: { analyser: AnalyserNode | nul
           context.fill();
         }
       }
-      frame = requestAnimationFrame(draw);
     };
-    frame = requestAnimationFrame(draw);
+
+    const fit = () => {
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.round(element.clientWidth * ratio);
+      const height = Math.round(element.clientHeight * ratio);
+      if (element.width === width && element.height === height) return;
+      element.width = width;
+      element.height = height;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint(performance.now());
+    };
+    const resized = new ResizeObserver(fit);
+    resized.observe(element);
+    fit();
+
+    const loop = (now: number) => {
+      paint(now);
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(frame);
