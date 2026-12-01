@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { askClearance } from '@/lib/ask/clearance';
-import { isBusy, isThinking } from '@/lib/ask/conversation';
+import { isAnswering, isThinking } from '@/lib/ask/conversation';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
@@ -52,7 +52,7 @@ function AskBar({ className }: { className?: string }) {
   });
   const wide = phase !== 'tiny';
   const lit = phase === 'lit';
-  const busy = isBusy(status);
+  const busy = isAnswering(messages, status);
   const thinking = isThinking(messages, status);
   const nudge =
     !lit || expanded || draft ? 0 : pointer === 'press' ? PRESS_SHRINK : pointer === 'hover' ? HOVER_GROWTH : 0;
@@ -238,7 +238,7 @@ function AskBar({ className }: { className?: string }) {
               {expanded && thinking && <EdgeLight key="edge" frame={frame} avatar={avatar} />}
             </AnimatePresence>
             <Rim x={shineX} glow={glow} />
-            {answered > 0 && <Sweep key={answered} />}
+            {answered && <Sweep key={answered} />}
           </motion.div>
         </div>
         <AnimatePresence>

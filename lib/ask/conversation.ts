@@ -48,6 +48,16 @@ export const isWritten = (message: Message) =>
 
 export const isBusy = (status: ChatStatus) => status === 'submitted' || status === 'streaming';
 
+export const isAnswering = (messages: Message[], status: ChatStatus) => {
+  const last = messages.at(-1);
+  return isBusy(status) && !(last?.role === 'assistant' && isWritten(last));
+};
+
+export const answeredIn = (messages: Message[]) => {
+  const last = messages.at(-1);
+  return last?.role === 'assistant' && isWritten(last) ? last.id : undefined;
+};
+
 export const isThinking = (messages: Message[], status: ChatStatus) => {
   const last = messages.at(-1);
   return isBusy(status) && (!last || last.role === 'user' || !textOf(last));

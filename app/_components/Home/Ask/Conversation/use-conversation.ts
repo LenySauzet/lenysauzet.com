@@ -5,7 +5,7 @@ import { DefaultChatTransport, type ChatTransport } from 'ai';
 import { useLocale } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
-import { failureFrom, isBusy, textOf, type Notice } from '@/lib/ask/conversation';
+import { answeredIn, failureFrom, isAnswering, isBusy, textOf, type Notice } from '@/lib/ask/conversation';
 import type { Message, Step } from '@/lib/ask/protocol';
 
 const ASK_API = '/api/ask';
@@ -22,7 +22,6 @@ export function useConversation(transport?: ChatTransport<Message>) {
   const locale = useLocale();
   const [step, setStep] = useState<Step>();
   const [notices, setNotices] = useState<Record<string, Notice>>({});
-  const [answered, setAnswered] = useState(0);
   const chatTransport = useMemo<ChatTransport<Message>>(
     () =>
       transport ??
@@ -37,12 +36,10 @@ export function useConversation(transport?: ChatTransport<Message>) {
     onData: (part) => {
       if (part.type === 'data-status') setStep(part.data);
     },
-    onFinish: ({ message, isAbort, isError }) => {
-      if (!isAbort && !isError && textOf(message)) setAnswered((count) => count + 1);
-    },
   });
   const { messages, status, error, sendMessage, regenerate, stop: abort, setMessages, clearError } = chat;
-  const busy = isBusy(status);
+  const streaming = isBusy(status);
+  const busy = isAnswering(messages, status);
   const last = messages.at(-1);
   const writing = last?.role === 'assistant' && textOf(last) !== '';
   const question = messages.findLast((message) => message.role === 'user');
@@ -67,9 +64,9 @@ export function useConversation(transport?: ChatTransport<Message>) {
         note(failureFrom(error));
         clearError();
       }
-      void sendMessage({ text });
+      void (streaming ? abort() : Promise.resolve()).then(() => sendMessage({ text }));
     },
-    [busy, error, note, clearError, sendMessage]
+    [busy, streaming, error, note, clearError, abort, sendMessage]
   );
 
   const retry = useCallback(() => {
@@ -77,11 +74,14 @@ export function useConversation(transport?: ChatTransport<Message>) {
     setStep(undefined);
     note();
     clearError();
-    if (last?.role === 'user' || (last && !textOf(last))) {
-      setMessages(messages.slice(0, messages.indexOf(question)));
-      void sendMessage({ text: textOf(question) });
-    } else void regenerate();
-  }, [busy, question, last, messages, note, clearError, setMessages, sendMessage, regenerate]);
+    void (streaming ? abort() : Promise.resolve()).then(() => {
+      if (last?.role === 'user' || (last && !textOf(last))) {
+        setMessages(messages.slice(0, messages.indexOf(question)));
+        return sendMessage({ text: textOf(question) });
+      }
+      return regenerate();
+    });
+  }, [busy, streaming, question, last, messages, note, clearError, abort, setMessages, sendMessage, regenerate]);
 
   const stop = useCallback(() => {
     if (!busy) return;
@@ -100,7 +100,7 @@ export function useConversation(transport?: ChatTransport<Message>) {
   return {
     messages,
     status,
-    answered,
+    answered: answeredIn(messages),
     step: busy && !writing ? step : undefined,
     notices: error && question ? { ...notices, [question.id]: failureFrom(error) } : notices,
     send,

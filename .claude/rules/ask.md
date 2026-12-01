@@ -65,13 +65,16 @@ glass bar, then into a conversation.
   the following period wrap alone), in the text's colour with a faint underline that
   darkens on hover: without it, a link at rest read as plain text.
 - **A finished answer sweeps the rim once** (`Sweep`), in the same white glare as the
-  cursor's shine, bottom left to top right, keyed by `answered`, which counts answers
-  that end with text; not under reduced motion.
-- **An answer is done when its text is** (`isWritten`, the text part's `done` state), not
-  when the stream closes. The follow-ups list under the latest answer only, quiet text
-  behind an arrow, and leave with it when the next question is sent. A question back
-  lists its choices the same way (`Suggestions`), without the copy and regenerate
-  actions: it is a step towards the answer, not one.
+  cursor's shine, bottom left to top right, keyed by `answered`, the id of the latest
+  answer once its text is written (`answeredIn`), not once its stream closes; not under
+  reduced motion.
+- **An answer is done when its text is** (`isWritten`, the text part's `done` state),
+  not when the stream closes, which may wait for its follow-ups: the bar is busy only
+  while the answer is written (`isAnswering`), and the next question, or a retry, aborts
+  that wait. The follow-ups list under the latest answer only, quiet text behind an
+  arrow, and leave with it when the next question is sent. A question back lists its
+  choices the same way (`Suggestions`), without the copy and regenerate actions: it is a
+  step towards the answer, not one.
 - **The thinking label becomes the answer's header** (`Thought`): "Thought for 2 s · 2
   sources", the time until writing starts, folding the sources open, or just "Thought for
   1 s" when nothing was read. The sources rise in one after the other; closing reverses

@@ -49,6 +49,32 @@ describe('useConversation', () => {
     expect(reply.parts.some((part) => part.type === 'data-status')).toBe(false);
   });
 
+  it('is free once the answer is written: the next question cuts the wait for its follow-ups', async () => {
+    const { transport, line } = controlledTransport();
+    const { result } = start(transport);
+    act(() => result.current.send('Are you available?'));
+    await waitFor(() => expect(result.current.status).toBe('submitted'));
+    await act(async () =>
+      line().push(
+        { type: 'start', messageId: 'a1' },
+        { type: 'text-start', id: 't' },
+        { type: 'text-delta', id: 't', delta: 'Yes.' }
+      )
+    );
+    await waitFor(() => expect(result.current.status).toBe('streaming'));
+    expect(result.current.answered).toBeUndefined();
+
+    await act(async () => line().push({ type: 'text-end', id: 't' }));
+    await waitFor(() => expect(result.current.answered).toBe('a1'));
+    const first = line();
+
+    act(() => result.current.send('And after?'));
+    await waitFor(() => expect(line()).not.toBe(first));
+    expect(roles(result.current.messages)).toEqual(['user', 'assistant', 'user']);
+    expect(textOf(result.current.messages[1]!)).toBe('Yes.');
+    expect(noticeOf(result.current)).toBeUndefined();
+  });
+
   it('ignores a question sent while one is on its way', async () => {
     const { transport } = controlledTransport();
     const { result } = start(transport);
