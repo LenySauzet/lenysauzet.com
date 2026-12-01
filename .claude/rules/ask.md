@@ -21,7 +21,7 @@ glass bar, then into a conversation.
 - **The folders follow the bar**: `Ask.tsx` is the frame; `Bar/` the capsule, the
   field, the topics and their light; `Conversation/` the log and `useConversation`;
   `Message/` one message and what hangs under an answer (the header, the button, the
-  actions, the follow-ups, the remedies).
+  actions, the suggestions: follow-ups, or the choices of a question back, the remedies).
 - **`useConversation` is the only seam to the model**: `useChat` on `/api/ask`, with
   `surface` and `locale` in the body. Its messages are the AI SDK's `UIMessage`, typed
   with this assistant's data parts (`AskData`), and like `useChat` the reply appears only
@@ -69,7 +69,9 @@ glass bar, then into a conversation.
   that end with text; not under reduced motion.
 - **An answer is done when its text is** (`isWritten`, the text part's `done` state), not
   when the stream closes. The follow-ups list under the latest answer only, quiet text
-  behind an arrow, and leave with it when the next question is sent.
+  behind an arrow, and leave with it when the next question is sent. A question back
+  lists its choices the same way (`Suggestions`), without the copy and regenerate
+  actions: it is a step towards the answer, not one.
 - **The thinking label becomes the answer's header** (`Thought`): "Thought for 2 s · 2
   sources", the time until writing starts, folding the sources open, or just "Thought for
   1 s" when nothing was read. The sources rise in one after the other; closing reverses

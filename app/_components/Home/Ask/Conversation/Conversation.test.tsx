@@ -60,13 +60,64 @@ describe('Conversation', () => {
     });
     const later: Message = { id: 'q2', role: 'user', parts: [{ type: 'text', text: 'Which stack?' }] };
     const onAsk = vi.fn();
-    show([question, reply('a', ['Old one?']), later, reply('b', ['Which stack?', 'What was hard?'])], 'streaming', vi.fn(), undefined, onAsk);
+    show(
+      [question, reply('a', ['Old one?']), later, reply('b', ['Which stack?', 'What was hard?'])],
+      'streaming',
+      vi.fn(),
+      undefined,
+      onAsk
+    );
 
     const list = screen.getByRole('list', { name: 'Suggested questions' });
     expect(screen.queryByRole('button', { name: 'Old one?' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'What was hard?' }));
     expect(onAsk).toHaveBeenCalledWith('What was hard?');
     expect(list.querySelectorAll('li')).toHaveLength(2);
+  });
+
+  it('offers the choices under a question back, in place of follow-ups and of the answer’s actions', () => {
+    const asking: Message = {
+      id: 'a',
+      role: 'assistant',
+      parts: [
+        { type: 'text', text: 'Which kind of work?', state: 'done' },
+        { type: 'data-choices', data: ['For the web', 'For AI'] },
+        { type: 'data-followUps', data: ['What was hard?'] },
+      ],
+    };
+    const onAsk = vi.fn();
+    show([question, asking], 'ready', vi.fn(), undefined, onAsk);
+
+    expect(screen.getByRole('list', { name: 'Possible answers' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Suggested questions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy answer' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'For AI' }));
+    expect(onAsk).toHaveBeenCalledWith('For AI');
+  });
+
+  const askingBack = (id: string, state: 'streaming' | 'done'): Message => ({
+    id,
+    role: 'assistant',
+    parts: [
+      { type: 'text', text: 'Which kind of work?', state },
+      { type: 'data-choices', data: ['For the web', 'For AI'] },
+    ],
+  });
+
+  it('offers no choice while the question back is still being written', () => {
+    show([question, askingBack('a', 'streaming')], 'streaming');
+    expect(screen.queryByRole('list', { name: 'Possible answers' })).toBeNull();
+  });
+
+  it('offers the choices under the latest answer only', () => {
+    const picked: Message = { id: 'q2', role: 'user', parts: [{ type: 'text', text: 'For AI' }] };
+    const answered: Message = {
+      id: 'b',
+      role: 'assistant',
+      parts: [{ type: 'text', text: 'Python, mostly.', state: 'done' }],
+    };
+    show([question, askingBack('a', 'done'), picked, answered], 'ready');
+    expect(screen.queryByRole('list', { name: 'Possible answers' })).toBeNull();
   });
 
   it('thinks under a question before any answer exists', () => {
@@ -77,7 +128,9 @@ describe('Conversation', () => {
   it('tells the visitor it is an AI assistant that can be wrong, and that nothing is kept', () => {
     show([question], 'submitted');
     expect(screen.getByText('AI assistant · knows my work')).toBeInTheDocument();
-    expect(screen.getByText(/AI version.*It can be wrong, and this site keeps none of your conversations\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(/AI version.*It can be wrong, and this site keeps none of your conversations\./)
+    ).toBeInTheDocument();
   });
 
   it('names the step it is on instead of thinking', () => {

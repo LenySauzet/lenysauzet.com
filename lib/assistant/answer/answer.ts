@@ -15,17 +15,12 @@ import { buildInstructions } from '../instructions/instructions';
 import type { Corpus } from '../knowledge/corpus';
 import { libraryOf } from '../knowledge/library';
 import { MAX_OUTPUT_TOKENS, MAX_STEPS, providerOptions, REASONING } from '../model';
-import { exchangesOf, type AskRequest } from '../request';
-import { documentsOf, planInput, planTool } from '../tools/plan';
+import { askedLast, exchangesOf, type AskRequest } from '../request';
+import { planner } from '../tools/plan';
 import { suggestTool } from '../tools/suggest';
 import { suggestFollowUps } from './follow-ups';
 import { errorName, usageOf, type Log } from './log';
 import { answerOnly } from './stream';
-
-const planOf = (input: unknown) => {
-  const plan = planInput.safeParse(input);
-  return plan.success ? { read: documentsOf(plan.data.read), button: plan.data.button } : { read: [], button: undefined };
-};
 
 export const STREAM_FAILURE = JSON.stringify({ code: 'unavailable' });
 
@@ -53,10 +48,11 @@ export function answer({ request, corpus, model, signal, today, log = console.in
       writer.write({ type: 'start' });
       const exchanges = exchangesOf(request);
       const messages = await convertToModelMessages(exchanges);
+      const planning = planner({ library, writer, askedLast: askedLast(exchanges) });
       const call = {
         model,
         instructions: buildInstructions({ corpus, locale, today: today ?? new Date().toISOString().slice(0, 10) }),
-        tools: { plan: planTool(library, writer), suggest: suggestTool },
+        tools: { plan: planning.tool, suggest: suggestTool },
         maxOutputTokens: MAX_OUTPUT_TOKENS,
         reasoning: REASONING,
         abortSignal: signal,
@@ -64,31 +60,41 @@ export function answer({ request, corpus, model, signal, today, log = console.in
       };
       const asked = exchanges.flatMap((exchange) => (exchange.role === 'user' ? [exchange.parts[0].text] : []));
       let suggesting: ReturnType<typeof suggestFollowUps> | undefined;
+      let broken = false;
       const result = streamText({
         ...call,
         messages,
-        stopWhen: isStepCount(MAX_STEPS),
+        stopWhen: [isStepCount(MAX_STEPS), () => planning.decision()?.ask !== undefined],
         prepareStep: ({ stepNumber }) => ({
           toolChoice: stepNumber === 0 ? { type: 'tool', toolName: 'plan' } : 'none',
         }),
         onStepEnd: ({ stepNumber, response }) => {
           if (stepNumber !== 0) return;
           writer.write({ type: 'message-metadata', messageMetadata: { thought: Date.now() - started } });
+          if (planning.decision()?.ask) return;
           suggesting = suggestFollowUps({ call, messages, planned: response.messages, asked, log });
         },
-        onError: ({ error }) => failed(error),
-        onEnd: ({ steps, totalUsage, finishReason }) =>
+        onError: ({ error }) => {
+          broken = true;
+          failed(error);
+        },
+        onEnd: ({ steps, totalUsage, finishReason }) => {
+          const plan = planning.decision();
           log({
             event: 'ask',
             prompt: PROMPT_VERSION,
             locale,
             turns: request.messages.length,
             steps: steps.length,
-            ...planOf(steps[0]?.toolCalls[0]?.input),
+            read: plan?.read ?? [],
+            button: plan?.button,
+            choices: plan?.ask?.choices.length ?? 0,
+            declined: plan?.askDeclined ?? false,
             ...usageOf(totalUsage),
             finishReason,
             ms: Date.now() - started,
-          }),
+          });
+        },
       });
       await toUIMessageStream<typeof call.tools, Message>({
         stream: result.stream,
@@ -99,6 +105,13 @@ export function answer({ request, corpus, model, signal, today, log = console.in
       })
         .pipeThrough(answerOnly())
         .pipeTo(new WritableStream({ write: (chunk) => writer.write(chunk) }));
+
+      const asking = planning.decision()?.ask;
+      if (asking && !broken) {
+        writer.write({ type: 'text-start', id: 'question' });
+        writer.write({ type: 'text-delta', id: 'question', delta: asking.question });
+        writer.write({ type: 'text-end', id: 'question' });
+      }
 
       const written = await Promise.all([result.finishReason, result.text]).then(
         ([reason, text]) => reason === 'stop' && text.trim() !== '',

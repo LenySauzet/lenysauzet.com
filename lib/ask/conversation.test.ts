@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { failureFrom, followUpsOf, isBusy, isThinking, isWritten, labelOf, remediesOf, turnsOf } from './conversation';
+import {
+  choicesOf,
+  failureFrom,
+  followUpsOf,
+  isBusy,
+  isThinking,
+  isWritten,
+  labelOf,
+  remediesOf,
+  turnsOf,
+} from './conversation';
 import type { Message } from './protocol';
 
 const user = (id: string, text = 'Hi'): Message => ({ id, role: 'user', parts: [{ type: 'text', text }] });
@@ -30,9 +40,23 @@ describe('remediesOf', () => {
 
 describe('followUpsOf', () => {
   it('reads the suggested questions, and none when there are none', () => {
-    const suggested: Message = { ...assistant('a', 'Yes.'), parts: [{ type: 'data-followUps', data: ['Which stack?'] }] };
+    const suggested: Message = {
+      ...assistant('a', 'Yes.'),
+      parts: [{ type: 'data-followUps', data: ['Which stack?'] }],
+    };
     expect(followUpsOf(suggested)).toEqual(['Which stack?']);
     expect(followUpsOf(assistant('a', 'Yes.'))).toEqual([]);
+  });
+});
+
+describe('choicesOf', () => {
+  it('reads the choices offered with a question back', () => {
+    const asking: Message = {
+      ...assistant('a', 'Which one?'),
+      parts: [{ type: 'data-choices', data: ['For the web', 'For AI'] }],
+    };
+    expect(choicesOf(asking)).toEqual(['For the web', 'For AI']);
+    expect(choicesOf(assistant('a', 'Yes.'))).toEqual([]);
   });
 });
 

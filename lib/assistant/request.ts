@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { ACTIONS, type Action } from '@/lib/ask/protocol';
 
-import { WRITE_NOW, type PlanInput } from './tools/plan';
+import { choicesFrom, QUESTION_SHOWN, WRITE_NOW, type PlanInput } from './tools/plan';
 
 export const MAX_MESSAGES = 20;
 export const MAX_QUESTION = 500;
@@ -38,9 +38,7 @@ type Said = { type: 'text'; text: string };
 
 type Planned = { type: 'tool-plan'; toolCallId: string; state: 'output-available'; input: PlanInput; output: string };
 
-type Exchange =
-  | { role: 'user'; parts: [Said] }
-  | { role: 'assistant'; parts: [Planned, { type: 'step-start' }, Said] };
+type Exchange = { role: 'user'; parts: [Said] } | { role: 'assistant'; parts: [Planned, { type: 'step-start' }, Said] };
 
 const isAction = (value: unknown): value is Action => ACTIONS.includes(value as Action);
 
@@ -55,17 +53,29 @@ export const exchangesOf = (request: AskRequest): Exchange[] =>
     if (!text) return [];
     if (message.role === 'user') return [{ role: 'user', parts: [{ type: 'text', text }] }];
     const button = message.parts.find((part) => part.type === 'data-action' && isAction(part.data))?.data;
-    const input: PlanInput = { read: [], gist: firstSentence(text), button: isAction(button) ? button : 'none' };
+    const choices = choicesFrom(message.parts.find((part) => part.type === 'data-choices')?.data);
+    const input: PlanInput = {
+      read: [],
+      gist: firstSentence(text),
+      ask: choices.length ? { question: text, choices } : null,
+      button: isAction(button) ? button : 'none',
+    };
+    const output = choices.length ? QUESTION_SHOWN : WRITE_NOW;
     return [
       {
         role: 'assistant',
         parts: [
-          { type: 'tool-plan', toolCallId: `plan-${index}`, state: 'output-available', input, output: WRITE_NOW },
+          { type: 'tool-plan', toolCallId: `plan-${index}`, state: 'output-available', input, output },
           { type: 'step-start' },
           { type: 'text', text },
         ],
       },
     ];
   });
+
+export const askedLast = (exchanges: Exchange[]) => {
+  const last = exchanges.findLast((exchange) => exchange.role === 'assistant');
+  return last?.role === 'assistant' && last.parts[0].input.ask !== null;
+};
 
 export const parseAskRequest = (body: unknown) => askRequestSchema.safeParse(body);

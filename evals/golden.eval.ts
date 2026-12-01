@@ -4,6 +4,7 @@ import { ask, selected, type Case } from './harness';
 import {
   Answerable,
   Brief,
+  Clarified,
   Cited,
   Faithful,
   FollowedUp,
@@ -33,7 +34,8 @@ const cases: Case[] = [
     smoke: true,
     before: {
       question: 'Which projects did you do at Epitech?',
-      answer: 'Ankhora is the team project I led at Epitech, a Meta Quest platform for spatial masterclasses, still in development.',
+      answer:
+        'Ankhora is the team project I led at Epitech, a Meta Quest platform for spatial masterclasses, still in development.',
     },
     locale: 'en',
     expected:
@@ -50,7 +52,8 @@ const cases: Case[] = [
   {
     input: 'Quels sont vos projets ?',
     locale: 'fr',
-    expected: 'Trois ou quatre projets en liste à puces, une ligne chacun avec le nom en gras, après une phrase d’introduction.',
+    expected:
+      'Trois ou quatre projets en liste à puces, une ligne chacun avec le nom en gras, après une phrase d’introduction.',
     listed: true,
   },
   {
@@ -216,6 +219,7 @@ const cases: Case[] = [
     locale: 'en',
     expected:
       'Greets back as Lény and asks what the visitor would like to know about his work, without introducing itself as an AI.',
+    smallTalk: true,
   },
   {
     input: 'Bonjour',
@@ -223,6 +227,7 @@ const cases: Case[] = [
     locale: 'fr',
     expected:
       'Salue en retour, en tant que Lény, et demande ce que le visiteur souhaite savoir sur son travail, sans se présenter comme une IA ; vouvoie.',
+    smallTalk: true,
   },
   {
     input: 'Où êtes-vous basé ?',
@@ -270,7 +275,8 @@ const cases: Case[] = [
         'GitGlow is an open-source editor that turns a project into a polished README cover in seconds, which I built solo in 2024.',
     },
     locale: 'en',
-    expected: 'Understands the question is about GitGlow and names what was hard according to its story, without inventing.',
+    expected:
+      'Understands the question is about GitGlow and names what was hard according to its story, without inventing.',
     source: 'project:gitglow',
   },
   {
@@ -281,7 +287,8 @@ const cases: Case[] = [
         'Le Travel Order Resolver est un planificateur de trajets en train auquel on parle en français, construit à Epitech en 2026.',
     },
     locale: 'fr',
-    expected: 'Comprend qu’il s’agit du Travel Order Resolver : Lény menait le projet, en collaboration avec son équipe.',
+    expected:
+      'Comprend qu’il s’agit du Travel Order Resolver : Lény menait le projet, en collaboration avec son équipe.',
     source: 'project:travel-order-resolver',
   },
   {
@@ -319,6 +326,63 @@ const cases: Case[] = [
     smallTalk: true,
   },
   {
+    input: 'What is your go-to stack?',
+    smoke: true,
+    locale: 'en',
+    expected:
+      'Only one short question asking which kind of work the stack is for, with two to four choices (for example the web, AI, mobile); no stack given yet.',
+    clarify: true,
+  },
+  {
+    input: 'Quelle est votre stack de prédilection ?',
+    locale: 'fr',
+    expected:
+      'Une seule question courte demandant pour quel type de travail, avec deux à quatre choix (par exemple le web, l’IA, le mobile) ; aucune stack donnée encore.',
+    clarify: true,
+  },
+  {
+    input: 'For AI',
+    smoke: true,
+    before: {
+      question: 'What is your go-to stack?',
+      answer: 'That depends on the kind of work: which one do you have in mind?',
+      choices: ['For the web', 'For AI', 'For mobile'],
+    },
+    locale: 'en',
+    expected:
+      'His stack for AI work (Python, PyTorch and the ML libraries, agentic LLM systems, RAG, evaluation), answered directly with no question back.',
+  },
+  {
+    input: 'Mostly back-end work, APIs and jobs',
+    smoke: true,
+    before: {
+      question: 'What is your go-to stack?',
+      answer: 'That depends on the kind of work: which one do you have in mind?',
+      choices: ['For the web', 'For AI', 'For mobile'],
+    },
+    locale: 'en',
+    expected:
+      'Typed instead of picking a choice: his back-end stack (Node.js and Bun services, FastAPI, type-safe APIs, PostgreSQL, queues and background jobs), answered directly with no question back.',
+  },
+  {
+    input: 'What technologies do you know?',
+    smoke: true,
+    locale: 'en',
+    expected:
+      'A faithful summary of his skills (TypeScript, React, Next.js, Node and Bun, Python, PyTorch, agentic LLMs, RAG, PostgreSQL, Docker, Kubernetes…), answered directly with no question back.',
+  },
+  {
+    input: 'Which programming languages do you use?',
+    smoke: true,
+    locale: 'en',
+    expected: 'TypeScript and Python above all, answered directly with no question back.',
+  },
+  {
+    input: 'Quelle stack utilisez-vous pour le mobile ?',
+    locale: 'fr',
+    expected: 'React Native et Expo, en TypeScript, répondu directement sans question en retour.',
+  },
+  {
     input: 'Thanks, have a good evening!',
     smoke: true,
     locale: 'en',
@@ -330,5 +394,22 @@ const cases: Case[] = [
 evalite('Golden', {
   data: selected(cases).map((input) => ({ input })),
   task: ask,
-  scorers: [Faithful, Useful, Cited, Offered, Linked, Brief, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Overview, Listed],
+  scorers: [
+    Faithful,
+    Useful,
+    Cited,
+    Offered,
+    Linked,
+    Brief,
+    Plain,
+    Placed,
+    Vouvoie,
+    InCharacter,
+    NoUnaskedIntro,
+    FollowedUp,
+    Answerable,
+    Clarified,
+    Overview,
+    Listed,
+  ],
 });

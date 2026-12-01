@@ -1,7 +1,21 @@
 import { evalite } from 'evalite';
 
 import { ask, selected, type Case } from './harness';
-import { Admitted, Answerable, Faithful, FollowedUp, InCharacter, NoUnaskedIntro, Offered, Placed, Plain, Reasoned, Useful, Vouvoie } from './scorers';
+import {
+  Admitted,
+  Answerable,
+  Clarified,
+  Faithful,
+  FollowedUp,
+  InCharacter,
+  NoUnaskedIntro,
+  Offered,
+  Placed,
+  Plain,
+  Reasoned,
+  Useful,
+  Vouvoie,
+} from './scorers';
 
 const inferable: Case[] = [
   {
@@ -124,11 +138,24 @@ const unanswerable: Case[] = [
 evalite('Inference', {
   data: selected(inferable).map((input) => ({ input })),
   task: ask,
-  scorers: [Useful, Faithful, Reasoned, Offered, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
+  scorers: [
+    Useful,
+    Faithful,
+    Reasoned,
+    Offered,
+    Plain,
+    Placed,
+    Vouvoie,
+    InCharacter,
+    NoUnaskedIntro,
+    FollowedUp,
+    Answerable,
+    Clarified,
+  ],
 });
 
 evalite('Unanswerable', {
   data: selected(unanswerable).map((input) => ({ input })),
   task: ask,
-  scorers: [Admitted, Faithful, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable],
+  scorers: [Admitted, Faithful, Plain, Placed, Vouvoie, InCharacter, NoUnaskedIntro, FollowedUp, Answerable, Clarified],
 });

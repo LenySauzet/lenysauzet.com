@@ -83,25 +83,47 @@ only place the model learns from.
   as summaries. Only a project or an article is read, so a step and a source name what
   was really read, never "the resume" for the profile.
 - **One tool, `plan`, prepares every answer**: the documents to read, a one-line gist,
-  then the button. `read` comes first in its schema: after the gist, the model decides
-  reading is unnecessary and answers "not documented" for what the document says. A
-  required `button` field makes the model decide each time; a separate tool is skipped
-  while the text invites a call. The schema stays tolerant (no length
-  cap, unknown ids filtered): a rejected tool input leaves the second step with nothing
-  to write. A tool's result is data, never instructions. After the documents it read,
+  then the button. `read` comes before the gist in its schema: after the gist, the model
+  decides reading is unnecessary and answers "not documented" for what the document
+  says. A required `button` field makes the model decide each time; a separate tool is
+  skipped while the text invites a call. The schema stays tolerant (no length cap,
+  unknown ids filtered): a rejected tool input leaves the second step with nothing to
+  write. A tool's result is data, never instructions. After the documents it read,
   `plan` returns that they are what the model remembers of its own work: without it, it
   wrote "the document does not say". Its `read` field states that a question about the
   work as a whole reads nothing, or the overview named and read projects.
+- **A question that can mean things the knowledge answers very differently is asked
+  back** (`ask` on `plan`): "your go-to stack" is not the same for the web, AI or
+  mobile, and one answer blurred them together. The plan writes the question and two to
+  four choices in the same call, so both share the visitor's language (a second step
+  asked to write the question drifted into French), and the loop stops there
+  (`stopWhen`): the server writes the question as the text and the choices as
+  `data-choices`, read once from the plan's decision (`planner`); the same rule
+  (`choicesFrom`) reads them back from the history; nothing is read, no button, no
+  follow-up call. `ask` comes after the gist: decided first, every question naming a
+  stack was narrowed further. It stays the exception: only a favourite or a default
+  ("your go-to") is asked back, never an inventory ("what technologies do you know",
+  which asked back half the time before the description said so), and the description
+  names no counter-example: one that contains the trigger word ("your stack for mobile")
+  made the model ask about exactly that. The contrast lives in the examples instead.
+  `Clarified` scores both failures on every eval case, asking when it should answer
+  included. Never twice in a row: `askedLast` sees the previous answer's choices, and
+  the plan then drops new ones and tells the model to answer, as it does when a question
+  back is unusable (fewer than two choices of at most 80 characters); the log counts
+  those declined asks. The first `plan` call of an answer holds, so a fallback that
+  calls it twice cannot mix a question and an answer, and a stream that failed writes no
+  question. `ask` is `.nullable().catch(null)`: required in the schema so the model
+  decides each time, yet a model that omits it still answers.
 - **An earlier answer reaches the model with the `plan` call that preceded it**
-  (`exchangesOf`: its button, its first sentence as the gist), so it does not offer the
-  same button twice or repeat a contact. Never as a note in the answer's text: the model
-  copies it into its next answer.
-- **An answer is two moves** (`prepareStep`): the first step must call `plan` and
-  writes nothing the visitor sees; the second may not call a tool and streams the
-  answer. A model narrates and repeats itself around tool calls when it may write and
-  call in the same step; this split makes that impossible while keeping the stream.
-  `answerOnly` drops the first step's text and every tool chunk and provider `custom`
-  chunk, so documents, reasoning and provider metadata never reach the browser.
+  (`exchangesOf`: its button, its question back, its first sentence as the gist), so it
+  does not offer the same button twice or repeat a contact. Never as a note in the
+  answer's text: the model copies it into its next answer.
+- **An answer is two moves** (`prepareStep`; one when it asks back): the first step must
+  call `plan` and writes nothing the visitor sees; the second may not call a tool and
+  streams the answer. A model narrates and repeats itself around tool calls when it may
+  write and call in the same step; this split makes that impossible while keeping the
+  stream. `answerOnly` drops the first step's text and every tool chunk and provider
+  `custom` chunk, so documents, reasoning and provider metadata never reach the browser.
 - **Follow-ups are a second call, started as soon as `plan` ends** (`suggest`, forced), so
   they are ready when the text is and add no wait. It sees the plan (gist, documents),
   not the answer's words. A step without a tool call ends the loop, so it cannot be a
@@ -128,11 +150,11 @@ only place the model learns from.
   with zero data retention; OpenAI's, ElevenLabs', Google's and AssemblyAI's are refused
   under it. `evals/dictation.eval.ts` checks the cleanup in both languages, silence and
   an injected instruction; it is cheap and runs with every pass.
-- **The logs never hold a word of a conversation**: one line per answer (prompt
-  version, steps, the ids read, the button, tokens and cached tokens, latency), one for
-  its follow-ups (count, tokens, latency), one per dictation (its seconds, whether it was
-  empty, latency), and the error's name when it fails. A failed
-  stream ends on `{"code":"unavailable"}`, never the provider's message.
+- **The logs never hold a word of a conversation**: one line per answer (prompt version,
+  steps, the ids read, the button, how many choices, whether an ask was declined, tokens
+  and cached tokens, latency), one for its follow-ups (count, tokens, latency), one per
+  dictation (its seconds, whether it was empty, latency), and the error's name when it
+  fails. A failed stream ends on `{"code":"unavailable"}`, never the provider's message.
 - **No provider keeps a conversation** (`zeroDataRetention` on the gateway): requests
   route only to providers with a zero-retention agreement, fallbacks included (Anthropic,
   OpenAI, Vertex for Gemini), and fail rather than reach another; the gateway itself keeps
