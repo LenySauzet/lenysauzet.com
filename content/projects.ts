@@ -40,6 +40,7 @@ export const projects: Project[] = [
     year: '2025',
     featured: true,
     image: 'projects/blog/cover.jpg',
+    video: 'projects/blog/preview.mp4',
     action: { kind: 'app', href: 'https://blog.lenysauzet.com' },
   },
   {
