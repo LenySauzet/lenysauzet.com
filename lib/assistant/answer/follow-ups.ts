@@ -6,7 +6,8 @@ import { errorName, usageOf, type Log } from './log';
 
 const SUGGEST_NOW = 'Suggest what I could ask you next, once you have given the answer you planned.';
 
-export const FOLLOW_UPS_GRACE_MS = 1500;
+export const FOLLOW_UPS_GRACE_MS = 6000;
+export const FOLLOW_UPS_DEADLINE_MS = 25_000;
 
 type Call = Omit<Parameters<typeof generateText>[0], 'prompt' | 'messages' | 'toolChoice'>;
 
@@ -49,12 +50,13 @@ export function suggestFollowUps(input: FollowUpsInput) {
     call: { ...input.call, abortSignal: abortSignal ? AbortSignal.any([abortSignal, late.signal]) : late.signal },
   });
   return {
-    take: () =>
+    take: (started: number) =>
       new Promise<string[]>((resolve) => {
+        const wait = Math.max(0, Math.min(FOLLOW_UPS_GRACE_MS, FOLLOW_UPS_DEADLINE_MS - (Date.now() - started)));
         const timer = setTimeout(() => {
           late.abort();
           resolve([]);
-        }, FOLLOW_UPS_GRACE_MS);
+        }, wait);
         void suggesting.then((followUps) => {
           clearTimeout(timer);
           resolve(followUps);

@@ -3,9 +3,9 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type ChatTransport } from 'ai';
 import { useLocale } from 'next-intl';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { failureFrom, isBusy, textOf, type Notice } from '@/lib/ask/conversation';
+import { answeredIn, failureFrom, isAnswering, isBusy, textOf, type Notice } from '@/lib/ask/conversation';
 import type { Message, Step } from '@/lib/ask/protocol';
 
 const ASK_API = '/api/ask';
@@ -22,7 +22,6 @@ export function useConversation(transport?: ChatTransport<Message>) {
   const locale = useLocale();
   const [step, setStep] = useState<Step>();
   const [notices, setNotices] = useState<Record<string, Notice>>({});
-  const [answered, setAnswered] = useState(0);
   const chatTransport = useMemo<ChatTransport<Message>>(
     () =>
       transport ??
@@ -37,12 +36,23 @@ export function useConversation(transport?: ChatTransport<Message>) {
     onData: (part) => {
       if (part.type === 'data-status') setStep(part.data);
     },
-    onFinish: ({ message, isAbort, isError }) => {
-      if (!isAbort && !isError && textOf(message)) setAnswered((count) => count + 1);
-    },
   });
   const { messages, status, error, sendMessage, regenerate, stop: abort, setMessages, clearError } = chat;
-  const busy = isBusy(status);
+  const streaming = isBusy(status);
+  const busy = isAnswering(messages, status);
+  const settling = useRef(false);
+
+  const afterStream = useCallback(
+    (next: () => Promise<void>) => {
+      if (!streaming) return void next();
+      settling.current = true;
+      void abort().then(() => {
+        settling.current = false;
+        return next();
+      });
+    },
+    [streaming, abort]
+  );
   const last = messages.at(-1);
   const writing = last?.role === 'assistant' && textOf(last) !== '';
   const question = messages.findLast((message) => message.role === 'user');
@@ -61,27 +71,30 @@ export function useConversation(transport?: ChatTransport<Message>) {
   const send = useCallback(
     (input: string) => {
       const text = input.trim();
-      if (!text || busy) return;
+      if (!text || busy || settling.current) return;
       setStep(undefined);
       if (error) {
         note(failureFrom(error));
         clearError();
       }
-      void sendMessage({ text });
+      afterStream(() => sendMessage({ text }));
     },
-    [busy, error, note, clearError, sendMessage]
+    [busy, error, note, clearError, afterStream, sendMessage]
   );
 
   const retry = useCallback(() => {
-    if (busy || !question) return;
+    if (busy || settling.current || !question) return;
     setStep(undefined);
     note();
     clearError();
-    if (last?.role === 'user' || (last && !textOf(last))) {
-      setMessages(messages.slice(0, messages.indexOf(question)));
-      void sendMessage({ text: textOf(question) });
-    } else void regenerate();
-  }, [busy, question, last, messages, note, clearError, setMessages, sendMessage, regenerate]);
+    afterStream(() => {
+      if (last?.role === 'user' || (last && !textOf(last))) {
+        setMessages(messages.slice(0, messages.indexOf(question)));
+        return sendMessage({ text: textOf(question) });
+      }
+      return regenerate();
+    });
+  }, [busy, question, last, messages, note, clearError, afterStream, setMessages, sendMessage, regenerate]);
 
   const stop = useCallback(() => {
     if (!busy) return;
@@ -100,7 +113,7 @@ export function useConversation(transport?: ChatTransport<Message>) {
   return {
     messages,
     status,
-    answered,
+    answered: answeredIn(messages),
     step: busy && !writing ? step : undefined,
     notices: error && question ? { ...notices, [question.id]: failureFrom(error) } : notices,
     send,

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  answeredIn,
   choicesOf,
   failureFrom,
   followUpsOf,
+  isAnswering,
   isBusy,
   isThinking,
   isWritten,
@@ -116,5 +118,20 @@ describe('labelOf', () => {
   it('falls back to the host of an untitled source', () => {
     expect(labelOf({ type: 'source-url', sourceId: 's', url: 'https://www.tolk.ai/about' })).toBe('www.tolk.ai');
     expect(labelOf({ type: 'source-url', sourceId: 's', url: '/resume', title: 'Resume' })).toBe('Resume');
+  });
+});
+
+describe('isAnswering', () => {
+  it('is busy until the answer is written, not until its stream closes', () => {
+    const asked: Message = { id: 'q', role: 'user', parts: [{ type: 'text', text: 'Hi' }] };
+    const writing: Message = { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Hel', state: 'streaming' }] };
+    const written: Message = { id: 'a', role: 'assistant', parts: [{ type: 'text', text: 'Hello.', state: 'done' }] };
+    expect(isAnswering([asked], 'submitted')).toBe(true);
+    expect(isAnswering([asked, writing], 'streaming')).toBe(true);
+    expect(isAnswering([asked, written], 'streaming')).toBe(false);
+    expect(isAnswering([asked, written], 'ready')).toBe(false);
+    expect(answeredIn([asked, writing])).toBeUndefined();
+    expect(answeredIn([asked, written])).toBe('a');
+    expect(answeredIn([asked, written, asked])).toBeUndefined();
   });
 });
