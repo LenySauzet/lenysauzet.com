@@ -31,7 +31,7 @@ export const projects: Project[] = [
     slug: 'ankhora',
     title: 'Ankhora',
     year: '2026',
-    image: 'projects/ankhora/cover.jpg',
+    image: 'projects/ankhora/cover-icon.jpg',
     action: source('Ankhora'),
   },
   {
