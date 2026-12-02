@@ -49,6 +49,7 @@ export const projects: Project[] = [
     year: '2024',
     featured: true,
     image: 'projects/gitglow/cover.jpg',
+    video: 'projects/gitglow/preview.mp4',
     action: { kind: 'app', href: 'https://gitglow.lenysauzet.com' },
   },
   {
