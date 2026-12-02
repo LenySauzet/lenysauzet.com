@@ -142,10 +142,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   hydration. Images are lazy, served as AVIF then WebP; only the top-left card, the one
   above the fold in every layout, loads eagerly at high priority. Next's own
   `placeholder="blur"` swaps without a transition, hence the separate layer. A failed image leaves hatching and an icon.
-  The media frame is cut by a plain mask, not `overflow-hidden`: an overflow clip trims
-  each child on its own, so a light cover shows through the scrim's antialiased edge as
-  a pale hairline on the rounded corners, while a mask cuts the composited frame once,
-  along its radius. `clip-path` does the same in Chrome only.
+  The media frame is cut by a plain mask, not `overflow-hidden`: Chrome and Safari clip
+  each layer antialiased, so a light cover leaks through the scrim as a pale hairline on
+  the corners. `clip-path` fixes it in Chrome only.
   A card takes its cover's ratio, so a square or portrait cover is a taller tile and
   the lanes rebalance on it. A video is a silent loop in its cover's ratio, encoded for
   the card: 1280px wide, H.264, 30 fps, CRF 26, no audio, fast start, about 1 MB
