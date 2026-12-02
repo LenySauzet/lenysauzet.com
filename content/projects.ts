@@ -115,7 +115,7 @@ export const projects: Project[] = [
     slug: 'pneumonia-classifier',
     title: 'Pneumonia Classifier',
     year: '2025',
-    image: 'projects/pneumonia-classifier/cover.jpg',
+    image: 'projects/pneumonia-classifier/cover-xray.jpg',
     action: source('pneumonia-classifier'),
   },
 ];
