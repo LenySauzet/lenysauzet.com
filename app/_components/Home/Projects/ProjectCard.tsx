@@ -26,7 +26,7 @@ export function ProjectCard({ project, image, eager, className }: ProjectCardPro
       className={cn('flex flex-col gap-1.5 rounded-2xl border bg-card p-1.5', className)}
     >
       <div
-        className="relative overflow-hidden rounded-xl bg-well"
+        className="relative rounded-xl bg-well [mask-image:linear-gradient(#000,#000)]"
         style={{ aspectRatio: `${image.width} / ${image.height}` }}
       >
         <ProjectMedia
