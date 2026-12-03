@@ -100,7 +100,7 @@ export const projects: Project[] = [
     slug: 'db-administration-software',
     title: 'DB Administration Software',
     year: '2023',
-    image: 'projects/db-administration-software/cover.jpg',
+    image: 'projects/db-administration-software/cover-panel.jpg',
     action: source('DB-Administration-Software'),
   },
   { slug: 'hangman', title: 'Hangman', year: '2023', image: 'projects/hangman/cover.jpg', action: source('Hangman') },
