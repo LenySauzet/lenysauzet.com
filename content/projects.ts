@@ -56,7 +56,8 @@ export const projects: Project[] = [
     slug: 'travel-order-resolver',
     title: 'Travel Order Resolver',
     year: '2026',
-    image: 'projects/travel-order-resolver/cover.jpg',
+    image: 'projects/travel-order-resolver/cover-demo.jpg',
+    video: 'projects/travel-order-resolver/preview.mp4',
     action: source('travel-order-resolver'),
   },
   {
