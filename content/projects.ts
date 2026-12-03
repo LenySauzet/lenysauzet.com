@@ -95,7 +95,7 @@ export const projects: Project[] = [
     video: 'projects/robot-eyes/preview.mp4',
     action: source('OTO-BOT'),
   },
-  { slug: 'trigrid', title: 'TriGrid', year: '2023', image: 'projects/trigrid/cover-knot.png', action: source('TriGrid') },
+  { slug: 'trigrid', title: 'TriGrid', year: '2023', image: 'projects/trigrid/cover-grid.png', action: source('TriGrid') },
   {
     slug: 'db-administration-software',
     title: 'DB Administration Software',
