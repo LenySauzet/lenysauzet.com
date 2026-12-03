@@ -70,7 +70,7 @@ export const projects: Project[] = [
     slug: 'q-learning-taxi-v3',
     title: 'Taxi v3 Q-Learning',
     year: '2026',
-    image: 'projects/q-learning-taxi-v3/cover.jpg',
+    image: 'projects/q-learning-taxi-v3/cover-town.jpg',
     action: source('q-learning-taxi-v3'),
   },
   {
