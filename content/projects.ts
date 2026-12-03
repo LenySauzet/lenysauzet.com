@@ -103,7 +103,7 @@ export const projects: Project[] = [
     image: 'projects/db-administration-software/cover-panel.jpg',
     action: source('DB-Administration-Software'),
   },
-  { slug: 'hangman', title: 'Hangman', year: '2023', image: 'projects/hangman/cover.jpg', action: source('Hangman') },
+  { slug: 'hangman', title: 'Hangman', year: '2023', image: 'projects/hangman/cover-heart.png', action: source('Hangman') },
   {
     slug: 'intelligent-ai-chatbot',
     title: 'Intelligent AI Chatbot',
