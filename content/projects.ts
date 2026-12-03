@@ -77,7 +77,7 @@ export const projects: Project[] = [
     slug: 'my-quest',
     title: 'Meta Quest Referral Hub',
     year: '2025',
-    image: 'projects/my-quest/cover.jpg',
+    image: 'projects/my-quest/cover-app.jpg',
     action: { kind: 'app', href: 'https://my-quest-eight.vercel.app' },
   },
   {
