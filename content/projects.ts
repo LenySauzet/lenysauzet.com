@@ -84,7 +84,7 @@ export const projects: Project[] = [
     slug: 'lms-platform',
     title: 'LMS Platform',
     year: '2024',
-    image: 'projects/lms-platform/cover.jpg',
+    image: 'projects/lms-platform/cover-browse.jpg',
     action: source('lms-platform'),
   },
   {
