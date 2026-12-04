@@ -64,7 +64,7 @@ export const projects: Project[] = [
     title: 'Distributed Task Queue',
     year: '2026',
     image: 'projects/python-distributed-task-queue/cover-strip.png',
-    video: 'projects/python-distributed-task-queue/preview.mp4',
+    video: 'projects/python-distributed-task-queue/preview-scroll.mp4',
     action: source('python-distributed-task-queue'),
   },
   {
