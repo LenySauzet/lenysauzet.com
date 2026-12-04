@@ -108,7 +108,7 @@ export const projects: Project[] = [
     slug: 'intelligent-ai-chatbot',
     title: 'Intelligent AI Chatbot',
     year: '2025',
-    image: 'projects/intelligent-ai-chatbot/cover.jpg',
+    image: 'projects/intelligent-ai-chatbot/cover-orb.jpg',
     action: source('intelligent-ai-chatbot'),
   },
   {
