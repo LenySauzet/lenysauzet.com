@@ -65,4 +65,21 @@ describe('ProjectMedia', () => {
       'https://cdn.lenysauzet.com/portfolio/atrean.mp4'
     );
   });
+
+  it('arrives with its still and takes over from it at once when it starts playing', () => {
+    const { container } = render(
+      <ProjectMedia image={image} video="https://cdn.lenysauzet.com/portfolio/atrean.mp4" meta={meta} />
+    );
+    const layer = container.querySelector('[data-slot=media]')!;
+    const video = container.querySelector('video')!;
+
+    expect(layer).toContainElement(container.querySelector('img'));
+    expect(layer).toContainElement(video);
+    expect(video).toHaveClass('opacity-0');
+    expect(video.className).not.toMatch(/transition/);
+
+    fireEvent.playing(video);
+
+    expect(video).not.toHaveClass('opacity-0');
+  });
 });

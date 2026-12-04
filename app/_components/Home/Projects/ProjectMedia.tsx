@@ -60,26 +60,27 @@ export function ProjectMedia({ image, meta, video, eager = false, className }: P
           />
         </div>
       ) : (
-        <Image
-          src={image}
-          alt=""
-          width={meta.width}
-          height={meta.height}
-          sizes={SIZES}
-          loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : undefined}
-          onLoad={() => setState('loaded')}
-          onError={() => setState('failed')}
-          className={cn('relative size-full object-cover', ARRIVAL, !shown && PENDING)}
-        />
-      )}
-
-      {video && (
-        <ProjectVideo
-          src={video}
-          onPlaying={() => setPlaying(true)}
-          className={cn('absolute inset-0 size-full object-cover', ARRIVAL, !(seen && playing) && PENDING)}
-        />
+        <div data-slot="media" className={cn('absolute inset-0', ARRIVAL, !shown && PENDING)}>
+          <Image
+            src={image}
+            alt=""
+            width={meta.width}
+            height={meta.height}
+            sizes={SIZES}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={eager ? 'high' : undefined}
+            onLoad={() => setState('loaded')}
+            onError={() => setState('failed')}
+            className="size-full object-cover"
+          />
+          {video && (
+            <ProjectVideo
+              src={video}
+              onPlaying={() => setPlaying(true)}
+              className={cn('absolute inset-0 size-full object-cover', !playing && 'opacity-0')}
+            />
+          )}
+        </div>
       )}
     </div>
   );
