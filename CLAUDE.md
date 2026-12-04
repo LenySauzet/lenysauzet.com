@@ -151,8 +151,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   (`ffmpeg -i <src> -an -vf "scale=1280:-2:flags=lanczos,fps=30" -c:v libx264 -preset
   slow -crf 26 -pix_fmt yuv420p -movflags +faststart -map_metadata -1 preview.mp4`), and
   the cover is its first frame at 2560px wide. The cover and its video arrive as one
-  layer and the video then replaces the cover at once: a video with its own fade blurs in
-  already moving over the still cover, and a moving loop shows every shape twice. CRF 26 suits a light interface; a dark
+  layer, the video covering the still as soon as it plays: a video fading in on its own
+  moves over the still and doubles every shape. CRF 26 suits a light interface; a dark
   one with fine texture (scanlines, a dot grid) loses it as noise and blocks in its
   gradients, so it takes `-crf 18 -tune grain`. Articles as actions wait for content. A card's link is named
   after its project, and says when it opens a new tab.
