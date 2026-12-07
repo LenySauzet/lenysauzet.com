@@ -192,8 +192,9 @@ glass bar, then into a conversation.
   under its toolbar itself.
 - **The open bar is `touch-none`** while focused or expanded: a drag that starts on the
   header or the field would otherwise scroll the page behind it, and on iOS move the
-  panel with the visual viewport. The log, the field and the topics are scroll containers
-  of their own, so they still scroll.
+  panel with the visual viewport. A scroll container decides its own touches, so the
+  one-line field is `touch-none` too, the topics `touch-pan-x`, and the log and the
+  stacked field keep scrolling with `overscroll-contain`.
 - **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS and Chrome on Android
   cover the page without resizing it, so the dock is translated by what the visual viewport
   hides, and the log is capped to the room left under the status bar. A pinch zoom also
