@@ -4,6 +4,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 const UNITS = ['100svh', '100dvh', '100lvh'] as const;
 
+const HIDDEN: Record<string, string> = {
+  dock: '.fixed.bottom-4',
+  hit: '.shadow-pill::after',
+  island: '.fixed.bottom-6',
+  toolbar: 'vercel-live-feedback',
+};
+
 export function LayoutProbe() {
   const on = useSyncExternalStore(
     () => () => {},
@@ -12,7 +19,6 @@ export function LayoutProbe() {
   );
   const [lines, setLines] = useState<string[]>([]);
   const inset = useRef<HTMLDivElement>(null);
-  const edge = useRef<HTMLDivElement>(null);
   const units = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
@@ -27,10 +33,10 @@ export function LayoutProbe() {
         `inner ${window.innerHeight} client ${document.documentElement.clientHeight} scrollY ${Math.round(window.scrollY)}`,
         `vv h ${vv?.height.toFixed(1)} top ${vv?.offsetTop.toFixed(1)} scale ${vv?.scale.toFixed(2)}`,
         `safe b ${pad?.paddingBottom} t ${pad?.paddingTop} l ${pad?.paddingLeft}`,
-        `fixed bottom:0 at ${edge.current?.getBoundingClientRect().top.toFixed(1)}`,
         UNITS.map((unit, index) => `${unit.slice(3)} ${units.current[index]?.offsetHeight}`).join(' '),
         `dock ${dock?.style.translate || '0'} room ${dock?.style.getPropertyValue('--ask-log-room') || '-'}`,
         `bar bottom ${frame?.getBoundingClientRect().bottom.toFixed(1)} focus ${document.activeElement?.tagName}`,
+        `hidden ${new URLSearchParams(window.location.search).get('hide') ?? '-'}`,
       ]);
       rafId = window.requestAnimationFrame(read);
     };
@@ -39,6 +45,10 @@ export function LayoutProbe() {
   }, [on]);
 
   if (!on) return null;
+
+  const hide = (new URLSearchParams(window.location.search).get('hide') ?? '')
+    .split(',')
+    .flatMap((key) => (HIDDEN[key] ? [HIDDEN[key]] : []));
 
   return (
     <>
@@ -52,7 +62,6 @@ export function LayoutProbe() {
           paddingLeft: 'env(safe-area-inset-left)',
         }}
       />
-      <div ref={edge} aria-hidden className="pointer-events-none invisible fixed bottom-0 left-0 size-0" />
       {UNITS.map((unit, index) => (
         <div
           key={unit}
@@ -64,6 +73,7 @@ export function LayoutProbe() {
           style={{ height: unit }}
         />
       ))}
+      {hide.length > 0 && <style>{`${hide.join(',')}{display:none!important}`}</style>}
       <pre className="pointer-events-none fixed top-14 left-2 z-[100] rounded bg-black/80 p-2 font-mono text-[10px] leading-tight text-white">
         {lines.join('\n')}
       </pre>

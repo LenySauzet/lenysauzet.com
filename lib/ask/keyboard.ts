@@ -1,6 +1,7 @@
 const ZOOMED = 1.01;
 const KEYBOARD = 150;
 const STATUS_BAR_ROOM = 64;
+const PANEL_CHROME = 116;
 const SMALLEST_LOG = 96;
 
 export interface Visible {
@@ -15,7 +16,7 @@ export const liftAbove = (layoutBottom: number, visible: Visible, typing: boolea
   return hidden >= KEYBOARD ? hidden : 0;
 };
 
-export const logRoom = (chrome: number, gap: number, visible: Visible) =>
+export const logRoom = (visible: Visible) =>
   visible.scale > ZOOMED
     ? null
-    : Math.max(SMALLEST_LOG, Math.floor(visible.height - STATUS_BAR_ROOM - gap - chrome));
+    : Math.max(SMALLEST_LOG, Math.floor(visible.height - STATUS_BAR_ROOM - PANEL_CHROME));

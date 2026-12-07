@@ -72,14 +72,11 @@ function AskBar({ className }: { className?: string }) {
       const typing = document.activeElement instanceof HTMLTextAreaElement && !!root.current?.contains(document.activeElement);
       lift.current = liftAbove(bottom, visible, typing);
       anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
-      const log = element.querySelector<HTMLElement>('[role=log]');
-      if (log) {
-        const room = logRoom(element.offsetHeight - log.offsetHeight, gap, visible);
-        if (room === null) anchor.style.removeProperty('--ask-log-room');
-        else anchor.style.setProperty('--ask-log-room', `${room}px`);
-      }
+      const room = logRoom(visible);
+      if (room === null) anchor.style.removeProperty('--ask-log-room');
+      else anchor.style.setProperty('--ask-log-room', `${room}px`);
     }
-    const top = element.getBoundingClientRect().top - (offers.current ? TOPICS_ROOM : 0);
+    const top = element.getBoundingClientRect().top + lift.current - (offers.current ? TOPICS_ROOM : 0);
     askClearance.set(Math.round(bottom - top));
   }, []);
 

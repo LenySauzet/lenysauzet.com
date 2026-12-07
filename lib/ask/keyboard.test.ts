@@ -36,19 +36,19 @@ describe('liftAbove', () => {
 });
 
 describe('logRoom', () => {
-  it('gives the log what the visible area leaves once the panel chrome and the status bar are in', () => {
-    expect(logRoom(150, 16, keyboard)).toBe(190);
+  it('gives the log what the visible area leaves once the status bar and the panel chrome are in', () => {
+    expect(logRoom(keyboard)).toBe(240);
   });
 
-  it('grows with the visible area', () => {
-    expect(logRoom(150, 16, page)).toBe(530);
+  it('depends on the visible area alone, so the panel animating its own height cannot feed it', () => {
+    expect(logRoom(page)).toBe(580);
   });
 
   it('keeps a few lines of conversation however little room is left', () => {
-    expect(logRoom(150, 16, { ...keyboard, height: 200 })).toBe(96);
+    expect(logRoom({ ...keyboard, height: 200 })).toBe(96);
   });
 
   it('leaves the log alone under a pinch zoom, where the visible area pans over the page', () => {
-    expect(logRoom(150, 16, { top: 400, height: 380, scale: 2 })).toBeNull();
+    expect(logRoom({ top: 400, height: 380, scale: 2 })).toBeNull();
   });
 });
