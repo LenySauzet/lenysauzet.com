@@ -186,12 +186,12 @@ glass bar, then into a conversation.
   variable on the root cost.
 - **Nothing fixed touches the bottom edge on iOS**: Safari 26 stops drawing the page under
   its floating toolbar as soon as a wide fixed element sits there, transparent or not. The
-  dock is offset by the safe area rather than padded, and `PageBlur` is hidden on iOS,
-  where Safari blurs under its toolbar itself.
-- **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS covers the page
-  without resizing it, so the dock is translated by what the visual viewport hides, and
-  the log is capped to the room left under the status bar. A pinch zoom also shrinks the
-  visual viewport, so a zoomed page lifts nothing.
+  dock sits 1rem off the edge rather than padding up from it, and `PageBlur` is hidden on
+  iOS, where Safari blurs under its toolbar itself.
+- **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS and Chrome on Android
+  cover the page without resizing it, so the dock is translated by what the visual viewport
+  hides, and the log is capped to the room left under the status bar. A pinch zoom also
+  shrinks the visual viewport, so a zoomed page neither lifts nor caps anything.
 - **The capsule's hit area is 44px**, drawn by a pseudo-element only while it is tiny:
   over the open bar it would swallow taps meant for the field.
 - **Tests replace `AnimatePresence`**: Motion's exits never finish under fake timers.

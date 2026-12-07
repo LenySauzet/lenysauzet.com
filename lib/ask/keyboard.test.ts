@@ -47,4 +47,8 @@ describe('logRoom', () => {
   it('keeps a few lines of conversation however little room is left', () => {
     expect(logRoom(300, -400, keyboard)).toBe(96);
   });
+
+  it('leaves the log alone under a pinch zoom, where the visible area pans over the page', () => {
+    expect(logRoom(240, 300, { top: 400, height: 380, scale: 2 })).toBeNull();
+  });
 });

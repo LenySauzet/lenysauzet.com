@@ -12,4 +12,6 @@ export const liftAbove = (layoutBottom: number, visible: Visible) =>
   visible.scale > ZOOMED ? 0 : Math.max(0, Math.round(layoutBottom - (visible.top + visible.height)));
 
 export const logRoom = (logHeight: number, frameTop: number, visible: Visible) =>
-  Math.max(SMALLEST_LOG, Math.floor(logHeight + frameTop - visible.top - STATUS_BAR_ROOM));
+  visible.scale > ZOOMED
+    ? null
+    : Math.max(SMALLEST_LOG, Math.floor(logHeight + frameTop - visible.top - STATUS_BAR_ROOM));

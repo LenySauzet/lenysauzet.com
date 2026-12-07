@@ -74,7 +74,8 @@ function AskBar({ className }: { className?: string }) {
       const log = element.querySelector<HTMLElement>('[role=log]');
       if (log) {
         const room = logRoom(log.offsetHeight, element.getBoundingClientRect().top, visible);
-        anchor.style.setProperty('--ask-log-room', `${room}px`);
+        if (room === null) anchor.style.removeProperty('--ask-log-room');
+        else anchor.style.setProperty('--ask-log-room', `${room}px`);
       }
     }
     const top = element.getBoundingClientRect().top - (offers.current ? TOPICS_ROOM : 0);
@@ -96,7 +97,7 @@ function AskBar({ className }: { className?: string }) {
     const schedule = () => {
       if (!rafId) rafId = window.requestAnimationFrame(() => ((rafId = 0), place()));
     };
-    const resized = new ResizeObserver(place);
+    const resized = new ResizeObserver(schedule);
     resized.observe(element);
     const listening = new AbortController();
     window.addEventListener('resize', place, { signal: listening.signal });
@@ -150,7 +151,7 @@ function AskBar({ className }: { className?: string }) {
     <div
       ref={dock}
       className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
+        'pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
         className
       )}
     >
