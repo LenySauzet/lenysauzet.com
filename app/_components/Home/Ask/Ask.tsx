@@ -156,7 +156,7 @@ function AskBar({ className }: { className?: string }) {
       <div
         ref={root}
         data-presence-ignore
-        className="pointer-events-auto visible relative w-full max-w-[30rem]"
+        className={cn('pointer-events-auto visible relative w-full max-w-[30rem]', (focused || expanded) && 'touch-none')}
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
