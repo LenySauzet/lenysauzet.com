@@ -9,6 +9,10 @@ const DOCK: Record<string, string> = {
   narrow80: 'left:10%!important;right:10%!important;padding-inline:0!important',
   raise32: 'bottom:32px!important',
   raise48: 'bottom:48px!important',
+  raise64: 'bottom:64px!important',
+  raise80: 'bottom:80px!important',
+  raise96: 'bottom:96px!important',
+  cover: 'top:0!important;bottom:0!important;align-items:flex-end!important;padding-bottom:16px!important',
 };
 
 const HIDDEN: Record<string, string> = {
