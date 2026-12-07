@@ -196,7 +196,8 @@ glass bar, then into a conversation.
   one-line field is `touch-none` too, the topics `touch-pan-x`, and the log and the
   stacked field keep scrolling with `overscroll-contain`.
 - **The jump to the latest answer keeps the field's focus** (`preventDefault` on pointer
-  down). The log is capped only while the keyboard lifts the bar, and the cap moves only
+  down). The log is capped only while the field has focus (iOS may shrink the page under
+  the keyboard rather than cover it, and then nothing is lifted), and the cap moves only
   by 24px or more (`roomChange`): following every pixel the visual viewport reports while
   Safari settles made the panel shrink and grow several times. When the keyboard closes
   the cap goes and the log grows back over 300ms (`data-growing` on the dock); it never

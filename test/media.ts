@@ -1,12 +1,18 @@
-const preferences = { reducedMotion: true };
+const preferences = { reducedMotion: true, coarse: false };
 
 export const prefersReducedMotion = (reduced: boolean) => {
   preferences.reducedMotion = reduced;
 };
 
+export const touchScreen = (coarse: boolean) => {
+  preferences.coarse = coarse;
+};
+
 export const matchMedia = (query: string) =>
   ({
-    matches: /prefers-reduced-motion/.test(query) && preferences.reducedMotion,
+    matches:
+      (/prefers-reduced-motion/.test(query) && preferences.reducedMotion) ||
+      (/pointer: coarse/.test(query) && preferences.coarse),
     media: query,
     onchange: null,
     addEventListener: () => {},
@@ -16,4 +22,7 @@ export const matchMedia = (query: string) =>
     dispatchEvent: () => false,
   }) as MediaQueryList;
 
-export const resetMedia = () => prefersReducedMotion(true);
+export const resetMedia = () => {
+  prefersReducedMotion(true);
+  touchScreen(false);
+};

@@ -73,7 +73,7 @@ function AskBar({ className }: { className?: string }) {
       const typing = document.activeElement instanceof HTMLTextAreaElement && !!root.current?.contains(document.activeElement);
       lift.current = liftAbove(bottom, visible, typing);
       anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
-      const next = lift.current ? logRoom(visible) : null;
+      const next = typing ? logRoom(visible) : null;
       const { changed, growing } = roomChange(room.current, next);
       if (changed) {
         room.current = next;

@@ -108,7 +108,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   modifier of the visitor's platform.
 - **The palette loads on intent.** `PaletteLauncher` holds the keyboard and mounts the
   palette through `next/dynamic` once it is `wanted`: pointing at or focusing the island,
-  or opening it. A shortcut runs its command without loading it. Shortcuts are ⌘ on
+  or opening it. On a touch screen it is wanted 1.5s after load instead: a palette that
+  mounts after the tap opens unfocused, since iOS raises the keyboard only for a focus
+  inside the tap. A shortcut runs its command without loading it. Shortcuts are ⌘ on
   Apple systems and Ctrl elsewhere, never both, and ignore a held key, Alt, Shift and a
   composition; a letter is read from `code` when the layout's `key` is not Latin. ⌘D, ⌘S
   and ⌘L take over the browser's own, as on the blog, on purpose.
