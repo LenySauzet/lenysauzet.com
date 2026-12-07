@@ -4,6 +4,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 const UNITS = ['100svh', '100dvh', '100lvh'] as const;
 
+const DOCK: Record<string, string> = {
+  narrow85: 'left:7.5%!important;right:7.5%!important;padding-inline:0!important',
+  narrow80: 'left:10%!important;right:10%!important;padding-inline:0!important',
+  raise32: 'bottom:32px!important',
+  raise48: 'bottom:48px!important',
+};
+
 const HIDDEN: Record<string, string> = {
   dock: '.fixed.bottom-4',
   hit: '.shadow-pill::after',
@@ -36,7 +43,7 @@ export function LayoutProbe() {
         UNITS.map((unit, index) => `${unit.slice(3)} ${units.current[index]?.offsetHeight}`).join(' '),
         `dock ${dock?.style.translate || '0'} room ${dock?.style.getPropertyValue('--ask-log-room') || '-'}`,
         `bar bottom ${frame?.getBoundingClientRect().bottom.toFixed(1)} focus ${document.activeElement?.tagName}`,
-        `hidden ${new URLSearchParams(window.location.search).get('hide') ?? '-'}`,
+        `hidden ${new URLSearchParams(window.location.search).get('hide') ?? '-'} dock ${new URLSearchParams(window.location.search).get('dock') ?? '-'}`,
       ]);
       rafId = window.requestAnimationFrame(read);
     };
@@ -49,6 +56,7 @@ export function LayoutProbe() {
   const hide = (new URLSearchParams(window.location.search).get('hide') ?? '')
     .split(',')
     .flatMap((key) => (HIDDEN[key] ? [HIDDEN[key]] : []));
+  const dock = DOCK[new URLSearchParams(window.location.search).get('dock') ?? ''];
 
   return (
     <>
@@ -73,6 +81,7 @@ export function LayoutProbe() {
           style={{ height: unit }}
         />
       ))}
+      {dock && <style>{`.fixed.bottom-4{${dock}}`}</style>}
       {hide.length > 0 && <style>{`${hide.join(',')}{display:none!important}`}</style>}
       <pre className="pointer-events-none fixed top-14 left-2 z-[100] rounded bg-black/80 p-2 font-mono text-[10px] leading-tight text-white">
         {lines.join('\n')}
