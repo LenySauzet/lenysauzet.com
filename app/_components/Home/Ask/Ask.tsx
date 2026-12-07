@@ -59,6 +59,7 @@ function AskBar({ className }: { className?: string }) {
     !lit || expanded || draft ? 0 : pointer === 'press' ? PRESS_SHRINK : pointer === 'hover' ? HOVER_GROWTH : 0;
 
   const lift = useRef(0);
+  const room = useRef<number | null>(null);
 
   const place = useCallback(() => {
     const element = frame.current;
@@ -72,9 +73,11 @@ function AskBar({ className }: { className?: string }) {
       const typing = document.activeElement instanceof HTMLTextAreaElement && !!root.current?.contains(document.activeElement);
       lift.current = liftAbove(bottom, visible, typing);
       anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
-      const room = logRoom(visible);
-      if (room === null) anchor.style.removeProperty('--ask-log-room');
-      else anchor.style.setProperty('--ask-log-room', `${room}px`);
+      const next = logRoom(visible);
+      if (next !== room.current) anchor.toggleAttribute('data-growing', next !== null && room.current !== null && next > room.current);
+      room.current = next;
+      if (next === null) anchor.style.removeProperty('--ask-log-room');
+      else anchor.style.setProperty('--ask-log-room', `${next}px`);
     }
     const top = element.getBoundingClientRect().top + lift.current - (offers.current ? TOPICS_ROOM : 0);
     askClearance.set(Math.round(bottom - top));
@@ -149,7 +152,7 @@ function AskBar({ className }: { className?: string }) {
     <div
       ref={dock}
       className={cn(
-        'pointer-events-none invisible fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
+        'group/dock pointer-events-none invisible fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
         className
       )}
     >
