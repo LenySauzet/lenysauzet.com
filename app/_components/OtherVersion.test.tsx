@@ -37,7 +37,7 @@ describe('OtherVersion', () => {
     vi.useFakeTimers();
     sessionStorage.clear();
     useIslandStore.setState({ presented: [] });
-    usePaletteStore.setState({ wanted: false, isOpen: false, returningFocus: false });
+    usePaletteStore.setState({ wanted: false, preloaded: false, isOpen: false, returningFocus: false });
   });
 
   afterEach(() => sessionStorage.clear());
@@ -71,6 +71,14 @@ describe('OtherVersion', () => {
     wait(HINT_ENDS);
 
     expect(offered()).toBe(false);
+  });
+
+  it('still offers on a touch screen, where the palette is preloaded without intent', () => {
+    visit(['fr-FR']);
+    act(() => usePaletteStore.getState().preload());
+    wait(HINT_ENDS);
+
+    expect(offered()).toBe(true);
   });
 
   it('stays quiet for a reader who reads the page language first', () => {

@@ -184,6 +184,25 @@ glass bar, then into a conversation.
   disagree for a few frames and the island jumped. A transform on the island alone keeps
   each frame off layout and off a style recalculation of the whole page, which a
   variable on the root cost.
+- **The dock's box is `invisible`, the bar inside it `visible`**: while that full-width
+  fixed box is visible, Safari on iPhone stops drawing the page under its floating toolbar
+  and paints a solid band, wherever the box sits, empty or transparent.
+- **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS and Chrome on Android
+  may cover the page rather than resize it, so the dock is translated by what the visual
+  viewport hides. While the field has focus the log is capped to the room under the
+  status bar, moving only by 24px or more: Safari reports several sizes while it settles,
+  and following each one made the panel shrink and grow. When the keyboard goes the cap
+  goes, and the log grows back over 300ms (`data-growing`, cleared when it ends); it never eases down under a
+  keyboard that is opening. A pinch zoom neither lifts nor caps.
+- **The jump to the latest answer keeps the field's focus** (`preventDefault` on pointer
+  down), so it does not close the keyboard mid-scroll.
+- **The open bar is `touch-none`**, so a drag on its header or field never scrolls the page
+  behind it. A scroll container decides its own touches: the one-line field is
+  `touch-none` too, the topics `touch-pan-x`, the log and the stacked field
+  `overscroll-contain`.
+- **The conversation is laid out at the bar's final width**, centred and clipped, while
+  the frame morphs from the capsule: at each growing width its lines wrapped again and
+  the log jumped.
 - **The capsule's hit area is 44px**, drawn by a pseudo-element only while it is tiny:
   over the open bar it would swallow taps meant for the field.
 - **Tests replace `AnimatePresence`**: Motion's exits never finish under fake timers.

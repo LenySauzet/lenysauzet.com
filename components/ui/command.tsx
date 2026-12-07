@@ -54,7 +54,7 @@ function CommandDialog({ open, onOpenChange, onClosed, title, description, child
           <DialogPrimitive.Portal forceMount>
             <DialogPrimitive.Overlay data-slot="dialog-overlay" forceMount asChild>
               <motion.div
-                className="fixed inset-0 isolate z-50 bg-background/80"
+                className="fixed inset-0 isolate z-50 touch-none bg-background/80"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -78,7 +78,7 @@ function CommandDialog({ open, onOpenChange, onClosed, title, description, child
             >
               <Panel
                 className={cn(
-                  'glass-rim fixed top-1/5 left-1/2 z-50 w-150 max-w-[95vw] -translate-x-1/2 overflow-hidden rounded-xl border border-muted-foreground/15 supports-[color:oklch(from_red_l_c_h)]:border-0 bg-card/75 text-sm text-foreground outline-hidden backdrop-blur-(--dialog-blur) backdrop-saturate-[115%]',
+                  'glass-rim fixed top-1/5 left-1/2 z-50 w-150 touch-none max-w-[95vw] -translate-x-1/2 overflow-hidden rounded-xl border border-muted-foreground/15 supports-[color:oklch(from_red_l_c_h)]:border-0 bg-card/75 text-sm text-foreground outline-hidden backdrop-blur-(--dialog-blur) backdrop-saturate-[115%]',
                   className
                 )}
                 initial={away}

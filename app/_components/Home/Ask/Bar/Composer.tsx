@@ -202,7 +202,7 @@ export function Composer({
           className={cn(
             'block size-full resize-none bg-transparent pt-3 pl-5 text-base leading-5 caret-foreground outline-hidden transition-colors duration-300 [scrollbar-width:none] sm:text-sm',
             draft ? 'text-foreground' : 'text-transparent',
-            stacked ? 'overflow-y-auto pr-5' : 'overflow-hidden pb-3'
+            stacked ? 'overflow-y-auto overscroll-contain pr-5' : 'touch-none overflow-hidden pb-3'
           )}
           style={stacked ? STACKED_FIELD : { paddingRight: ACTIONS_ROOM }}
         />

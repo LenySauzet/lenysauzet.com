@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { usePaletteStore } from '@/hooks/use-palette-store';
 import { InEnglish } from '@/test/intl';
+import { touchScreen } from '@/test/media';
 
 import { PaletteLauncher } from './PaletteLauncher';
 
@@ -21,7 +22,7 @@ const press = (key: string, init: KeyboardEventInit = {}) =>
 describe('PaletteLauncher', () => {
   beforeEach(() => {
     setTheme.mockClear();
-    usePaletteStore.setState({ wanted: false, isOpen: false });
+    usePaletteStore.setState({ wanted: false, preloaded: false, isOpen: false });
   });
 
   it('mounts nothing until the palette is wanted', () => {
@@ -30,6 +31,26 @@ describe('PaletteLauncher', () => {
 
     act(() => usePaletteStore.getState().want());
     expect(queryByTestId('palette')).toBeInTheDocument();
+  });
+
+  it('mounts the palette soon after load on a touch screen, so its first tap can focus the field', () => {
+    vi.useFakeTimers();
+    touchScreen(true);
+    const { queryByTestId } = render(<PaletteLauncher />, { wrapper: InEnglish });
+    expect(queryByTestId('palette')).not.toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(1500));
+    expect(queryByTestId('palette')).toBeInTheDocument();
+    expect(usePaletteStore.getState().wanted).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('waits for intent under a mouse', () => {
+    vi.useFakeTimers();
+    const { queryByTestId } = render(<PaletteLauncher />, { wrapper: InEnglish });
+    act(() => vi.advanceTimersByTime(5000));
+    expect(queryByTestId('palette')).not.toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it('opens and closes the palette on the modifier and K', () => {

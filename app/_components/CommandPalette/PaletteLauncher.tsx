@@ -8,14 +8,22 @@ import { useCommands } from '@/hooks/use-commands';
 import { usePaletteStore } from '@/hooks/use-palette-store';
 import { chordKey, commandFor, platformOf, TOGGLE_KEY } from '@/lib/commands/keys';
 
+const TOUCH_PRELOAD = 1500;
+
 const CommandPalette = dynamic(() => import('./CommandPalette').then((module) => module.CommandPalette), {
   ssr: false,
 });
 
 export function PaletteLauncher() {
-  const wanted = usePaletteStore((state) => state.wanted);
+  const mounted = usePaletteStore((state) => state.wanted || state.preloaded);
   const { resolvedTheme, setTheme } = useTheme();
   const commands = useCommands();
+
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    const timer = window.setTimeout(() => usePaletteStore.getState().preload(), TOUCH_PRELOAD);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const platform = platformOf(navigator.userAgent);
@@ -43,5 +51,5 @@ export function PaletteLauncher() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [commands, resolvedTheme, setTheme]);
 
-  return wanted ? <CommandPalette /> : null;
+  return mounted ? <CommandPalette /> : null;
 }

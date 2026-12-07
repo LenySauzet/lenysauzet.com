@@ -78,7 +78,7 @@ export function Topics({ onPick, className }: { onPick: (question: string) => vo
     <div
       ref={row}
       className={cn(
-        'relative -m-1 flex justify-center-safe gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain p-1 [scrollbar-width:none]',
+        'relative -m-1 flex touch-pan-x justify-center-safe gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain p-1 [scrollbar-width:none]',
         className
       )}
     >

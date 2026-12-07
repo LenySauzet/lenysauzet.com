@@ -6,8 +6,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { askClearance } from '@/lib/ask/clearance';
 import { isAnswering, isThinking } from '@/lib/ask/conversation';
+import { liftAbove, logRoom, roomChange } from '@/lib/ask/keyboard';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { visibleArea } from '@/lib/visual-viewport';
 
 import { Aura, Composer, EdgeLight, Rim, Sweep, Topics, useWake } from './Bar';
 import { Conversation, useConversation } from './Conversation';
@@ -57,11 +59,30 @@ function AskBar({ className }: { className?: string }) {
   const nudge =
     !lit || expanded || draft ? 0 : pointer === 'press' ? PRESS_SHRINK : pointer === 'hover' ? HOVER_GROWTH : 0;
 
-  const publishClearance = useCallback(() => {
+  const lift = useRef(0);
+  const room = useRef<number | null>(null);
+
+  const place = useCallback(() => {
     const element = frame.current;
-    const bottom = dock.current?.getBoundingClientRect().bottom;
-    if (!element || bottom === undefined) return;
-    const top = element.getBoundingClientRect().top - (offers.current ? TOPICS_ROOM : 0);
+    const anchor = dock.current;
+    if (!element || !anchor) return;
+    const bottom = anchor.getBoundingClientRect().bottom + lift.current;
+    const visible = visibleArea();
+    if (visible) {
+      const field = document.activeElement;
+      const typing = field instanceof HTMLTextAreaElement && !!root.current?.contains(field);
+      lift.current = liftAbove(bottom, visible, typing);
+      anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
+      const next = typing ? logRoom(visible) : null;
+      const { changed, growing } = roomChange(room.current, next);
+      if (changed) {
+        room.current = next;
+        anchor.toggleAttribute('data-growing', growing);
+        if (next === null) anchor.style.removeProperty('--ask-log-room');
+        else anchor.style.setProperty('--ask-log-room', `${next}px`);
+      }
+    }
+    const top = element.getBoundingClientRect().top + lift.current - (offers.current ? TOPICS_ROOM : 0);
     askClearance.set(Math.round(bottom - top));
   }, []);
 
@@ -76,20 +97,35 @@ function AskBar({ className }: { className?: string }) {
   useEffect(() => {
     const element = frame.current;
     if (!element) return;
-    const resized = new ResizeObserver(publishClearance);
+    let rafId = 0;
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(() => ((rafId = 0), place()));
+    };
+    const resized = new ResizeObserver(schedule);
     resized.observe(element);
-    window.addEventListener('resize', publishClearance);
+    const listening = new AbortController();
+    window.addEventListener('resize', place, { signal: listening.signal });
+    window.visualViewport?.addEventListener('resize', schedule, { signal: listening.signal });
+    window.visualViewport?.addEventListener('scroll', schedule, { signal: listening.signal });
+    dock.current?.addEventListener(
+      'transitionend',
+      (event) => {
+        if (event.propertyName === 'max-height') dock.current?.removeAttribute('data-growing');
+      },
+      { signal: listening.signal }
+    );
     return () => {
       resized.disconnect();
-      window.removeEventListener('resize', publishClearance);
+      listening.abort();
+      window.cancelAnimationFrame(rafId);
       askClearance.set(0);
     };
-  }, [publishClearance]);
+  }, [place]);
 
   useEffect(() => {
     offers.current = offering;
-    publishClearance();
-  }, [offering, publishClearance]);
+    place();
+  }, [offering, focused, place]);
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -126,14 +162,14 @@ function AskBar({ className }: { className?: string }) {
     <div
       ref={dock}
       className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 print:hidden',
+        'group/dock pointer-events-none invisible fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 print:hidden',
         className
       )}
     >
       <div
         ref={root}
         data-presence-ignore
-        className="pointer-events-auto relative w-full max-w-[30rem]"
+        className={cn('pointer-events-auto visible relative w-full max-w-[30rem]', (focused || expanded) && 'touch-none')}
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -165,8 +201,8 @@ function AskBar({ className }: { className?: string }) {
               borderRadius: wide ? MORPH : SETTLE,
               y: wide ? MORPH : SETTLE,
             }}
-            onUpdate={publishClearance}
-            onAnimationComplete={publishClearance}
+            onUpdate={place}
+            onAnimationComplete={place}
             onClick={() => !wide && input.current?.focus()}
             onPointerEnter={(event) => event.pointerType === 'mouse' && setPointer('hover')}
             onPointerLeave={() => setPointer('rest')}
@@ -198,7 +234,12 @@ function AskBar({ className }: { className?: string }) {
                       transition: { ...FOLD, height: { ...FOLD, duration: 0.36 } },
                     }}
                   >
-                    <motion.div initial={blurred(8)} animate={sharp} transition={{ ...REVEAL, delay: 0.16 }}>
+                    <motion.div
+                      initial={blurred(8)}
+                      animate={sharp}
+                      transition={{ ...REVEAL, delay: 0.16 }}
+                      style={width ? { width, marginInline: `calc((100% - ${width}px) / 2)` } : undefined}
+                    >
                       <Conversation
                         messages={messages}
                         status={status}

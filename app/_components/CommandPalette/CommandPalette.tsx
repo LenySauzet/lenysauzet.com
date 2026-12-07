@@ -61,7 +61,7 @@ export function CommandPalette({ className }: { className?: string }) {
       className={className}
     >
       <CommandRoot label={t('title')} filter={matchCommand}>
-        <CommandInput placeholder={t('placeholder')} />
+        <CommandInput placeholder={t('placeholder')} className="touch-none" />
         <FadingList>
           <CommandEmpty>{t('empty')}</CommandEmpty>
           {GROUPS.map((group) => (

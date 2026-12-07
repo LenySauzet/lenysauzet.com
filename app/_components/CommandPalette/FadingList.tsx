@@ -3,7 +3,9 @@
 import { useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
 
 import { CommandList } from '@/components/ui/command';
+import { roomBelow } from '@/lib/commands/room';
 import { cn } from '@/lib/utils';
+import { visibleArea } from '@/lib/visual-viewport';
 
 const FADE_DISTANCE = 80;
 const CLEAR_OF_EDGES = 'var(--radius-xl)';
@@ -62,7 +64,19 @@ export function FadingList({ children, className }: { children: ReactNode; class
       const refilled = new MutationObserver(draw);
       refilled.observe(node, { childList: true, subtree: true });
 
+      const fit = () => {
+        const visible = visibleArea();
+        const room = visible && roomBelow(node.getBoundingClientRect().top, visible);
+        if (room) node.style.setProperty('--list-room', `${room}px`);
+        else node.style.removeProperty('--list-room');
+      };
+      const listening = new AbortController();
+      window.visualViewport?.addEventListener('resize', fit, { signal: listening.signal });
+      window.visualViewport?.addEventListener('scroll', fit, { signal: listening.signal });
+      fit();
+
       return () => {
+        listening.abort();
         resized.disconnect();
         refilled.disconnect();
         list.current = null;
@@ -73,7 +87,9 @@ export function FadingList({ children, className }: { children: ReactNode; class
 
   return (
     <div ref={watchFrame} className={cn('relative', className)}>
-      <CommandList onScroll={draw}>{children}</CommandList>
+      <CommandList onScroll={draw} className="max-h-[min(460px,50vh,var(--list-room,460px))] overscroll-contain">
+        {children}
+      </CommandList>
       <div ref={topVeil} aria-hidden style={veil('bottom')} className={cn(VEIL, 'top-0')} />
       <div ref={bottomVeil} aria-hidden style={veil('top')} className={cn(VEIL, 'bottom-(--rim-width)')} />
     </div>

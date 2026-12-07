@@ -51,6 +51,21 @@ describe('Ask', () => {
     vi.unstubAllGlobals();
   });
 
+  it('hides its full-width fixed box from Safari and shows only the bar inside it', () => {
+    const field = visit();
+    const box = field.closest('.fixed');
+    expect(box).toHaveClass('invisible');
+    expect(box?.firstElementChild).toHaveClass('visible');
+  });
+
+  it('keeps a drag on the open bar from scrolling the page behind it', () => {
+    const field = visit();
+    const bar = field.closest('.fixed')?.firstElementChild;
+    expect(bar).not.toHaveClass('touch-none');
+    fireEvent.focus(field);
+    expect(bar).toHaveClass('touch-none');
+  });
+
   it('offers the hot topics while the field has focus and nothing is written', async () => {
     const field = visit();
     expect(screen.queryByRole('button', { name: 'Are you available?' })).toBeNull();

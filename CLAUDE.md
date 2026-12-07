@@ -92,6 +92,7 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
 | `hooks/use-commands.ts` | The commands in the page's language, with the switch to the other |
 | `lib/presence/` | The live cursors' logic: wire protocol, placement, motion, selections, clicks, availability |
 | `lib/blur.ts` | The progressive blur's layers: radii stacking to an exponential curve |
+| `lib/visual-viewport.ts` | What the screen shows of the page, which a phone's keyboard and a pinch zoom change |
 | `hooks/use-presence-store.ts` | Whether this visitor hides the others' cursors, kept in the browser |
 | `workers/presence/` | The worker: one Durable Object room, its budget, its address grouping |
 | `hooks/use-animated-icon.ts` | The animated icons' controls, and playing one from its control |
@@ -108,7 +109,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   modifier of the visitor's platform.
 - **The palette loads on intent.** `PaletteLauncher` holds the keyboard and mounts the
   palette through `next/dynamic` once it is `wanted`: pointing at or focusing the island,
-  or opening it. A shortcut runs its command without loading it. Shortcuts are ⌘ on
+  or opening it. On a touch screen it is also `preloaded` 1.5s after load: mounted after
+  the tap it would open unfocused, since iOS raises the keyboard only for a focus inside
+  the tap. Preloading is not intent, so it never stops the other version's offer. A shortcut runs its command without loading it. Shortcuts are ⌘ on
   Apple systems and Ctrl elsewhere, never both, and ignore a held key, Alt, Shift and a
   composition; a letter is read from `code` when the layout's `key` is not Latin. ⌘D, ⌘S
   and ⌘L take over the browser's own, as on the blog, on purpose.
@@ -123,7 +126,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   selected only under a fine pointer or the keyboard (`data-keyed`), a leaving dialog
   `inert`. `FadingList` fades the list's ends. Its input is named `search`: password
   managers offer themselves on a text field despite `autocomplete="off"`, and cmdk
-  forces `type="text"`.
+  forces `type="text"`. The overlay, panel and input are `touch-none`, so a drag never
+  scrolls the page behind them, and the list stops above a phone's keyboard
+  (`lib/commands/room.ts`) so it scrolls on its own.
 - **The masonry is decided at build time.** Each image is probed (timing out to a 16:9
   fallback and a warning rather than failing the build), the tiles are spread one, two
   and three columns wide, and CSS shows the layout for the width, so nothing moves on
@@ -206,7 +211,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   radii add in quadrature to an exponential curve (`lib/blur.ts`), 12px at the edge,
   layers under 1px dropped. Over the last 96px of scroll it is squeezed to the edge
   (`scaleY`, no layout) and hidden at zero, so the footer's last links are clear; it
-  starts hidden until measured and hides under `prefers-reduced-transparency`.
+  starts hidden until measured and hides under `prefers-reduced-transparency` and on iOS,
+  where Safari blurs under its own toolbar.
   `scroll-padding-bottom` keeps a focused element out from under it.
 - **The home page clips sideways under a wrapper, never on `body`.** A selection frame's
   hatching reaches 40px past it so a pulled corner can stretch, and `clip-path` hides it
