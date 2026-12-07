@@ -107,6 +107,13 @@ function AskBar({ className }: { className?: string }) {
     window.addEventListener('resize', place, { signal: listening.signal });
     window.visualViewport?.addEventListener('resize', schedule, { signal: listening.signal });
     window.visualViewport?.addEventListener('scroll', schedule, { signal: listening.signal });
+    dock.current?.addEventListener(
+      'transitionend',
+      (event) => {
+        if (event.propertyName === 'max-height') dock.current?.removeAttribute('data-growing');
+      },
+      { signal: listening.signal }
+    );
     return () => {
       resized.disconnect();
       listening.abort();

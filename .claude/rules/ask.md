@@ -186,14 +186,13 @@ glass bar, then into a conversation.
   variable on the root cost.
 - **The dock's box is `invisible`, the bar inside it `visible`**: while that full-width
   fixed box is visible, Safari on iPhone stops drawing the page under its floating toolbar
-  and paints a solid band, wherever the box sits, empty or transparent. `PageBlur` is
-  hidden on iOS, where Safari blurs under its toolbar itself.
+  and paints a solid band, wherever the box sits, empty or transparent.
 - **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS and Chrome on Android
   may cover the page rather than resize it, so the dock is translated by what the visual
   viewport hides. While the field has focus the log is capped to the room under the
   status bar, moving only by 24px or more: Safari reports several sizes while it settles,
   and following each one made the panel shrink and grow. When the keyboard goes the cap
-  goes, and the log grows back over 300ms (`data-growing`); it never eases down under a
+  goes, and the log grows back over 300ms (`data-growing`, cleared when it ends); it never eases down under a
   keyboard that is opening. A pinch zoom neither lifts nor caps.
 - **The jump to the latest answer keeps the field's focus** (`preventDefault` on pointer
   down), so it does not close the keyboard mid-scroll.

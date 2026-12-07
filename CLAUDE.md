@@ -109,9 +109,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   modifier of the visitor's platform.
 - **The palette loads on intent.** `PaletteLauncher` holds the keyboard and mounts the
   palette through `next/dynamic` once it is `wanted`: pointing at or focusing the island,
-  or opening it. On a touch screen it is wanted 1.5s after load instead: a palette that
-  mounts after the tap opens unfocused, since iOS raises the keyboard only for a focus
-  inside the tap. A shortcut runs its command without loading it. Shortcuts are ⌘ on
+  or opening it. On a touch screen it is also `preloaded` 1.5s after load: mounted after
+  the tap it would open unfocused, since iOS raises the keyboard only for a focus inside
+  the tap. Preloading is not intent, so it never stops the other version's offer. A shortcut runs its command without loading it. Shortcuts are ⌘ on
   Apple systems and Ctrl elsewhere, never both, and ignore a held key, Alt, Shift and a
   composition; a letter is read from `code` when the layout's `key` is not Latin. ⌘D, ⌘S
   and ⌘L take over the browser's own, as on the blog, on purpose.
@@ -211,7 +211,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   radii add in quadrature to an exponential curve (`lib/blur.ts`), 12px at the edge,
   layers under 1px dropped. Over the last 96px of scroll it is squeezed to the edge
   (`scaleY`, no layout) and hidden at zero, so the footer's last links are clear; it
-  starts hidden until measured and hides under `prefers-reduced-transparency`.
+  starts hidden until measured and hides under `prefers-reduced-transparency` and on iOS,
+  where Safari blurs under its own toolbar.
   `scroll-padding-bottom` keeps a focused element out from under it.
 - **The home page clips sideways under a wrapper, never on `body`.** A selection frame's
   hatching reaches 40px past it so a pulled corner can stretch, and `clip-path` hides it

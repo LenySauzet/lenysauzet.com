@@ -22,7 +22,7 @@ const press = (key: string, init: KeyboardEventInit = {}) =>
 describe('PaletteLauncher', () => {
   beforeEach(() => {
     setTheme.mockClear();
-    usePaletteStore.setState({ wanted: false, isOpen: false });
+    usePaletteStore.setState({ wanted: false, preloaded: false, isOpen: false });
   });
 
   it('mounts nothing until the palette is wanted', () => {
@@ -41,6 +41,7 @@ describe('PaletteLauncher', () => {
 
     act(() => vi.advanceTimersByTime(1500));
     expect(queryByTestId('palette')).toBeInTheDocument();
+    expect(usePaletteStore.getState().wanted).toBe(false);
     vi.useRealTimers();
   });
 
