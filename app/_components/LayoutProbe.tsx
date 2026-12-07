@@ -59,7 +59,12 @@ export function LayoutProbe() {
       rafId = window.requestAnimationFrame(read);
     };
     read();
-    return () => window.cancelAnimationFrame(rafId);
+    const target = Number(new URLSearchParams(window.location.search).get('scroll'));
+    const timer = target ? window.setTimeout(() => window.scrollTo(0, target), 1500) : 0;
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timer);
+    };
   }, [on]);
 
   if (!on) return null;
@@ -94,6 +99,7 @@ export function LayoutProbe() {
         />
       ))}
       {part && <style>{part}</style>}
+      <style>{new URLSearchParams(window.location.search).get('css') ?? ''}</style>
       {dock && <style>{`.fixed.bottom-4{${dock}}`}</style>}
       {hide.length > 0 && <style>{`${hide.join(',')}{display:none!important}`}</style>}
       <pre className="pointer-events-none fixed top-14 left-2 z-[100] rounded bg-black/80 p-2 font-mono text-[10px] leading-tight text-white">

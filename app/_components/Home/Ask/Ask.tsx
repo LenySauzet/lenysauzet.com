@@ -149,14 +149,14 @@ function AskBar({ className }: { className?: string }) {
     <div
       ref={dock}
       className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
+        'pointer-events-none invisible fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
         className
       )}
     >
       <div
         ref={root}
         data-presence-ignore
-        className="pointer-events-auto relative w-full max-w-[30rem]"
+        className="pointer-events-auto visible relative w-full max-w-[30rem]"
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);

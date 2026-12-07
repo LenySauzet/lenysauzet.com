@@ -184,10 +184,12 @@ glass bar, then into a conversation.
   disagree for a few frames and the island jumped. A transform on the island alone keeps
   each frame off layout and off a style recalculation of the whole page, which a
   variable on the root cost.
-- **Nothing fixed touches the bottom edge on iOS**: Safari 26 stops drawing the page under
-  its floating toolbar as soon as a wide fixed element sits there, transparent or not. The
-  dock sits 1rem off the edge rather than padding up from it, and `PageBlur` is hidden on
-  iOS, where Safari blurs under its toolbar itself.
+- **The dock's box is `invisible`, the bar inside it `visible`**: while the full-width
+  fixed box is visible, Safari 26 on iPhone stops drawing the page under its floating
+  toolbar and paints a solid band instead, wherever the box sits and even when it is empty
+  or transparent. Hiding the box and showing its child keeps the bar, its taps and its focus
+  intact. Checked in the iOS simulator; `PageBlur` stays hidden on iOS, where Safari blurs
+  under its toolbar itself.
 - **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS and Chrome on Android
   cover the page without resizing it, so the dock is translated by what the visual viewport
   hides, and the log is capped to the room left under the status bar. A pinch zoom also
