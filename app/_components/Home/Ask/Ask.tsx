@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { askClearance } from '@/lib/ask/clearance';
-import { liftAbove, logRoom } from '@/lib/ask/keyboard';
+import { liftAbove, logRoom, roomChange } from '@/lib/ask/keyboard';
 import { isAnswering, isThinking } from '@/lib/ask/conversation';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -73,11 +73,14 @@ function AskBar({ className }: { className?: string }) {
       const typing = document.activeElement instanceof HTMLTextAreaElement && !!root.current?.contains(document.activeElement);
       lift.current = liftAbove(bottom, visible, typing);
       anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
-      const next = logRoom(visible);
-      if (next !== room.current) anchor.toggleAttribute('data-growing', next !== null && room.current !== null && next > room.current);
-      room.current = next;
-      if (next === null) anchor.style.removeProperty('--ask-log-room');
-      else anchor.style.setProperty('--ask-log-room', `${next}px`);
+      const next = lift.current ? logRoom(visible) : null;
+      const { changed, growing } = roomChange(room.current, next);
+      if (changed) {
+        room.current = next;
+        anchor.toggleAttribute('data-growing', growing);
+        if (next === null) anchor.style.removeProperty('--ask-log-room');
+        else anchor.style.setProperty('--ask-log-room', `${next}px`);
+      }
     }
     const top = element.getBoundingClientRect().top + lift.current - (offers.current ? TOPICS_ROOM : 0);
     askClearance.set(Math.round(bottom - top));
@@ -224,7 +227,12 @@ function AskBar({ className }: { className?: string }) {
                       transition: { ...FOLD, height: { ...FOLD, duration: 0.36 } },
                     }}
                   >
-                    <motion.div initial={blurred(8)} animate={sharp} transition={{ ...REVEAL, delay: 0.16 }}>
+                    <motion.div
+                      initial={blurred(8)}
+                      animate={sharp}
+                      transition={{ ...REVEAL, delay: 0.16 }}
+                      style={width ? { width, marginInline: `calc((100% - ${width}px) / 2)` } : undefined}
+                    >
                       <Conversation
                         messages={messages}
                         status={status}

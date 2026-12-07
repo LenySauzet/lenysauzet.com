@@ -20,3 +20,11 @@ export const logRoom = (visible: Visible) =>
   visible.scale > ZOOMED
     ? null
     : Math.max(SMALLEST_LOG, Math.floor(visible.height - STATUS_BAR_ROOM - PANEL_CHROME));
+
+const ROOM_STEP = 24;
+
+export const roomChange = (previous: number | null, next: number | null) => {
+  const changed =
+    previous === null || next === null ? previous !== next : Math.abs(next - previous) >= ROOM_STEP;
+  return { changed, growing: changed && previous !== null && (next === null || next > previous) };
+};

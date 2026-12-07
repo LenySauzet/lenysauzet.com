@@ -196,9 +196,14 @@ glass bar, then into a conversation.
   one-line field is `touch-none` too, the topics `touch-pan-x`, and the log and the
   stacked field keep scrolling with `overscroll-contain`.
 - **The jump to the latest answer keeps the field's focus** (`preventDefault` on pointer
-  down), and whenever the keyboard does close the log grows back over 300ms: the dock
-  carries `data-growing` while the room has grown and drops it the moment it shrinks, so
-  the log never transitions on its way down under a keyboard that is opening.
+  down). The log is capped only while the keyboard lifts the bar, and the cap moves only
+  by 24px or more (`roomChange`): following every pixel the visual viewport reports while
+  Safari settles made the panel shrink and grow several times. When the keyboard closes
+  the cap goes and the log grows back over 300ms (`data-growing` on the dock); it never
+  eases down under a keyboard that is opening.
+- **The conversation is laid out at the bar's final width** while the frame morphs from
+  the capsule, centred and clipped: at the growing width its lines wrapped again on
+  every frame and the log jumped up and down until the frame settled.
 - **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS and Chrome on Android
   cover the page without resizing it, so the dock is translated by what the visual viewport
   hides, and the log is capped to the room left under the status bar. A pinch zoom also
