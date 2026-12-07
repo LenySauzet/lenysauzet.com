@@ -11,7 +11,6 @@ import { routing } from '@/i18n/routing';
 import { PaletteLauncher } from '../_components/CommandPalette';
 import { bodyClassName, siteViewport } from '../_components/document';
 import { Island } from '../_components/Island';
-import { LayoutProbe } from '../_components/LayoutProbe';
 import { PageBlur } from '../_components/PageBlur';
 import { SiteTheme } from '../_components/SiteTheme';
 import { ThemeColor } from '../_components/ThemeColor';
@@ -68,7 +67,6 @@ export default async function LocaleLayout({ children }: { children: ReactNode }
               <PaletteLauncher />
               {children}
               <PageBlur />
-              <LayoutProbe />
             </TooltipProvider>
           </SiteTheme>
         </NextIntlClientProvider>

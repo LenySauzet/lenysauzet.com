@@ -92,6 +92,7 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
 | `hooks/use-commands.ts` | The commands in the page's language, with the switch to the other |
 | `lib/presence/` | The live cursors' logic: wire protocol, placement, motion, selections, clicks, availability |
 | `lib/blur.ts` | The progressive blur's layers: radii stacking to an exponential curve |
+| `lib/visual-viewport.ts` | What the screen shows of the page, which a phone's keyboard and a pinch zoom change |
 | `hooks/use-presence-store.ts` | Whether this visitor hides the others' cursors, kept in the browser |
 | `workers/presence/` | The worker: one Durable Object room, its budget, its address grouping |
 | `hooks/use-animated-icon.ts` | The animated icons' controls, and playing one from its control |
@@ -125,9 +126,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   selected only under a fine pointer or the keyboard (`data-keyed`), a leaving dialog
   `inert`. `FadingList` fades the list's ends. Its input is named `search`: password
   managers offer themselves on a text field despite `autocomplete="off"`, and cmdk
-  forces `type="text"`. On a phone the overlay, panel and input are `touch-none`, so a
-  drag never scrolls the page behind them, and the list's height stops above the keyboard
-  (`lib/commands/room.ts`, read from the visual viewport) so it scrolls on its own.
+  forces `type="text"`. The overlay, panel and input are `touch-none`, so a drag never
+  scrolls the page behind them, and the list stops above a phone's keyboard
+  (`lib/commands/room.ts`) so it scrolls on its own.
 - **The masonry is decided at build time.** Each image is probed (timing out to a 16:9
   fallback and a warning rather than failing the build), the tiles are spread one, two
   and three columns wide, and CSS shows the layout for the width, so nothing moves on

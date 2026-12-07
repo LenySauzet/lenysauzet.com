@@ -5,10 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { askClearance } from '@/lib/ask/clearance';
-import { liftAbove, logRoom, roomChange } from '@/lib/ask/keyboard';
 import { isAnswering, isThinking } from '@/lib/ask/conversation';
+import { liftAbove, logRoom, roomChange } from '@/lib/ask/keyboard';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { visibleArea } from '@/lib/visual-viewport';
 
 import { Aura, Composer, EdgeLight, Rim, Sweep, Topics, useWake } from './Bar';
 import { Conversation, useConversation } from './Conversation';
@@ -65,12 +66,11 @@ function AskBar({ className }: { className?: string }) {
     const element = frame.current;
     const anchor = dock.current;
     if (!element || !anchor) return;
-    const gap = parseFloat(getComputedStyle(anchor).bottom) || 0;
-    const bottom = anchor.getBoundingClientRect().bottom + lift.current + gap;
-    const viewport = window.visualViewport;
-    if (viewport) {
-      const visible = { top: viewport.offsetTop, height: viewport.height, scale: viewport.scale };
-      const typing = document.activeElement instanceof HTMLTextAreaElement && !!root.current?.contains(document.activeElement);
+    const bottom = anchor.getBoundingClientRect().bottom + lift.current;
+    const visible = visibleArea();
+    if (visible) {
+      const field = document.activeElement;
+      const typing = field instanceof HTMLTextAreaElement && !!root.current?.contains(field);
       lift.current = liftAbove(bottom, visible, typing);
       anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
       const next = typing ? logRoom(visible) : null;
@@ -155,7 +155,7 @@ function AskBar({ className }: { className?: string }) {
     <div
       ref={dock}
       className={cn(
-        'group/dock pointer-events-none invisible fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
+        'group/dock pointer-events-none invisible fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 print:hidden',
         className
       )}
     >
