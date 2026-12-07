@@ -123,7 +123,9 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   selected only under a fine pointer or the keyboard (`data-keyed`), a leaving dialog
   `inert`. `FadingList` fades the list's ends. Its input is named `search`: password
   managers offer themselves on a text field despite `autocomplete="off"`, and cmdk
-  forces `type="text"`.
+  forces `type="text"`. On a phone the overlay, panel and input are `touch-none`, so a
+  drag never scrolls the page behind them, and the list's height stops above the keyboard
+  (`lib/commands/room.ts`, read from the visual viewport) so it scrolls on its own.
 - **The masonry is decided at build time.** Each image is probed (timing out to a 16:9
   fallback and a warning rather than failing the build), the tiles are spread one, two
   and three columns wide, and CSS shows the layout for the width, so nothing moves on

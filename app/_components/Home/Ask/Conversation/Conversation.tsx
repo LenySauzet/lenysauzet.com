@@ -203,6 +203,7 @@ export function Conversation({
               aria-label={t('latest')}
               title={t('latest')}
               onClick={toLatest}
+              onPointerDown={(event) => event.preventDefault()}
               initial={{ opacity: 0, scale: 0.7, filter: 'blur(4px)' }}
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               exit={{ opacity: 0, scale: 0.7, filter: 'blur(4px)' }}

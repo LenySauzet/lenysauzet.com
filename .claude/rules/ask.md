@@ -195,6 +195,9 @@ glass bar, then into a conversation.
   panel with the visual viewport. A scroll container decides its own touches, so the
   one-line field is `touch-none` too, the topics `touch-pan-x`, and the log and the
   stacked field keep scrolling with `overscroll-contain`.
+- **The jump to the latest answer keeps the field's focus** (`preventDefault` on pointer
+  down): taking it would close the keyboard mid-scroll and the panel would flicker while
+  the visual viewport grows back.
 - **The bar rides above the keyboard** (`lib/ask/keyboard.ts`): iOS and Chrome on Android
   cover the page without resizing it, so the dock is translated by what the visual viewport
   hides, and the log is capped to the room left under the status bar. A pinch zoom also
