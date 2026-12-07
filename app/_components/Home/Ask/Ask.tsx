@@ -64,16 +64,17 @@ function AskBar({ className }: { className?: string }) {
     const element = frame.current;
     const anchor = dock.current;
     if (!element || !anchor) return;
-    const bottom =
-      anchor.getBoundingClientRect().bottom + lift.current + (parseFloat(getComputedStyle(anchor).bottom) || 0);
+    const gap = parseFloat(getComputedStyle(anchor).bottom) || 0;
+    const bottom = anchor.getBoundingClientRect().bottom + lift.current + gap;
     const viewport = window.visualViewport;
     if (viewport) {
       const visible = { top: viewport.offsetTop, height: viewport.height, scale: viewport.scale };
-      lift.current = liftAbove(bottom, visible);
+      const typing = document.activeElement instanceof HTMLTextAreaElement && !!root.current?.contains(document.activeElement);
+      lift.current = liftAbove(bottom, visible, typing);
       anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
       const log = element.querySelector<HTMLElement>('[role=log]');
       if (log) {
-        const room = logRoom(log.offsetHeight, element.getBoundingClientRect().top, visible);
+        const room = logRoom(element.offsetHeight - log.offsetHeight, gap, visible);
         if (room === null) anchor.style.removeProperty('--ask-log-room');
         else anchor.style.setProperty('--ask-log-room', `${room}px`);
       }
@@ -114,7 +115,7 @@ function AskBar({ className }: { className?: string }) {
   useEffect(() => {
     offers.current = offering;
     place();
-  }, [offering, place]);
+  }, [offering, focused, place]);
 
   useEffect(() => {
     const close = (event: PointerEvent) => {

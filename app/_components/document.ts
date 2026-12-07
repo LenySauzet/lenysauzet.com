@@ -18,4 +18,4 @@ const departureMono = localFont({
 
 export const bodyClassName = `${geist.variable} ${instrument.variable} ${departureMono.variable} font-display antialiased selection:bg-primary/10 selection:text-primary`;
 
-export const siteViewport: Viewport = { themeColor: '#080b0f' };
+export const siteViewport: Viewport = { themeColor: '#080b0f', viewportFit: 'cover' };

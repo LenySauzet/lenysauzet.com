@@ -1,0 +1,72 @@
+'use client';
+
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+
+const UNITS = ['100svh', '100dvh', '100lvh'] as const;
+
+export function LayoutProbe() {
+  const on = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).has('layout'),
+    () => false
+  );
+  const [lines, setLines] = useState<string[]>([]);
+  const inset = useRef<HTMLDivElement>(null);
+  const edge = useRef<HTMLDivElement>(null);
+  const units = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!on) return;
+    let rafId = 0;
+    const read = () => {
+      const vv = window.visualViewport;
+      const pad = inset.current ? getComputedStyle(inset.current) : null;
+      const dock = document.querySelector('textarea')?.closest<HTMLElement>('.fixed');
+      const frame = document.querySelector('textarea')?.closest<HTMLElement>('.shadow-pill');
+      setLines([
+        `inner ${window.innerHeight} client ${document.documentElement.clientHeight} scrollY ${Math.round(window.scrollY)}`,
+        `vv h ${vv?.height.toFixed(1)} top ${vv?.offsetTop.toFixed(1)} scale ${vv?.scale.toFixed(2)}`,
+        `safe b ${pad?.paddingBottom} t ${pad?.paddingTop} l ${pad?.paddingLeft}`,
+        `fixed bottom:0 at ${edge.current?.getBoundingClientRect().top.toFixed(1)}`,
+        UNITS.map((unit, index) => `${unit.slice(3)} ${units.current[index]?.offsetHeight}`).join(' '),
+        `dock ${dock?.style.translate || '0'} room ${dock?.style.getPropertyValue('--ask-log-room') || '-'}`,
+        `bar bottom ${frame?.getBoundingClientRect().bottom.toFixed(1)} focus ${document.activeElement?.tagName}`,
+      ]);
+      rafId = window.requestAnimationFrame(read);
+    };
+    read();
+    return () => window.cancelAnimationFrame(rafId);
+  }, [on]);
+
+  if (!on) return null;
+
+  return (
+    <>
+      <div
+        ref={inset}
+        aria-hidden
+        className="pointer-events-none invisible fixed size-0"
+        style={{
+          paddingBottom: 'env(safe-area-inset-bottom)',
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingLeft: 'env(safe-area-inset-left)',
+        }}
+      />
+      <div ref={edge} aria-hidden className="pointer-events-none invisible fixed bottom-0 left-0 size-0" />
+      {UNITS.map((unit, index) => (
+        <div
+          key={unit}
+          ref={(element) => {
+            units.current[index] = element;
+          }}
+          aria-hidden
+          className="pointer-events-none invisible absolute top-0 left-0 w-0"
+          style={{ height: unit }}
+        />
+      ))}
+      <pre className="pointer-events-none fixed top-14 left-2 z-[100] rounded bg-black/80 p-2 font-mono text-[10px] leading-tight text-white">
+        {lines.join('\n')}
+      </pre>
+    </>
+  );
+}
