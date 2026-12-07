@@ -56,7 +56,7 @@ export function PageBlur({ className }: { className?: string }) {
       ref={band}
       aria-hidden
       className={cn(
-        'pointer-events-none invisible fixed inset-x-0 bottom-0 z-40 h-24 origin-bottom print:hidden',
+        'pointer-events-none invisible fixed inset-x-0 bottom-0 z-40 h-24 origin-bottom supports-[-webkit-touch-callout:none]:hidden print:hidden',
         '[@media(prefers-reduced-transparency:reduce)]:hidden',
         className
       )}

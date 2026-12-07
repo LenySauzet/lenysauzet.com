@@ -158,7 +158,7 @@ export function Conversation({
           onKeyDown={(event) => {
             if (['ArrowUp', 'PageUp', 'Home'].includes(event.key)) leave();
           }}
-          className="flex max-h-[min(55vh,28rem)] flex-col overflow-y-auto px-5 pt-3 pb-9 outline-hidden transition-[--fade] duration-300 [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-var(--fade)),transparent)]"
+          className="flex max-h-[min(55vh,28rem,var(--ask-log-room,28rem))] flex-col overflow-y-auto overscroll-contain px-5 pt-3 pb-9 outline-hidden transition-[--fade] duration-300 [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-var(--fade)),transparent)]"
           style={{ '--fade': away ? FADE : '0px' } as CSSProperties}
         >
           <div ref={content} className="flex flex-col">

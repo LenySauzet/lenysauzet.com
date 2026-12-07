@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { askClearance } from '@/lib/ask/clearance';
+import { liftAbove, logRoom } from '@/lib/ask/keyboard';
 import { isAnswering, isThinking } from '@/lib/ask/conversation';
 import { blurred, sharp } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -57,10 +58,25 @@ function AskBar({ className }: { className?: string }) {
   const nudge =
     !lit || expanded || draft ? 0 : pointer === 'press' ? PRESS_SHRINK : pointer === 'hover' ? HOVER_GROWTH : 0;
 
-  const publishClearance = useCallback(() => {
+  const lift = useRef(0);
+
+  const place = useCallback(() => {
     const element = frame.current;
-    const bottom = dock.current?.getBoundingClientRect().bottom;
-    if (!element || bottom === undefined) return;
+    const anchor = dock.current;
+    if (!element || !anchor) return;
+    const bottom =
+      anchor.getBoundingClientRect().bottom + lift.current + (parseFloat(getComputedStyle(anchor).bottom) || 0);
+    const viewport = window.visualViewport;
+    if (viewport) {
+      const visible = { top: viewport.offsetTop, height: viewport.height, scale: viewport.scale };
+      lift.current = liftAbove(bottom, visible);
+      anchor.style.translate = lift.current ? `0 ${-lift.current}px` : '';
+      const log = element.querySelector<HTMLElement>('[role=log]');
+      if (log) {
+        const room = logRoom(log.offsetHeight, element.getBoundingClientRect().top, visible);
+        anchor.style.setProperty('--ask-log-room', `${room}px`);
+      }
+    }
     const top = element.getBoundingClientRect().top - (offers.current ? TOPICS_ROOM : 0);
     askClearance.set(Math.round(bottom - top));
   }, []);
@@ -76,20 +92,28 @@ function AskBar({ className }: { className?: string }) {
   useEffect(() => {
     const element = frame.current;
     if (!element) return;
-    const resized = new ResizeObserver(publishClearance);
+    let rafId = 0;
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(() => ((rafId = 0), place()));
+    };
+    const resized = new ResizeObserver(place);
     resized.observe(element);
-    window.addEventListener('resize', publishClearance);
+    const listening = new AbortController();
+    window.addEventListener('resize', place, { signal: listening.signal });
+    window.visualViewport?.addEventListener('resize', schedule, { signal: listening.signal });
+    window.visualViewport?.addEventListener('scroll', schedule, { signal: listening.signal });
     return () => {
       resized.disconnect();
-      window.removeEventListener('resize', publishClearance);
+      listening.abort();
+      window.cancelAnimationFrame(rafId);
       askClearance.set(0);
     };
-  }, [publishClearance]);
+  }, [place]);
 
   useEffect(() => {
     offers.current = offering;
-    publishClearance();
-  }, [offering, publishClearance]);
+    place();
+  }, [offering, place]);
 
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -126,7 +150,7 @@ function AskBar({ className }: { className?: string }) {
     <div
       ref={dock}
       className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 print:hidden',
+        'pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-4 sm:bottom-6 print:hidden',
         className
       )}
     >
@@ -165,8 +189,8 @@ function AskBar({ className }: { className?: string }) {
               borderRadius: wide ? MORPH : SETTLE,
               y: wide ? MORPH : SETTLE,
             }}
-            onUpdate={publishClearance}
-            onAnimationComplete={publishClearance}
+            onUpdate={place}
+            onAnimationComplete={place}
             onClick={() => !wide && input.current?.focus()}
             onPointerEnter={(event) => event.pointerType === 'mouse' && setPointer('hover')}
             onPointerLeave={() => setPointer('rest')}
