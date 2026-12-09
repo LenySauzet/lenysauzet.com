@@ -113,7 +113,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   the tap it would open unfocused, since iOS raises the keyboard only for a focus inside
   the tap. Preloading is not intent, so it never stops the other version's offer. A shortcut runs its command without loading it. Shortcuts are ⌘ on
   Apple systems and Ctrl elsewhere, never both, and ignore a held key, Alt, Shift and a
-  composition; a letter is read from `code` when the layout's `key` is not Latin. ⌘D, ⌘S
+  composition; a letter is read from `code` when the layout's `key` is not Latin. A key
+  already handled is ignored, save the toggle: cmdk takes Ctrl+K as a move up. ⌘D, ⌘S
   and ⌘L take over the browser's own, as on the blog, on purpose.
 - **A picked command runs once focus is back**, from the dialog's `onClosed`, which
   Radix fires after the exit: focus returns first, without scrolling, under
@@ -126,8 +127,8 @@ default, `'use client'` only for state, effects or browser APIs. Languages are i
   selected only under a fine pointer or the keyboard (`data-keyed`), a leaving dialog
   `inert`. `FadingList` fades the list's ends. Its input is named `search`: password
   managers offer themselves on a text field despite `autocomplete="off"`, and cmdk
-  forces `type="text"`. The overlay, panel and input are `touch-none`, so a drag never
-  scrolls the page behind them, and the list stops above a phone's keyboard
+  forces `type="text"`. The overlay, panel and input are `touch-pinch-zoom`, so a drag never
+  scrolls the page behind them while a pinch still zooms, and the list stops above a phone's keyboard
   (`lib/commands/room.ts`) so it scrolls on its own.
 - **The masonry is decided at build time.** Each image is probed (timing out to a 16:9
   fallback and a warning rather than failing the build), the tiles are spread one, two
