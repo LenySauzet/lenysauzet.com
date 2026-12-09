@@ -7,6 +7,8 @@ export type Chord = Pick<
   'key' | 'code' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'repeat' | 'isComposing' | 'defaultPrevented'
 >;
 
+export const TOGGLE_KEY = 'k';
+
 const SYMBOLS: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓' };
 const LETTER = /^[a-z]$/i;
 
@@ -24,11 +26,11 @@ const keyOf = ({ key, code }: Chord) => {
 
 export function chordKey(event: Chord, platform: Platform) {
   const modifier = platform === 'apple' ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-  const disturbed = event.altKey || event.shiftKey || event.repeat || event.isComposing || event.defaultPrevented;
+  if (!modifier || event.altKey || event.shiftKey || event.repeat || event.isComposing) return;
 
-  return modifier && !disturbed ? keyOf(event) : undefined;
+  const key = keyOf(event);
+  return event.defaultPrevented && key !== TOGGLE_KEY ? undefined : key;
 }
 
 export const commandFor = (commands: Command[], key: string) => commands.find((command) => command.shortcut === key);
 
-export const TOGGLE_KEY = 'k';

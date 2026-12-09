@@ -32,6 +32,12 @@ describe('chordKey', () => {
       expect(chordKey(chord(disturbance), 'apple')).toBeUndefined();
   });
 
+  it('still toggles the palette on a key cmdk has handled, its Ctrl+K moving the selection', () => {
+    const handled = chord({ key: 'k', code: 'KeyK', metaKey: false, ctrlKey: true, defaultPrevented: true });
+
+    expect(chordKey(handled, 'other')).toBe('k');
+  });
+
   it('reads the letter whatever Caps Lock or the layout says', () => {
     expect(chordKey(chord({ key: 'D' }), 'apple')).toBe('d');
     expect(chordKey(chord({ key: 'в' }), 'apple')).toBe('d');

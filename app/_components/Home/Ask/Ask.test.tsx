@@ -61,9 +61,9 @@ describe('Ask', () => {
   it('keeps a drag on the open bar from scrolling the page behind it', () => {
     const field = visit();
     const bar = field.closest('.fixed')?.firstElementChild;
-    expect(bar).not.toHaveClass('touch-none');
+    expect(bar).not.toHaveClass('touch-pinch-zoom');
     fireEvent.focus(field);
-    expect(bar).toHaveClass('touch-none');
+    expect(bar).toHaveClass('touch-pinch-zoom');
   });
 
   it('offers the hot topics while the field has focus and nothing is written', async () => {

@@ -196,10 +196,10 @@ glass bar, then into a conversation.
   keyboard that is opening. A pinch zoom neither lifts nor caps.
 - **The jump to the latest answer keeps the field's focus** (`preventDefault` on pointer
   down), so it does not close the keyboard mid-scroll.
-- **The open bar is `touch-none`**, so a drag on its header or field never scrolls the page
-  behind it. A scroll container decides its own touches: the one-line field is
-  `touch-none` too, the topics `touch-pan-x`, the log and the stacked field
-  `overscroll-contain`.
+- **The open bar is `touch-pinch-zoom`**, so a drag on its header or field never scrolls the
+  page behind it while a pinch still zooms. A scroll container decides its own touches: the
+  one-line field is `touch-pinch-zoom` too, the topics `touch-pan-x touch-pinch-zoom`, the
+  log and the stacked field `overscroll-contain`.
 - **The conversation is laid out at the bar's final width**, centred and clipped, while
   the frame morphs from the capsule: at each growing width its lines wrapped again and
   the log jumped.
