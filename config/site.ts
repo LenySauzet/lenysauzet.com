@@ -7,7 +7,7 @@ const country = 'France';
 const author = {
   name: 'Lény Sauzet',
   firstName: 'Leny',
-  avatar: 'leny-sauzet.png',
+  avatar: 'leny-sauzet-dither.png',
   handle,
   city,
   country,
