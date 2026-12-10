@@ -9,7 +9,7 @@
   </p>
 </div>
 
-<a href="https://lenysauzet.com"><img src="https://cdn.lenysauzet.com/portfolio/projects/portfolio/readme.webp" alt="The portfolio: the work, the live cursors and the assistant"></a>
+<a href="https://lenysauzet.com"><img src="https://cdn.lenysauzet.com/portfolio/projects/portfolio/readme-loop.webp" alt="The portfolio: the work, the live cursors and the assistant"></a>
 
 One page, in English and French, that presents my work as an AI & Software Engineer.
 The page itself is part of it: other visitors move across it in real time, and an
