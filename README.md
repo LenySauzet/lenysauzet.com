@@ -3,7 +3,7 @@
 The portfolio of [Lény Sauzet](https://lenysauzet.com), AI & Software Engineer. Live at
 **[lenysauzet.com](https://lenysauzet.com)**, in English and French.
 
-[![The portfolio](https://cdn.lenysauzet.com/portfolio/projects/portfolio/cover.jpg)](https://lenysauzet.com)
+https://github.com/user-attachments/assets/ce9d114c-1c49-4cd0-892e-50e21d941cd8
 
 ## What's inside
 
